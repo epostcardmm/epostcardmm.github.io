@@ -1,715 +1,2434 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EpostcardMM | epost.cards — Interactive Digital E-Postcards</title>
-  <meta name="description" content="ချစ်ရသူဆီ ကိုယ်ပိုင်စာသား၊ ဓာတ်ပုံ၊ နောက်ခံသီချင်းလေးတွေနဲ့ အမှတ်တရ Web E-Postcard လင့်ခ်လေးတွေ ဖန်တီးပေးပို့လိုက်ပါ။" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>PIN Locked Love Letter & Memories</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Romantic Serif, Handwritten Caption & Clean Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
+
   <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & PASTEL GRID-PAPER CANVAS
+       ========================================================================= */
     :root {
-      --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%);
-      --glass-bg: rgba(255, 255, 255, 0.58);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --glass-shadow: 0 12px 32px rgba(148, 163, 184, 0.16);
-      --text-main: #1e293b;
-      --text-muted: #475569;
-      --accent-pink: #ec4899;
-      --accent-purple: #8b5cf6;
-      --accent-blue: #0ea5e9;
-      --primary-grad: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-letter: 'Cormorant Garamond', Georgia, serif;
+      --font-hand: 'Caveat', cursive;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --bg-cream: #fff9fa;
+      --bg-blush: #fce7ee;
+      --rose-primary: #d96b8d;
+      --rose-deep: #9f3e5d;
+      --gold-accent: #d4a359;
+      --ink-dark: #342129;
+      --paper-cream: #fbf4e6;
+      --grid-line: rgba(217, 107, 141, 0.11);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink-dark);
+      background-color: var(--bg-cream);
     }
 
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
-      background: var(--bg-gradient);
-      color: var(--text-main);
-      min-height: 100dvh;
-      overflow-x: hidden;
-      line-height: 1.65;
-      position: relative;
-    }
-
-    /* Ambient Pastel Orbs */
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(70px);
-      z-index: -1;
-      opacity: 0.7;
-      animation: floatOrb 12s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 280px; height: 280px; background: #bae6fd; top: -60px; left: -60px; }
-    .orb-2 { width: 320px; height: 320px; background: #fbcfe8; bottom: 10%; right: -80px; animation-delay: -4s; }
-    .orb-3 { width: 250px; height: 250px; background: #ddd6fe; top: 45%; left: 15%; animation-delay: -8s; }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(25px, 35px) scale(1.08); }
-    }
-
-    /* Glass Utility */
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    /* Navbar */
-    header {
-      position: sticky;
-      top: 12px;
-      z-index: 50;
-      padding: 0 18px;
-    }
-    .nav-bar {
-      max-width: 960px;
-      margin: 0 auto;
-      border-radius: 999px;
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: var(--text-main);
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--primary-grad);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 0.95rem;
-      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
-    }
-    .nav-cta {
-      text-decoration: none;
-      background: var(--primary-grad);
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
-      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.28);
-      transition: transform 0.2s ease;
-    }
-    .nav-cta:active { transform: scale(0.96); }
-
-    /* Hero Section */
-    .hero {
-      text-align: center;
-      padding: 46px 0 32px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #be185d;
-      margin-bottom: 16px;
-    }
-    .hero h1 {
-      font-size: clamp(1.75rem, 5vw, 2.6rem);
-      font-weight: 700;
-      line-height: 1.35;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, #0f172a 10%, #be185d 60%, #7c3aed 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.98rem;
-      max-width: 580px;
-      margin: 0 auto 26px;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 24px;
-      border-radius: 16px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary {
-      background: var(--primary-grad);
-      color: #fff;
-      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.32);
-    }
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--text-main);
-      border: 1px solid #fff;
-      box-shadow: 0 6px 18px rgba(148, 163, 184, 0.15);
-    }
-
-    /* Section Title */
-    .section-head {
-      text-align: center;
-      margin: 38px 0 22px;
-    }
-    .section-head h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .section-head p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    /* Templates Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      border-radius: 24px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.25s ease;
-    }
-    .card:hover { transform: translateY(-4px); }
-    .card-emoji {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      font-size: 1.5rem;
-      margin-bottom: 14px;
-      background: rgba(255, 255, 255, 0.8);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-    }
-    .card h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .card p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-    .card-footer {
-      display: flex;
-      gap: 8px;
-    }
-    .card-btn {
-      flex: 1;
-      text-align: center;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      font-family: inherit;
-    }
-    .card-btn-demo {
-      background: rgba(255, 255, 255, 0.85);
-      color: #be185d;
-    }
-    .card-btn-order {
-      background: var(--primary-grad);
-      color: #fff;
-    }
-
-    /* How to Order */
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .step-box {
-      border-radius: 22px;
-      padding: 18px;
-    }
-    .step-num {
-      display: inline-block;
-      width: 28px;
-      height: 28px;
-      line-height: 28px;
-      text-align: center;
-      border-radius: 50%;
-      background: var(--primary-grad);
-      color: #fff;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .step-box h4 {
-      font-size: 0.98rem;
-      margin-bottom: 4px;
-    }
-    .step-box p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    /* Payment & Contact Banner */
-    .order-banner {
-      margin-top: 36px;
-      border-radius: 28px;
-      padding: 26px 20px;
-      text-align: center;
-    }
-    .payments {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px 0 20px;
-    }
-    .pay-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.85);
-      color: #0f172a;
-      border: 1px solid #fff;
-    }
-    .social-links {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 28px 16px 36px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    /* Interactive Demo Modal */
-    .modal-backdrop {
+    /* Soft Pastel Pink & Warm Cream Aesthetic with Subtle Grid-Paper Texture */
+    .pastel-grid-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 100;
+      z-index: 0;
+      background-color: #fff8fa;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(255, 214, 228, 0.65) 0%, transparent 48%),
+        radial-gradient(circle at 82% 82%, rgba(253, 232, 206, 0.72) 0%, transparent 52%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+      pointer-events: none;
     }
-    .modal-backdrop.active { display: flex; }
 
-    .demo-phone {
-      width: 100%;
-      max-width: 360px;
-      min-height: 460px;
-      border-radius: 32px;
-      background: linear-gradient(160deg, #fff1f2 0%, #fce7f3 55%, #e0f2fe 100%);
-      border: 2px solid #fff;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
-      padding: 22px;
-      position: relative;
+    .font-display { font-family: var(--font-display); }
+    .font-letter { font-family: var(--font-letter); }
+    .font-hand { font-family: var(--font-hand); }
+
+    /* =========================================================================
+       2. FLOATING AMBIENT HEART PARTICLES
+       ========================================================================= */
+    .ambient-heart {
+      position: absolute;
+      bottom: -36px;
+      pointer-events: none;
+      opacity: 0;
+      animation: floatHeartUp linear infinite;
+    }
+
+    @keyframes floatHeartUp {
+      0% {
+        transform: translateY(0) scale(0.75) rotate(-8deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(-108vh) scale(1.1) rotate(12deg);
+        opacity: 0;
+      }
+    }
+
+    /* Burst mini hearts on unlock */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 18px;
+      animation: burstFly 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstFly {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* =========================================================================
+       3. STAGE TRANSITIONS & LOADING OVERLAY
+       ========================================================================= */
+    .stage-view {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      overflow: hidden;
-    }
-    .close-modal {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.85);
-      font-size: 1rem;
-      font-weight: 700;
-      color: #475569;
-      cursor: pointer;
-      z-index: 10;
+      padding: 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px) scale(0.98);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.6s;
     }
 
-    /* Envelope Animation inside Modal */
-    .envelope-wrap {
+    .stage-view.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .romantic-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(255, 248, 250, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .romantic-loader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pulse-heart-loader {
+      animation: heartBeat 1.15s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      28% { transform: scale(1.22); }
+      45% { transform: scale(0.96); }
+      68% { transform: scale(1.14); }
+    }
+
+    /* =========================================================================
+       4. STAGE 1: 3D ROSE-PINK & GOLD HEART PADLOCK + NUMBER WHEELS
+       ========================================================================= */
+    .padlock-container {
+      position: relative;
+      width: 316px;
+      max-width: 88vw;
+      height: 336px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 24px 34px rgba(159, 62, 93, 0.24));
+    }
+
+    .padlock-container.shake {
+      animation: padlockShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes padlockShake {
+      10%, 90% { transform: translateX(-4px); }
+      20%, 80% { transform: translateX(7px); }
+      30%, 50%, 70% { transform: translateX(-9px); }
+      40%, 60% { transform: translateX(9px); }
+    }
+
+    .gold-shackle {
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 205px 115px;
+    }
+
+    .padlock-container.unlocked .gold-shackle {
+      transform: translateY(-26px) rotate(-15deg);
+    }
+
+    .wheel-capsule {
+      width: 44px;
+      height: 92px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f5ebee 0%, #ffffff 22%, #ffffff 78%, #efe2e6 100%);
+      border: 1.5px solid rgba(212, 163, 89, 0.55);
+      box-shadow:
+        0 6px 14px rgba(130, 44, 72, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(180, 118, 138, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+
+    .wheel-btn {
+      width: 100%;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a66c7e;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .wheel-btn:hover { color: #342129; }
+    .wheel-btn:active { transform: scale(0.84); }
+
+    .wheel-digit {
+      font-size: 21px;
+      font-weight: 700;
+      color: #2b1a21;
+      line-height: 1;
+    }
+
+    .wheel-digit.spin-up { animation: spinDigitUp 0.18s ease; }
+    .wheel-digit.spin-down { animation: spinDigitDown 0.18s ease; }
+
+    @keyframes spinDigitUp {
+      0% { transform: translateY(7px); opacity: 0.35; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes spinDigitDown {
+      0% { transform: translateY(-7px); opacity: 0.35; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* =========================================================================
+       5. STAGE 2: 3D ENVELOPE & LINED TYPEWRITER LETTER
+       ========================================================================= */
+    .envelope-wrapper {
+      perspective: 1100px;
+      width: 312px;
+      max-width: 88vw;
+      height: 204px;
+      position: relative;
       cursor: pointer;
       transition: transform 0.3s ease;
     }
-    .envelope-wrap:hover { transform: scale(1.04); }
-    .envelope-box {
-      width: 150px;
-      height: 105px;
-      background: linear-gradient(135deg, #fb7185, #ec4899);
+
+    .envelope-wrapper:hover {
+      transform: translateY(-3px);
+    }
+
+    .envelope-shell {
+      width: 100%;
+      height: 100%;
       border-radius: 16px;
-      margin: 0 auto 14px;
-      display: grid;
-      place-items: center;
-      font-size: 2.6rem;
-      box-shadow: 0 12px 24px rgba(236, 72, 153, 0.32);
-      animation: pulseHeart 1.8s infinite;
-    }
-    @keyframes pulseHeart {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .letter-view {
-      display: none;
-      width: 100%;
-      animation: fadeUp 0.45s ease forwards;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .letter-paper {
-      background: rgba(255, 255, 255, 0.88);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-    }
-    .letter-paper h4 {
-      font-family: 'Playfair Display', 'Noto Sans Myanmar', serif;
-      color: #be185d;
-      font-size: 1.15rem;
-      margin-bottom: 8px;
-    }
-    .letter-paper p {
-      font-size: 0.9rem;
-      color: #334155;
-    }
-
-    .prank-arena {
+      background: linear-gradient(155deg, #fbe9df 0%, #efd2c3 100%);
+      box-shadow:
+        0 22px 46px rgba(135, 62, 84, 0.24),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.75);
       position: relative;
+    }
+
+    .envelope-card-slide {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 166px;
+      border-radius: 10px;
+      background: var(--paper-cream);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      padding: 16px;
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper.opened .envelope-card-slide {
+      transform: translateY(-82px);
+    }
+
+    .envelope-front-folds {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 16px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 110px;
+      height: 118px;
+      z-index: 4;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.35s;
+      filter: drop-shadow(0 6px 10px rgba(120, 65, 55, 0.15));
+    }
+
+    .envelope-wrapper.opened .envelope-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .heart-wax-seal {
+      position: absolute;
+      top: 94px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 28%, #d64b64 0%, #9b2238 68%, #691121 100%);
+      box-shadow:
+        0 6px 14px rgba(105, 17, 33, 0.4),
+        inset 0 2px 3px rgba(255, 195, 205, 0.5),
+        inset 0 -2px 4px rgba(55, 6, 15, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-    }
-    .yes-btn {
-      padding: 10px 22px;
-      border-radius: 999px;
-      border: none;
-      background: var(--primary-grad);
-      color: #fff;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
-      z-index: 2;
-    }
-    .no-btn {
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #64748b;
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: left 0.22s ease, top 0.22s ease;
+      z-index: 5;
+      transition: opacity 0.32s ease, transform 0.38s ease;
     }
 
-    .floating-heart {
-      position: absolute;
-      font-size: 1.3rem;
-      pointer-events: none;
-      animation: flyUp 1.6s ease-out forwards;
+    .envelope-wrapper.opened .heart-wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -68%) scale(0.7);
     }
-    @keyframes flyUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.8); }
-      100% { opacity: 0; transform: translateY(-180px) scale(1.4); }
+
+    /* Stationery Sheet */
+    .stationery-frame {
+      position: relative;
+      width: 356px;
+      max-width: 92vw;
+      height: 525px;
+      max-height: 74vh;
+      transform: rotate(-1deg);
+    }
+
+    .stationery-sheet {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background-color: var(--paper-cream);
+      background-image:
+        radial-gradient(rgba(198, 162, 134, 0.12) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 253, 248, 0.85) 0%, rgba(248, 234, 212, 0.72) 100%);
+      background-size: 18px 18px, 100% 100%;
+      box-shadow:
+        0 24px 52px rgba(122, 54, 76, 0.22),
+        0 2px 6px rgba(120, 88, 60, 0.12),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 22px 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lined-paper-scroll {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      padding-right: 4px;
+      scroll-behavior: smooth;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(186, 146, 118, 0.26) 31px,
+        rgba(186, 146, 118, 0.26) 32px
+      );
+      background-attachment: local;
+    }
+
+    .lined-paper-scroll::-webkit-scrollbar { width: 3px; }
+    .lined-paper-scroll::-webkit-scrollbar-thumb {
+      background: rgba(186, 146, 118, 0.35);
+      border-radius: 9999px;
+    }
+
+    .typewriter-text {
+      font-family: var(--font-letter);
+      font-size: 18px;
+      line-height: 32px;
+      color: #362429;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .caret-bar {
+      display: inline-block;
+      width: 1.5px;
+      height: 17px;
+      background-color: #9f3e5d;
+      vertical-align: -2px;
+      margin-left: 1px;
+      animation: caretBlink 0.85s steps(2) infinite;
+    }
+
+    @keyframes caretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* =========================================================================
+       6. STAGE 3: 3D POLAROID PHOTO MEMORIES
+       ========================================================================= */
+    .polaroid-grid-scroll {
+      width: 100%;
+      max-width: 440px;
+      height: calc(100vh - 195px);
+      overflow-y: auto;
+      padding: 6px 12px 36px 12px;
+    }
+
+    .polaroid-grid-scroll::-webkit-scrollbar { width: 4px; }
+    .polaroid-grid-scroll::-webkit-scrollbar-thumb {
+      background: rgba(217, 107, 141, 0.3);
+      border-radius: 9999px;
+    }
+
+    .polaroid-mini-card {
+      background: #ffffff;
+      padding: 8px 8px 12px 8px;
+      border-radius: 8px;
+      box-shadow:
+        0 12px 24px rgba(130, 52, 76, 0.16),
+        0 2px 5px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(18px) scale(0.92) rotate(var(--tilt, 0deg));
+      transition:
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease;
+    }
+
+    .polaroid-mini-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
+    }
+
+    .polaroid-mini-card.visible:hover {
+      transform: translateY(-4px) scale(1.03) rotate(0deg);
+      box-shadow: 0 18px 32px rgba(130, 52, 76, 0.24);
+      z-index: 5;
+    }
+
+    .polaroid-mini-card.visible:active {
+      transform: scale(0.97);
+    }
+
+    /* Focused 3D Polaroid Lightbox */
+    .focus-3d-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(34, 18, 25, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .focus-3d-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .tilt-3d-viewport {
+      perspective: 1100px;
+      width: 316px;
+      max-width: 85vw;
+      touch-action: none;
+    }
+
+    .tilt-3d-polaroid {
+      background: #ffffff;
+      padding: 14px 14px 24px 14px;
+      border-radius: 10px;
+      box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.45);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dynamic-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0) 65%
+      );
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    /* =========================================================================
+       7. STAGE 4: GLASSMORPHISM 'CREATE YOUR OWN ONE' MODAL & TOAST
+       ========================================================================= */
+    .glass-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(36, 18, 26, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    @media (min-width: 640px) {
+      .glass-modal-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+      }
+    }
+
+    .glass-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .glass-modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: rgba(255, 251, 252, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -14px 44px rgba(34, 16, 24, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(24px);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 640px) {
+      .glass-modal-panel {
+        border-radius: 28px;
+      }
+    }
+
+    .glass-modal-backdrop.open .glass-modal-panel {
+      transform: translateY(0);
+    }
+
+    .glass-modal-panel input,
+    .glass-modal-panel textarea {
+      user-select: text;
+    }
+
+    .btn-rose-gold {
+      background: linear-gradient(135deg, #d96b8d 0%, #b84b6e 55%, #8f3553 100%);
+      box-shadow: 0 10px 24px rgba(184, 75, 110, 0.32);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-rose-gold:hover { filter: brightness(1.06); }
+    .btn-rose-gold:active { transform: scale(0.97); }
+    .btn-rose-gold:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .toast-pill {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -26px);
+      z-index: 100;
+      background: rgba(45, 24, 33, 0.94);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
 <body>
 
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+  <!-- =======================================================================
+       PASTEL PINK & WARM CREAM GRID-PAPER BACKDROP + AMBIENT HEARTS
+       ======================================================================= -->
+  <div class="pastel-grid-backdrop" aria-hidden="true">
+    <div id="ambientHeartsLayer" class="absolute inset-0 overflow-hidden"></div>
+  </div>
 
-  <!-- Navbar -->
-  <header>
-    <nav class="nav-bar glass">
-      <a href="#" class="brand">
-        <span class="brand-icon">💌</span>
-        <span>epost.cards</span>
-      </a>
-      <a href="https://t.me/epostcardmmbot" target="_blank" rel="noopener" class="nav-cta">Order တင်ရန်</a>
-    </nav>
-  </header>
+  <!-- =======================================================================
+       ROMANTIC LOADING SCREEN (Shown while fetching Supabase short link data)
+       ======================================================================= -->
+  <div id="romanticLoader" class="romantic-loader hidden-loader" role="status" aria-live="polite">
+    <div class="pulse-heart-loader w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center shadow-md mb-4">
+      <svg class="w-8 h-8 text-[#d96b8d]" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+    <p class="font-display italic text-xl text-[#342129] mb-1">Unlocking your letter...</p>
+    <p class="text-xs tracking-widest uppercase text-[#9f3e5d]/75">Loading memories</p>
+  </div>
 
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="badge glass">✨ EpostcardMM • Custom Digital Web Cards</div>
-      <h1>ချစ်ရသူဆီ အမှတ်တရ Link လေးတစ်ခုနဲ့ ရင်ခုန်သံတွေ ပို့လိုက်ပါ</h1>
-      <p>
-        ကိုယ်ပိုင်စာသား၊ အမှတ်တရ ဓာတ်ပုံ၊ နောက်ခံသီချင်းလေးတွေနဲ့ ချစ်စရာ Animation တွေပါဝင်တဲ့ Web E-Postcard များကို <code>epost.cards/yourname</code> လင့်ခ်အတိုလေးနဲ့ ဖန်တီးပေးနေပါပြီ။
+  <!-- =======================================================================
+       TOP-RIGHT FLOATING SOUND TOGGLE BUTTON (Music/SFX ON/OFF)
+       ======================================================================= -->
+  <button
+    id="soundToggleBtn"
+    type="button"
+    aria-label="Toggle Music and Sound Effects"
+    class="fixed top-4 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 hover:bg-white backdrop-blur-md text-[#342129] text-xs font-semibold shadow-md border border-rose-200/80 active:scale-95 transition cursor-pointer"
+  >
+    <span id="soundDot" class="w-2 h-2 rounded-full bg-gray-400 transition-colors"></span>
+    <svg id="iconAudioOn" class="w-4 h-4 text-[#d96b8d] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="iconAudioOff" class="w-4 h-4 text-[#8c6b77]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <span id="soundToggleText">Music/SFX OFF</span>
+  </button>
+
+  <!-- =======================================================================
+       STAGE 1 — 3D ROSE-PINK & GOLD HEART PADLOCK
+       ======================================================================= -->
+  <main id="stagePadlock" class="stage-view active">
+    <div class="text-center mb-2">
+      <span class="inline-block px-3 py-1 rounded-full bg-rose-100/85 text-[#9f3e5d] text-[10px] font-bold tracking-[0.2em] uppercase mb-2">
+        SECRET KEEPSAKE
+      </span>
+      <h1 id="pinBannerTitle" class="font-display text-[27px] sm:text-[31px] text-[#342129] leading-tight">
+        THE PIN IS : 0001
+      </h1>
+      <p id="pinHelperMessage" class="text-[13px] text-[#7a5865] mt-1">
+        Rotate the 4 wheels & tap Unlock
       </p>
-      <div class="hero-actions">
-        <a href="https://t.me/epostcardmmbot" target="_blank" rel="noopener" class="btn btn-primary">
-          🚀 Telegram မှ မှာယူရန်
-        </a>
-        <button type="button" class="btn btn-secondary" onclick="openDemo()">
-          💌 နမူနာ စမ်းကြည့်ရန်
+    </div>
+
+    <!-- 3D Glossy Rose-Pink & Gold Heart Padlock -->
+    <div id="padlockContainer" class="padlock-container">
+      <svg class="w-full h-full overflow-visible" viewBox="0 0 320 340" aria-hidden="true">
+        <defs>
+          <!-- Metallic Rose-Gold Shackle Gradient -->
+          <linearGradient id="roseGoldShackle" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b8843f" />
+            <stop offset="28%" stop-color="#f7dfb3" />
+            <stop offset="55%" stop-color="#c9954c" />
+            <stop offset="82%" stop-color="#fae5be" />
+            <stop offset="100%" stop-color="#9e6d2c" />
+          </linearGradient>
+
+          <!-- Glossy Rose-Pink 3D Heart Gradient -->
+          <radialGradient id="glossyRoseHeart" cx="36%" cy="28%" r="74%">
+            <stop offset="0%" stop-color="#ffd0df" />
+            <stop offset="35%" stop-color="#ee8eab" />
+            <stop offset="76%" stop-color="#cc5c80" />
+            <stop offset="100%" stop-color="#9e3959" />
+          </radialGradient>
+
+          <!-- Metallic Gold Rim Border -->
+          <linearGradient id="goldRimStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff0cf" />
+            <stop offset="45%" stop-color="#e3b66b" />
+            <stop offset="100%" stop-color="#9c6a28" />
+          </linearGradient>
+        </defs>
+
+        <!-- Animated Gold Metallic Shackle -->
+        <g class="gold-shackle">
+          <path
+            d="M106,125 L106,72 C106,35 214,35 214,72 L214,125"
+            fill="none"
+            stroke="url(#roseGoldShackle)"
+            stroke-width="20"
+            stroke-linecap="round"
+          />
+          <path
+            d="M111,115 L111,72 C111,44 209,44 209,72 L209,115"
+            fill="none"
+            stroke="rgba(255,255,255,0.55)"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+        </g>
+
+        <!-- 3D Heart Padlock Body -->
+        <path
+          d="M160,318
+             C160,318 28,236 28,144
+             C28,96 66,68 106,68
+             C132,68 150,82 160,98
+             C170,82 188,68 214,68
+             C254,68 292,96 292,144
+             C292,236 160,318 160,318 Z"
+          fill="url(#glossyRoseHeart)"
+          stroke="url(#goldRimStroke)"
+          stroke-width="3.5"
+        />
+
+        <!-- Glossy Specular Highlights -->
+        <path
+          d="M52,135 C52,102 78,84 105,84"
+          fill="none"
+          stroke="rgba(255,255,255,0.62)"
+          stroke-width="5"
+          stroke-linecap="round"
+        />
+        <path
+          d="M215,84 C242,84 268,102 268,135"
+          fill="none"
+          stroke="rgba(255,255,255,0.42)"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+
+        <!-- Decorative Gold Keyhole -->
+        <g transform="translate(160, 268)">
+          <circle cx="0" cy="-4" r="6" fill="#5e2135" stroke="#f3d299" stroke-width="1.5" />
+          <path d="M-3,0 L3,0 L5,13 L-5,13 Z" fill="#5e2135" />
+        </g>
+      </svg>
+
+      <!-- 4 Interactive Number Wheels + Unlock Button -->
+      <div class="absolute inset-0 flex flex-col items-center justify-center pt-7">
+        <div id="wheelsRow" class="flex items-center gap-2.5 mb-4" role="group" aria-label="4-digit combination wheels">
+          <!-- Wheels rendered dynamically -->
+        </div>
+
+        <button
+          id="unlockBtn"
+          type="button"
+          class="px-8 py-2.5 rounded-full bg-[#342129] hover:bg-[#4a2e3a] active:scale-95 text-white text-[11px] font-bold tracking-[0.2em] uppercase shadow-lg border border-[#e3b66b]/50 transition cursor-pointer"
+        >
+          UNLOCK
         </button>
       </div>
-    </section>
-
-    <!-- Templates Showcase -->
-    <section>
-      <div class="section-head">
-        <h2>လူကြိုက်များသော E-Postcard ဒီဇိုင်းများ</h2>
-        <p>စိတ်ကြိုက်ပြင်ဆင်နိုင်မယ့် Template အမျိုးအစားများ</p>
-      </div>
-
-      <div class="grid">
-        <article class="card glass">
-          <div>
-            <div class="card-emoji">💌</div>
-            <h3>Interactive Love Envelope</h3>
-            <p>စာအိတ်ဖွင့် Animation၊ တစ်လုံးချင်းစာရိုက်ပြတဲ့ Typewriter Effect နဲ့ နှိပ်မရအောင် ပြေးနေတဲ့ 'No' ခလုတ်လေး ပါဝင်ပါတယ်။</p>
-          </div>
-          <div class="card-footer">
-            <button type="button" class="card-btn card-btn-demo" onclick="openDemo()">Live စမ်းကြည့်ရန်</button>
-            <a href="https://t.me/epostcardmmbot" target="_blank" rel="noopener" class="card-btn card-btn-order">မှာယူရန်</a>
-          </div>
-        </article>
-
-        <article class="card glass">
-          <div>
-            <div class="card-emoji">🌌</div>
-            <h3>3D Cosmic & Anniversary</h3>
-            <p>3D စကြဝဠာ/လှန်ဖတ်လို့ရတဲ့ Digital စာအုပ်ဒီဇိုင်း၊ ချစ်သူသက်တမ်း ရေတွက်စက် (Live Counter) နဲ့ နောက်ခံသီချင်း ထည့်သွင်းနိုင်ပါတယ်။</p>
-          </div>
-          <div class="card-footer">
-            <a href="https://www.tiktok.com/@htpp.epostcard" target="_blank" rel="noopener" class="card-btn card-btn-demo">TikTok တွင်ကြည့်ရန်</a>
-            <a href="https://t.me/epostcardmmbot" target="_blank" rel="noopener" class="card-btn card-btn-order">မှာယူရန်</a>
-          </div>
-        </article>
-
-        <article class="card glass">
-          <div>
-            <div class="card-emoji">🎂</div>
-            <h3>Birthday & Apology Surprise</h3>
-            <p>မွေးနေ့ဆုတောင်း၊ စိတ်ကောက်ပြေစေမယ့် Mini-game လေးတွေနဲ့ လျှို့ဝှက် Password ရိုက်မှ ပွင့်မယ့် Surprise စာအိတ်ပုံစံ ဖြစ်ပါတယ်။</p>
-          </div>
-          <div class="card-footer">
-            <a href="https://www.tiktok.com/@htpp.epostcard" target="_blank" rel="noopener" class="card-btn card-btn-demo">TikTok တွင်ကြည့်ရန်</a>
-            <a href="https://t.me/epostcardmmbot" target="_blank" rel="noopener" class="card-btn card-btn-order">မှာယူရန်</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- How It Works -->
-    <section>
-      <div class="section-head">
-        <h2>ဘယ်လို မှာယူရမလဲ</h2>
-        <p>အဆင့် (၃) ဆင့်တည်းနဲ့ ကိုယ်ပိုင် Link ရယူနိုင်ပါတယ်</p>
-      </div>
-
-      <div class="steps">
-        <div class="step-box glass">
-          <span class="step-num">1</span>
-          <h4>အချက်အလက် ပေးပို့ပါ</h4>
-          <p>Telegram Bot (<code>@epostcardmmbot</code>) မှတစ်ဆင့် ကြိုက်နှစ်သက်ရာ ဒီဇိုင်း၊ စာသား၊ ဓာတ်ပုံနဲ့ သီချင်းကို ပေးပို့ပါ။</p>
-        </div>
-        <div class="step-box glass">
-          <span class="step-num">2</span>
-          <h4>ငွေပေးချေမှု ပြုလုပ်ပါ</h4>
-          <p>KBZPay၊ WavePay သို့မဟုတ် CB Pay တို့ဖြင့် လွယ်ကူလျင်မြန်စွာ ငွေပေးချေနိုင်ပါတယ်။</p>
-        </div>
-        <div class="step-box glass">
-          <span class="step-num">3</span>
-          <h4>Link ရယူပြီး ပေးပို့ပါ</h4>
-          <p>မိနစ်ပိုင်းအတွင်း <code>epost.cards/yourname</code> လင့်ခ်လေး ရရှိမှာဖြစ်ပြီး ချစ်ရသူဆီ တိုက်ရိုက်ပို့ပေးနိုင်ပါပြီ။</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Order CTA & Payments -->
-    <section class="order-banner glass">
-      <h3>အခုပဲ ကိုယ်ပိုင် E-Postcard လေး ဖန်တီးလိုက်ပါ</h3>
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 6px;">
-        အောက်ပါ ငွေပေးချေမှုများဖြင့် လွယ်ကူစွာ မှာယူနိုင်ပါသည်
-      </p>
-      <div class="payments">
-        <span class="pay-pill" style="color:#0052cc;">KBZPay</span>
-        <span class="pay-pill" style="color:#d97706;">WavePay</span>
-        <span class="pay-pill" style="color:#15803d;">CB Pay</span>
-      </div>
-      <div class="social-links">
-        <a href="https://t.me/epostcardmmbot" target="_blank" rel="noopener" class="btn btn-primary">
-          Telegram Bot (@epostcardmmbot)
-        </a>
-        <a href="https://www.tiktok.com/@htpp.epostcard" target="_blank" rel="noopener" class="btn btn-secondary">
-          TikTok (@htpp.epostcard)
-        </a>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <footer>
-    <p>© 2026 EpostcardMM (epost.cards) • Made with love in Myanmar</p>
-  </footer>
+  <!-- =======================================================================
+       STAGE 2A — 3D INTERACTIVE ENVELOPE WITH HEART WAX SEAL
+       ======================================================================= -->
+  <section id="stageEnvelope" class="stage-view">
+    <p class="text-[11px] font-bold tracking-[0.24em] uppercase text-[#9f3e5d] mb-2">
+      UNLOCKED
+    </p>
+    <h2 class="font-display italic text-2xl text-[#342129] mb-6">
+      Tap the seal to open your letter
+    </h2>
 
-  <!-- Interactive Live Demo Modal -->
-  <div class="modal-backdrop" id="demoModal" onclick="backdropClose(event)">
-    <div class="demo-phone" id="demoPhone">
-      <button type="button" class="close-modal" onclick="closeDemo()" aria-label="Close">✕</button>
-
-      <!-- Step 1: Closed Envelope -->
-      <div class="envelope-wrap" id="envelopeStep" onclick="openLetter()">
-        <div class="envelope-box">💌</div>
-        <h3 style="color:#be185d; margin-bottom:4px;">စာအိတ်လေးကို နှိပ်ဖွင့်ပါ</h3>
-        <p style="font-size:0.84rem; color:#64748b;">Tap to open your special card</p>
-      </div>
-
-      <!-- Step 2: Opened Letter + Interactive Buttons -->
-      <div class="letter-view" id="letterStep">
-        <div class="letter-paper">
-          <h4>For You ❤️</h4>
-          <p id="demoMessage">
-            မင်းအတွက် အမှတ်တရလေး ဖြစ်အောင် ဒီစာမျက်နှာလေးကို ဖန်တီးထားတာပါ။ အမြဲတမ်း ပျော်ရွှင်နေပါစေနော်... ချစ်တယ် 💕
-          </p>
+    <div id="envelopeWrapper" class="envelope-wrapper" role="button" tabindex="0" aria-label="Open Envelope">
+      <div class="envelope-shell">
+        <!-- Sliding Lined Card Inside -->
+        <div class="envelope-card-slide">
+          <div class="w-28 h-2.5 bg-[#d9b6a3] rounded mb-2.5"></div>
+          <div class="w-full h-[1px] bg-[#e6cfc1] mb-2.5"></div>
+          <div class="w-4/5 h-2 bg-[#e3cabd] rounded mb-2"></div>
+          <div class="w-3/5 h-2 bg-[#e3cabd] rounded"></div>
         </div>
 
-        <p style="font-size:0.88rem; font-weight:600; color:#be185d; margin-bottom:8px;">
-          ဒီစာလေးကို သဘောကျရဲ့လားဟင်?
-        </p>
+        <!-- Front Pocket Triangular Folds -->
+        <svg class="envelope-front-folds" viewBox="0 0 312 204" preserveAspectRatio="none">
+          <polygon points="0,0 156,108 0,204" fill="#f5ddd0" />
+          <polygon points="312,0 156,108 312,204" fill="#f0d4c5" />
+          <polygon points="0,204 156,96 312,204" fill="#fae6db" />
+          <polyline points="0,204 156,96 312,204" fill="none" stroke="rgba(180, 120, 100, 0.25)" stroke-width="1.2" />
+        </svg>
 
-        <div class="prank-arena" id="prankArena">
-          <button type="button" class="yes-btn" onclick="celebrateLove()">သဘောကျတယ် ❤️</button>
-          <button type="button" class="no-btn" id="noBtn">မကျဘူး 🙈</button>
+        <!-- 3D Opening Top Flap -->
+        <svg class="envelope-flap-top" viewBox="0 0 312 118" preserveAspectRatio="none">
+          <polygon points="0,0 312,0 156,112" fill="#fcf0e8" />
+          <polyline points="0,0 156,112 312,0" fill="none" stroke="rgba(180, 120, 100, 0.22)" stroke-width="1.2" />
+        </svg>
+
+        <!-- Heart Wax Seal -->
+        <div class="heart-wax-seal" aria-hidden="true">
+          <svg class="w-5 h-5 text-rose-200/90" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- =======================================================================
+       STAGE 2B — LINED TYPEWRITER LOVE LETTER SHEET
+       ======================================================================= -->
+  <section id="stageLetter" class="stage-view">
+    <div class="stationery-frame">
+      <!-- Decorative Top-Right Pastel Balloons -->
+      <svg class="absolute -top-14 right-3 w-24 h-28 pointer-events-none z-20" viewBox="0 0 120 140" aria-hidden="true">
+        <g stroke="rgba(160, 120, 110, 0.45)" stroke-width="1" fill="none">
+          <path d="M30,50 Q48,92 62,135" />
+          <path d="M58,34 Q60,88 62,135" />
+          <path d="M88,46 Q74,90 62,135" />
+        </g>
+        <ellipse cx="28" cy="42" rx="14" ry="17" fill="#f5a3be" opacity="0.92" />
+        <ellipse cx="58" cy="26" rx="15" ry="18" fill="#f7d58b" opacity="0.92" />
+        <ellipse cx="88" cy="38" rx="14" ry="17" fill="#cbb8eb" opacity="0.92" />
+      </svg>
+
+      <!-- Lined Stationery Paper Card -->
+      <div class="stationery-sheet">
+        <!-- Letter Title Header -->
+        <div class="pb-2.5 border-b border-[#ba9276]/35 flex items-baseline justify-between gap-2">
+          <h2 id="letterTitleHeading" class="font-display italic text-[19px] sm:text-[21px] text-[#342129] leading-snug">
+            Dear My Forever,
+          </h2>
+          <span class="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#9f3e5d]/75 shrink-0">
+            FOR YOU
+          </span>
+        </div>
+
+        <!-- Ruled Typewriter Body -->
+        <div id="linedPaperScroll" class="lined-paper-scroll">
+          <div class="typewriter-text"><span id="typewriterOutput"></span><span id="caretBar" class="caret-bar"></span></div>
+        </div>
+
+        <!-- Bottom Action Bar: SKIP -> NEXT -->
+        <div class="pt-2.5 border-t border-[#ba9276]/30 flex items-center justify-between">
+          <button
+            id="skipTypeBtn"
+            type="button"
+            class="px-5 py-2 rounded-full bg-[#f4e6d4] hover:bg-[#ead6bd] border border-[#d6be9f] text-[#4d372e] text-[11px] font-bold tracking-[0.16em] uppercase active:scale-95 transition cursor-pointer"
+          >
+            SKIP
+          </button>
+
+          <button
+            id="nextToPhotosBtn"
+            type="button"
+            class="px-6 py-2 rounded-full btn-rose-gold text-white text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer"
+          >
+            NEXT →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       STAGE 3 — 3D POLAROID PHOTO MEMORIES GALLERY
+       ======================================================================= -->
+  <section id="stageMemories" class="stage-view justify-start pt-12 sm:pt-14">
+    <div class="text-center px-4 mb-3">
+      <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#9f3e5d] mb-1">
+        OUR MEMORIES
+      </p>
+      <h2 class="font-display text-[28px] sm:text-[31px] text-[#342129] leading-tight">
+        Polaroid Moments
+      </h2>
+      <p class="text-[12px] text-[#7a5865] mt-0.5 mb-3">
+        Tap any Polaroid to tilt in 3D & swipe through memories
+      </p>
+
+      <div class="flex items-center justify-center gap-2.5">
+        <button
+          id="backToLetterBtn"
+          type="button"
+          class="px-4 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#342129] text-[10.5px] font-bold tracking-[0.15em] uppercase shadow-sm border border-rose-200 active:scale-95 transition cursor-pointer"
+        >
+          ← LETTER
+        </button>
+        <button
+          id="replayAllBtn"
+          type="button"
+          class="px-4 py-1.5 rounded-full bg-rose-100/90 hover:bg-rose-200/80 text-[#9f3e5d] text-[10.5px] font-bold tracking-[0.15em] uppercase shadow-sm border border-rose-200 active:scale-95 transition cursor-pointer"
+        >
+          ↻ REPLAY
+        </button>
+      </div>
+    </div>
+
+    <!-- Responsive 2-Column Polaroid Grid -->
+    <div class="polaroid-grid-scroll">
+      <div id="polaroidGalleryGrid" class="grid grid-cols-2 gap-3.5 sm:gap-4">
+        <!-- Up to 8 Polaroid Cards rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       FOCUSED 3D POLAROID VIEWER (Tilt in 3D + Swipe Left/Right)
+       ======================================================================= -->
+  <div id="polaroidFocusModal" class="focus-3d-backdrop" role="dialog" aria-modal="true" aria-label="3D Polaroid Viewer">
+    <button
+      id="closeFocusModalBtn"
+      type="button"
+      aria-label="Close 3D Photo Viewer"
+      class="fixed top-5 right-5 z-70 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/25 active:scale-90 transition cursor-pointer"
+    >
+      ✕
+    </button>
+
+    <button
+      id="prevSlideBtn"
+      type="button"
+      aria-label="Previous Memory"
+      class="fixed left-3 sm:left-8 top-1/2 -translate-y-1/2 z-70 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/20 active:scale-90 transition cursor-pointer"
+    >
+      ‹
+    </button>
+
+    <button
+      id="nextSlideBtn"
+      type="button"
+      aria-label="Next Memory"
+      class="fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-70 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/20 active:scale-90 transition cursor-pointer"
+    >
+      ›
+    </button>
+
+    <div id="tilt3dViewport" class="tilt-3d-viewport">
+      <div id="tilt3dPolaroid" class="tilt-3d-polaroid">
+        <div class="w-full aspect-square bg-rose-50 overflow-hidden rounded-[4px]">
+          <img id="focusedPolaroidImg" src="" alt="Focused Memory" class="w-full h-full object-cover pointer-events-none" />
+        </div>
+        <p id="focusedPolaroidCaption" class="font-hand text-center text-[23px] text-[#3d2830] mt-3 leading-tight min-h-[28px]"></p>
+        <div id="dynamicGlare" class="dynamic-glare"></div>
+      </div>
+    </div>
+
+    <p id="focusedCounterLabel" class="mt-4 text-[11px] font-bold tracking-[0.22em] uppercase text-white/85">
+      MEMORY 1 OF 8
+    </p>
   </div>
 
+  <!-- =======================================================================
+       BOTTOM FLOATING BAR ('Create Your Own One' Button)
+       ======================================================================= -->
+  <div class="fixed bottom-4 left-4 right-4 z-40 flex items-center justify-end pointer-events-none">
+    <button
+      id="openCreateModalBtn"
+      type="button"
+      class="pointer-events-auto px-5 py-3 rounded-full btn-rose-gold text-white text-[11px] font-bold tracking-[0.14em] uppercase flex items-center gap-2 cursor-pointer"
+    >
+      <span>✨ Create Your Own One</span>
+    </button>
+  </div>
+
+  <!-- =======================================================================
+       STAGE 4 — 'CREATE YOUR OWN ONE' GLASSMORPHISM MODAL + SHORT LINK GENERATOR
+       ======================================================================= -->
+  <div id="createModalBackdrop" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-label="Create Your Own Love Letter">
+    <div class="glass-modal-panel">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-rose-100 flex items-center justify-between bg-white/80">
+        <div>
+          <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#d96b8d]">
+            INSTANT SHAREABLE LINK
+          </p>
+          <h3 class="font-display text-xl text-[#342129]">
+            Create Your Own Love Letter
+          </h3>
+        </div>
+        <button
+          id="closeCreateModalBtn"
+          type="button"
+          class="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-100 text-[#4a2e3a] flex items-center justify-center transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Scrollable Creator Form -->
+      <form id="createLetterForm" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-left text-sm">
+        <!-- Secret 4-Digit PIN & Letter Title -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="inputPin" class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865] mb-1">
+              4-Digit PIN *
+            </label>
+            <input
+              id="inputPin"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              required
+              placeholder="0001"
+              value="0001"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-[#342129] font-bold tracking-[0.25em] text-center focus:outline-none focus:border-[#d96b8d]"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="inputTitle" class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865] mb-1">
+              Letter Title / Header *
+            </label>
+            <input
+              id="inputTitle"
+              type="text"
+              required
+              placeholder="Dear My Forever,"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-[#342129] focus:outline-none focus:border-[#d96b8d]"
+            />
+          </div>
+        </div>
+
+        <!-- Love Letter Message (Burmese & English Supported) -->
+        <div>
+          <label for="inputMessage" class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865] mb-1">
+            Love Letter Message (Burmese / English) *
+          </label>
+          <textarea
+            id="inputMessage"
+            rows="4"
+            required
+            placeholder="Write your heartfelt message here... (မြန်မာလိုရော English လိုပါ ရေးနိုင်ပါသည်)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-[#342129] leading-relaxed focus:outline-none focus:border-[#d96b8d]"
+          ></textarea>
+        </div>
+
+        <!-- Up to 8 Polaroid Photo Slots -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865]">
+              Polaroid Memories (Up to 8 Photos)
+            </label>
+            <label class="px-3 py-1 rounded-full bg-rose-100 hover:bg-rose-200/80 text-[#9f3e5d] text-[11px] font-bold cursor-pointer transition">
+              + Batch Select
+              <input id="batchPhotoPicker" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+
+          <div id="photoSlotsContainer" class="grid grid-cols-2 gap-2.5">
+            <!-- 8 Individual Photo Upload + Caption Slots injected by JS -->
+          </div>
+        </div>
+
+        <!-- Upload Progress Status Bar -->
+        <div id="uploadProgressBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+          <div class="flex items-center justify-between text-xs font-semibold text-[#9f3e5d] mb-1.5">
+            <span id="uploadProgressLabel">Preparing memories...</span>
+            <span id="uploadProgressPercent">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-rose-200/70 overflow-hidden">
+            <div id="uploadProgressBar" class="h-full bg-[#d96b8d] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Generated Short Shareable Link Result Card -->
+        <div id="shortLinkResultBox" class="hidden p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50/70 border border-rose-200 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-emerald-700">
+            <span>✓ Ready! Your Short Shareable Link:</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              id="generatedShortUrlInput"
+              type="text"
+              readonly
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs font-semibold text-[#342129] focus:outline-none"
+            />
+            <button
+              id="copyShortLinkBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-[#342129] hover:bg-[#4a2e3a] text-white text-xs font-bold shrink-0 active:scale-95 transition cursor-pointer"
+            >
+              Copy Link
+            </button>
+          </div>
+
+          <p id="cleanPathHint" class="text-[11px] text-[#7a5865] leading-snug"></p>
+
+          <div class="pt-1 flex gap-2">
+            <a
+              id="openShortLinkBtn"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="flex-1 py-2.5 rounded-xl btn-rose-gold text-white text-center text-xs font-bold tracking-wider uppercase"
+            >
+              Open Link ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-1">
+          <button
+            id="submitCreateBtn"
+            type="submit"
+            class="w-full py-3.5 rounded-full btn-rose-gold text-white text-xs font-bold tracking-[0.16em] uppercase cursor-pointer"
+          >
+            Create & Generate Short Link
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastPill" class="toast-pill" role="status"></div>
+
+  <!-- =======================================================================
+       APPLICATION SCRIPT (SUPABASE + WEB AUDIO + 3D INTERACTIONS)
+       ======================================================================= -->
   <script>
-    const modal = document.getElementById('demoModal');
-    const envelopeStep = document.getElementById('envelopeStep');
-    const letterStep = document.getElementById('letterStep');
-    const noBtn = document.getElementById('noBtn');
-    const arena = document.getElementById('prankArena');
-    const demoPhone = document.getElementById('demoPhone');
-    const demoMessage = document.getElementById('demoMessage');
+    /**
+     * =========================================================================
+     * 1. SUPABASE CONFIGURATION & SHORT LINK LOADER
+     * =========================================================================
+     */
+    const SUPABASE_URL = "https://yewrwqvmseuxmbnyektj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_cgQHQ7JDZWjzD_G1Y1z2Uw_EMtAVPJL";
+    const STORAGE_BUCKET = "love-memories";
+    const TABLE_NAME = "love_letters";
 
-    function openDemo() {
-      envelopeStep.style.display = 'block';
-      letterStep.style.display = 'none';
-      noBtn.style.position = 'static';
-      demoMessage.innerHTML = 'မင်းအတွက် အမှတ်တရလေး ဖြစ်အောင် ဒီစာမျက်နှာလေးကို ဖန်တီးထားတာပါ။ အမြဲတမ်း ပျော်ရွှင်နေပါစေနော်... ချစ်တယ် 💕';
-      modal.classList.add('active');
+    function isSupabaseConfigured() {
+      return (
+        SUPABASE_URL &&
+        SUPABASE_URL !== "https://yewrwqvmseuxmbnyektj.supabase.co" &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_ANON_KEY !== "sb_publishable_cgQHQ7JDZWjzD_G1Y1z2Uw_EMtAVPJL" &&
+        typeof window.supabase !== "undefined"
+      );
     }
 
-    function closeDemo() {
-      modal.classList.remove('active');
+    const supabaseClient = isSupabaseConfigured()
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    /**
+     * Detect short ID from:
+     *   a) Query parameter: ?id=k9x2m7
+     *   b) Clean pathname:  /k9x2m7 (ignoring '/' and '/index.html')
+     *   c) sessionStorage redirect from 404.html SPA fallback
+     */
+    function extractShortIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const queryId = params.get("id");
+      if (queryId && queryId.trim()) {
+        return queryId.trim();
+      }
+
+      // Check if 404.html saved a clean path before redirecting to /index.html
+      const savedPath = sessionStorage.getItem("spa_redirect_path");
+      if (savedPath) {
+        sessionStorage.removeItem("spa_redirect_path");
+        const cleanedSaved = savedPath.replace(/^\/+|\/+$/g, "");
+        if (cleanedSaved && cleanedSaved !== "index.html") {
+          return cleanedSaved.split("/")[0];
+        }
+      }
+
+      // Check current pathname directly (e.g., https://epost.cards/k9x2m7)
+      const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
+      if (path && path !== "index.html") {
+        return path.split("/")[0];
+      }
+
+      return null;
     }
 
-    function backdropClose(e) {
-      if (e.target === modal) closeDemo();
+    /**
+     * Built-in Romantic SVG Artwork Generator for Out-of-the-Box Demo Polaroids
+     */
+    function buildDemoArtwork(theme) {
+      const palettes = {
+        bouquet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde4ec"/><stop offset="100%" stop-color="#f3c6d6"/></linearGradient></defs>
+          <rect width="400" height="400" fill="url(#g1)"/>
+          <polygon points="120,210 280,190 235,365 155,365" fill="#fff8f0" stroke="#e5cfc0" stroke-width="3"/>
+          <circle cx="165" cy="185" r="38" fill="#f08cae"/><circle cx="230" cy="180" r="40" fill="#e67399"/>
+          <circle cx="198" cy="150" r="36" fill="#f7adc5"/><circle cx="195" cy="215" r="36" fill="#eb82a4"/>
+          <circle cx="165" cy="180" r="12" fill="#ffd9e6"/><circle cx="228" cy="175" r="12" fill="#ffd9e6"/>
+        </svg>`,
+        sunsetWalk: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9e6b8e"/><stop offset="55%" stop-color="#f4a28c"/><stop offset="100%" stop-color="#fbd29d"/></linearGradient></defs>
+          <rect width="400" height="400" fill="url(#g2)"/>
+          <circle cx="200" cy="220" r="76" fill="#fff6d6" opacity="0.8"/>
+          <path d="M0,285 Q200,255 400,285 L400,400 L0,400 Z" fill="#6b7849"/>
+          <circle cx="176" cy="245" r="20" fill="#3a232b"/><circle cx="222" cy="238" r="21" fill="#3a232b"/>
+          <path d="M148,340 Q176,272 204,340 Z" fill="#4f5f7a"/><path d="M196,340 Q222,265 252,340 Z" fill="#d9965b"/>
+        </svg>`,
+        coffeeDate: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#f5ebe2"/>
+          <circle cx="145" cy="210" r="56" fill="#ffffff" stroke="#e2cfc1" stroke-width="4"/>
+          <circle cx="145" cy="210" r="45" fill="#b9835a"/>
+          <path d="M145,224 C130,210 124,198 135,192 C141,189 145,195 145,195 C145,195 149,189 155,192 C166,198 160,210 145,224 Z" fill="#fff7f0"/>
+          <circle cx="260" cy="200" r="56" fill="#ffffff" stroke="#e2cfc1" stroke-width="4"/>
+          <circle cx="260" cy="200" r="45" fill="#89a864"/>
+          <circle cx="260" cy="200" r="16" fill="#dce8ce" opacity="0.75"/>
+        </svg>`,
+        stargazing: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#29213b"/><stop offset="100%" stop-color="#69486b"/></linearGradient></defs>
+          <rect width="400" height="400" fill="url(#g4)"/>
+          <circle cx="295" cy="95" r="32" fill="#fff3c4" opacity="0.9"/>
+          <circle cx="90" cy="85" r="3" fill="#fff"/><circle cx="155" cy="60" r="2.5" fill="#fff"/><circle cx="220" cy="115" r="3" fill="#fff"/>
+          <path d="M0,315 Q200,275 400,315 L400,400 L0,400 Z" fill="#1d1829"/>
+          <circle cx="185" cy="285" r="18" fill="#14101d"/><circle cx="215" cy="288" r="17" fill="#14101d"/>
+        </svg>`,
+        pinkLilies: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#faedf1"/>
+          <g transform="translate(200,200)">
+            <ellipse cx="0" cy="-70" rx="24" ry="66" fill="#f29cb8"/>
+            <ellipse cx="64" cy="-22" rx="24" ry="66" fill="#ea84a5" transform="rotate(68 64 -22)"/>
+            <ellipse cx="42" cy="58" rx="24" ry="66" fill="#f5aec5" transform="rotate(140 42 58)"/>
+            <ellipse cx="-42" cy="58" rx="24" ry="66" fill="#e87b9e" transform="rotate(-140 -42 58)"/>
+            <ellipse cx="-64" cy="-22" rx="24" ry="66" fill="#f7b9cd" transform="rotate(-68 -64 -22)"/>
+            <circle cx="0" cy="0" r="16" fill="#fbe294"/>
+          </g>
+        </svg>`,
+        holdingHands: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#f3e5dc"/>
+          <path d="M40,210 Q140,175 215,205" fill="none" stroke="#e2b49a" stroke-width="34" stroke-linecap="round"/>
+          <path d="M360,195 Q260,170 185,205" fill="none" stroke="#d6a387" stroke-width="34" stroke-linecap="round"/>
+          <path d="M200,145 C186,132 178,120 190,113 C196,110 200,117 200,117 C200,117 204,110 210,113 C222,120 214,132 200,145 Z" fill="#e57396"/>
+        </svg>`,
+        picnicDay: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#a8c988"/>
+          <polygon points="60,130 340,130 370,330 30,330" fill="#fffaf5"/>
+          <rect x="60" y="180" width="280" height="24" fill="#f4a9be" opacity="0.5"/>
+          <rect x="60" y="250" width="280" height="24" fill="#f4a9be" opacity="0.5"/>
+          <circle cx="200" cy="225" r="46" fill="#f7e3c6" stroke="#d9b489" stroke-width="4"/>
+          <circle cx="188" cy="215" r="10" fill="#e05a7a"/><circle cx="214" cy="222" r="10" fill="#e05a7a"/>
+        </svg>`,
+        loveNote: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#fce8ef"/>
+          <rect x="75" y="115" width="250" height="170" rx="14" fill="#fffaf2" stroke="#e2c2b3" stroke-width="3"/>
+          <polyline points="75,115 200,210 325,115" fill="none" stroke="#e2c2b3" stroke-width="3"/>
+          <circle cx="200" cy="205" r="22" fill="#c93b56"/>
+        </svg>`
+      };
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(palettes[theme] || palettes.bouquet);
     }
 
-    function openLetter() {
-      envelopeStep.style.display = 'none';
-      letterStep.style.display = 'block';
-      spawnHearts(8);
-    }
+    const DEFAULT_DEMO_DATA = {
+      pin: "0001",
+      title: "Dear My Future Wife,",
+      message: [
+        "I don't know your name yet, or the exact day our paths will finally cross.",
+        "",
+        "But tonight, under this quiet sky, I wanted to write this little letter for you—so whenever you find it, you'll know my heart was already waiting for you.",
+        "",
+        "မင်းနဲ့ဆုံတွေ့ရမယ့် နေ့ရက်လေးကို ရင်ခုန်စွာနဲ့ စောင့်မျှော်နေပါတယ်...",
+        "",
+        "Until then, take care of your heart. Somehow, in this lifetime, I will find you."
+      ].join("\n"),
+      photos: [
+        { url: buildDemoArtwork("bouquet"), caption: "Pink blooms waiting for you" },
+        { url: buildDemoArtwork("sunsetWalk"), caption: "Golden hour walks together" },
+        { url: buildDemoArtwork("coffeeDate"), caption: "Morning coffee & matcha dates" },
+        { url: buildDemoArtwork("stargazing"), caption: "Wishing under the same stars" },
+        { url: buildDemoArtwork("pinkLilies"), caption: "Your favorite pink lilies" },
+        { url: buildDemoArtwork("holdingHands"), caption: "Never letting go of your hand" },
+        { url: buildDemoArtwork("picnicDay"), caption: "Sunny afternoon picnic" },
+        { url: buildDemoArtwork("loveNote"), caption: "Sealed with all my love" }
+      ]
+    };
 
-    function evadeButton(e) {
-      if (e) e.preventDefault();
-      const arenaRect = arena.getBoundingClientRect();
-      const btnRect = noBtn.getBoundingClientRect();
-      const maxX = Math.max(0, arenaRect.width - btnRect.width - 8);
-      const maxY = Math.max(0, arenaRect.height - btnRect.height - 8);
-      const randX = Math.floor(Math.random() * maxX);
-      const randY = Math.floor(Math.random() * maxY);
+    let activeLetterData = JSON.parse(JSON.stringify(DEFAULT_DEMO_DATA));
 
-      noBtn.style.position = 'absolute';
-      noBtn.style.left = randX + 'px';
-      noBtn.style.top = randY + 'px';
-    }
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO API ROMANTIC SOUND & MUSIC ENGINE (Zero external audio files)
+     * =========================================================================
+     */
+    class RomanticWebAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.loopTimer = null;
+        this.noteIdx = 0;
+        this.lastTypeTime = 0;
 
-    noBtn.addEventListener('mouseover', evadeButton);
-    noBtn.addEventListener('touchstart', evadeButton, { passive: false });
-    noBtn.addEventListener('click', evadeButton);
+        // Warm romantic music-box / piano arpeggio (Fmaj7 -> C/E -> Dm7 -> Bbmaj7)
+        this.arpeggio = [
+          349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00,
+          293.66, 349.23, 440.00, 523.25, 466.16, 440.00, 349.23, 329.63
+        ];
+      }
 
-    function celebrateLove() {
-      demoMessage.innerHTML = 'Yay! ကျေးဇူးတင်ပါတယ် 💖<br><span style="font-size:0.82rem;color:#64748b;">ဒီလို ချစ်စရာ E-Postcard လေးတွေကို <b>epost.cards</b> မှာ ကိုယ်ပိုင်နာမည်နဲ့ မှာယူနိုင်ပါပြီ!</span>';
-      spawnHearts(18);
-    }
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
 
-    function spawnHearts(count) {
-      const icons = ['❤️', '💖', '✨', '🌸', '💌'];
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('span');
-        el.className = 'floating-heart';
-        el.textContent = icons[Math.floor(Math.random() * icons.length)];
-        el.style.left = (15 + Math.random() * 70) + '%';
-        el.style.bottom = (15 + Math.random() * 30) + '%';
-        el.style.animationDelay = (Math.random() * 0.35) + 's';
-        demoPhone.appendChild(el);
-        setTimeout(() => el.remove(), 1800);
+      setEnabled(state) {
+        this.enabled = state;
+        if (this.enabled) {
+          this.ensureContext();
+          this.startMusicLoop();
+        } else {
+          this.stopMusicLoop();
+        }
+        this.updateToggleUI();
+      }
+
+      toggle() {
+        this.setEnabled(!this.enabled);
+      }
+
+      autoEnableOnFirstGesture() {
+        if (!this.enabled && !this._userExplicitlyMuted) {
+          this.setEnabled(true);
+        }
+      }
+
+      updateToggleUI() {
+        const dot = document.getElementById("soundDot");
+        const iconOn = document.getElementById("iconAudioOn");
+        const iconOff = document.getElementById("iconAudioOff");
+        const label = document.getElementById("soundToggleText");
+
+        if (this.enabled) {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+          iconOn.classList.remove("hidden");
+          iconOff.classList.add("hidden");
+          label.textContent = "Music/SFX ON";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-gray-400";
+          iconOn.classList.add("hidden");
+          iconOff.classList.remove("hidden");
+          label.textContent = "Music/SFX OFF";
+        }
+      }
+
+      startMusicLoop() {
+        if (this.loopTimer) return;
+        const tick = () => {
+          if (!this.enabled) return;
+          const freq = this.arpeggio[this.noteIdx % this.arpeggio.length];
+          this.playMusicBoxTone(freq, 2.2, 0.045);
+          if (this.noteIdx % 4 === 0) {
+            this.playMusicBoxTone(freq * 0.5, 3.0, 0.032);
+          }
+          this.noteIdx++;
+          this.loopTimer = setTimeout(tick, 680);
+        };
+        tick();
+      }
+
+      stopMusicLoop() {
+        clearTimeout(this.loopTimer);
+        this.loopTimer = null;
+      }
+
+      playMusicBoxTone(freq, duration = 1.8, volume = 0.045) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const harmonic = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        harmonic.type = "triangle";
+        harmonic.frequency.setValueAtTime(freq * 2, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1050, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        const harmGain = this.ctx.createGain();
+        harmGain.gain.setValueAtTime(0.15, now);
+
+        osc.connect(filter);
+        harmonic.connect(harmGain);
+        harmGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        harmonic.start(now);
+        osc.stop(now + duration + 0.04);
+        harmonic.stop(now + duration + 0.04);
+      }
+
+      // Tactile mechanical wheel click on PIN digit rotation
+      playWheelClick() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      // Metallic padlock latch click + ascending magical chime on PIN success
+      playUnlockSequence() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Metallic click
+        const clickOsc = this.ctx.createOscillator();
+        const clickGain = this.ctx.createGain();
+        clickOsc.type = "square";
+        clickOsc.frequency.setValueAtTime(980, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+        clickGain.gain.setValueAtTime(0.06, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        clickOsc.connect(clickGain);
+        clickGain.connect(this.ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.07);
+
+        // Magical ascending chime
+        const chimeNotes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        chimeNotes.forEach((f, idx) => {
+          setTimeout(() => this.playMusicBoxTone(f, 1.4, 0.08), idx * 75);
+        });
+      }
+
+      // Soft error double-tone for wrong PIN
+      playWrongPinTone() {
+        if (!this.enabled || !this.ctx) return;
+        [220, 185].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.13;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.075, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      }
+
+      // Soft paper slide sound when opening envelope or flipping Polaroid
+      playPaperSlide() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.42);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(450, now);
+        filter.frequency.exponentialRampToValueAtTime(1300, now + 0.4);
+        filter.Q.value = 1.5;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.41);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      // Subtle typewriter key click while typing the letter
+      playTypewriterKey() {
+        if (!this.enabled || !this.ctx) return;
+        const nowMs = performance.now();
+        if (nowMs - this.lastTypeTime < 44) return;
+        this.lastTypeTime = nowMs;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(780 + Math.random() * 170, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.026);
+
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
       }
     }
+
+    const audio = new RomanticWebAudio();
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      if (audio.enabled) {
+        audio._userExplicitlyMuted = true;
+      } else {
+        audio._userExplicitlyMuted = false;
+      }
+      audio.toggle();
+    });
+
+    /**
+     * =========================================================================
+     * 3. STAGE NAVIGATION, AMBIENT HEARTS & TOAST HELPERS
+     * =========================================================================
+     */
+    const stages = {
+      padlock: document.getElementById("stagePadlock"),
+      envelope: document.getElementById("stageEnvelope"),
+      letter: document.getElementById("stageLetter"),
+      memories: document.getElementById("stageMemories")
+    };
+
+    function switchStage(target) {
+      Object.entries(stages).forEach(([key, el]) => {
+        el.classList.toggle("active", key === target);
+      });
+    }
+
+    function showToast(msg) {
+      const pill = document.getElementById("toastPill");
+      pill.textContent = msg;
+      pill.classList.add("show");
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => pill.classList.remove("show"), 2800);
+    }
+
+    function spawnAmbientHearts() {
+      const layer = document.getElementById("ambientHeartsLayer");
+      const symbols = ["♥", "♡", "✿"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("span");
+        el.className = "ambient-heart";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.fontSize = `${12 + Math.random() * 14}px`;
+        el.style.color = i % 2 === 0 ? "#e88aa7" : "#e3b66b";
+        el.style.animationDuration = `${10 + Math.random() * 12}s`;
+        el.style.animationDelay = `${-Math.random() * 14}s`;
+        layer.appendChild(el);
+      }
+    }
+
+    function burstMiniHearts(originX, originY) {
+      const hearts = ["💖", "💕", "💗", "✨", "💓"];
+      for (let i = 0; i < 16; i++) {
+        const span = document.createElement("span");
+        span.className = "burst-heart";
+        span.textContent = hearts[i % hearts.length];
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 110;
+        span.style.left = `${originX}px`;
+        span.style.top = `${originY}px`;
+        span.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        span.style.setProperty("--dy", `${Math.sin(angle) * dist - 30}px`);
+        span.style.setProperty("--rot", `${(Math.random() - 0.5) * 60}deg`);
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1150);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. STAGE 1 — 3D HEART PADLOCK & 4 COMBINATION WHEELS
+     * =========================================================================
+     */
+    let wheelDigits = [0, 0, 0, 0];
+    let isUnlocking = false;
+
+    const wheelsRow = document.getElementById("wheelsRow");
+    const padlockContainer = document.getElementById("padlockContainer");
+    const pinBannerTitle = document.getElementById("pinBannerTitle");
+    const pinHelperMessage = document.getElementById("pinHelperMessage");
+    const unlockBtn = document.getElementById("unlockBtn");
+
+    function renderPadlockWheels() {
+      wheelsRow.innerHTML = "";
+      wheelDigits.forEach((digit, idx) => {
+        const capsule = document.createElement("div");
+        capsule.className = "wheel-capsule";
+        capsule.setAttribute("aria-label", `Digit ${idx + 1}`);
+
+        const btnPlus = document.createElement("button");
+        btnPlus.type = "button";
+        btnPlus.className = "wheel-btn";
+        btnPlus.textContent = "+";
+
+        const valNode = document.createElement("span");
+        valNode.className = "wheel-digit";
+        valNode.textContent = digit;
+
+        const btnMinus = document.createElement("button");
+        btnMinus.type = "button";
+        btnMinus.className = "wheel-btn";
+        btnMinus.textContent = "-";
+
+        const rotateWheel = (step) => {
+          if (isUnlocking) return;
+          audio.autoEnableOnFirstGesture();
+          audio.playWheelClick();
+          wheelDigits[idx] = (wheelDigits[idx] + step + 10) % 10;
+          valNode.textContent = wheelDigits[idx];
+          valNode.classList.remove("spin-up", "spin-down");
+          void valNode.offsetWidth;
+          valNode.classList.add(step > 0 ? "spin-up" : "spin-down");
+        };
+
+        btnPlus.addEventListener("click", () => rotateWheel(1));
+        btnMinus.addEventListener("click", () => rotateWheel(-1));
+
+        // Tap center number to increment
+        valNode.addEventListener("click", () => rotateWheel(1));
+
+        // Mouse wheel scroll support
+        capsule.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          rotateWheel(e.deltaY < 0 ? 1 : -1);
+        }, { passive: false });
+
+        // Touch swipe up/down support
+        let startY = 0;
+        capsule.addEventListener("touchstart", (e) => {
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+
+        capsule.addEventListener("touchend", (e) => {
+          const deltaY = startY - e.changedTouches[0].clientY;
+          if (Math.abs(deltaY) > 14) {
+            rotateWheel(deltaY > 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        capsule.appendChild(btnPlus);
+        capsule.appendChild(valNode);
+        capsule.appendChild(btnMinus);
+        wheelsRow.appendChild(capsule);
+      });
+    }
+
+    function attemptUnlock() {
+      if (isUnlocking) return;
+      audio.autoEnableOnFirstGesture();
+      const attempt = wheelDigits.join("");
+
+      if (attempt === activeLetterData.pin) {
+        isUnlocking = true;
+        pinHelperMessage.textContent = "Unlocked! Opening your letter...";
+        pinHelperMessage.style.color = "#2e7d52";
+        padlockContainer.classList.add("unlocked");
+        audio.playUnlockSequence();
+
+        const rect = padlockContainer.getBoundingClientRect();
+        burstMiniHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+        setTimeout(() => {
+          isUnlocking = false;
+          enterEnvelopeStage();
+        }, 950);
+      } else {
+        pinHelperMessage.textContent = `Wrong PIN (${attempt}). Try ${activeLetterData.pin}!`;
+        pinHelperMessage.style.color = "#c43855";
+        padlockContainer.classList.remove("shake");
+        void padlockContainer.offsetWidth;
+        padlockContainer.classList.add("shake");
+        audio.playWrongPinTone();
+      }
+    }
+
+    unlockBtn.addEventListener("click", attemptUnlock);
+
+    /**
+     * =========================================================================
+     * 5. STAGE 2 — 3D ENVELOPE & BURMESE-SAFE TYPEWRITER LOVE LETTER
+     * =========================================================================
+     */
+    const envelopeWrapper = document.getElementById("envelopeWrapper");
+    const letterTitleHeading = document.getElementById("letterTitleHeading");
+    const linedPaperScroll = document.getElementById("linedPaperScroll");
+    const typewriterOutput = document.getElementById("typewriterOutput");
+    const caretBar = document.getElementById("caretBar");
+    const skipTypeBtn = document.getElementById("skipTypeBtn");
+    const nextToPhotosBtn = document.getElementById("nextToPhotosBtn");
+
+    let typeTimer = null;
+    let typingFinished = false;
+    let manualScrollOverride = false;
+
+    linedPaperScroll.addEventListener("touchstart", () => { manualScrollOverride = true; }, { passive: true });
+    linedPaperScroll.addEventListener("wheel", () => { manualScrollOverride = true; }, { passive: true });
+
+    function enterEnvelopeStage() {
+      envelopeWrapper.classList.remove("opened");
+      switchStage("envelope");
+    }
+
+    function openEnvelopeAndStartLetter() {
+      if (envelopeWrapper.classList.contains("opened")) return;
+      audio.autoEnableOnFirstGesture();
+      envelopeWrapper.classList.add("opened");
+      audio.playPaperSlide();
+
+      setTimeout(() => {
+        startTypewriterLetter();
+      }, 950);
+    }
+
+    envelopeWrapper.addEventListener("click", openEnvelopeAndStartLetter);
+    envelopeWrapper.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelopeAndStartLetter();
+      }
+    });
+
+    /**
+     * Segment text cleanly into Unicode grapheme clusters (via Intl.Segmenter when available)
+     * with Array.from(text) fallback so Burmese diacritics & stacked consonants never break!
+     */
+    function splitTextSafely(text) {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+        return Array.from(segmenter.segment(text), (s) => s.segment);
+      }
+      return Array.from(text);
+    }
+
+    function completeTypingNow() {
+      clearTimeout(typeTimer);
+      typewriterOutput.textContent = activeLetterData.message;
+      typingFinished = true;
+      caretBar.style.display = "none";
+      skipTypeBtn.classList.add("opacity-40", "pointer-events-none");
+    }
+
+    function startTypewriterLetter() {
+      clearTimeout(typeTimer);
+      typingFinished = false;
+      manualScrollOverride = false;
+      letterTitleHeading.textContent = activeLetterData.title;
+      typewriterOutput.textContent = "";
+      caretBar.style.display = "inline-block";
+      skipTypeBtn.classList.remove("opacity-40", "pointer-events-none");
+      linedPaperScroll.scrollTop = 0;
+
+      switchStage("letter");
+
+      const graphemes = splitTextSafely(activeLetterData.message);
+      let cursor = 0;
+
+      const stepType = () => {
+        if (cursor < graphemes.length) {
+          const ch = graphemes[cursor];
+          typewriterOutput.textContent += ch;
+          cursor++;
+
+          if (ch.trim() !== "") {
+            audio.playTypewriterKey();
+          }
+
+          if (!manualScrollOverride) {
+            linedPaperScroll.scrollTop = linedPaperScroll.scrollHeight;
+          }
+
+          let delay = 28;
+          if (ch === "." || ch === "!" || ch === "?" || ch === "။") delay = 210;
+          else if (ch === "," || ch === "၊") delay = 110;
+          else if (ch === "\n") delay = 175;
+
+          typeTimer = setTimeout(stepType, delay);
+        } else {
+          completeTypingNow();
+          audio.playMusicBoxTone(659.25, 1.4, 0.05);
+        }
+      };
+
+      typeTimer = setTimeout(stepType, 320);
+    }
+
+    skipTypeBtn.addEventListener("click", () => {
+      audio.autoEnableOnFirstGesture();
+      audio.playWheelClick();
+      completeTypingNow();
+      linedPaperScroll.scrollTop = linedPaperScroll.scrollHeight;
+    });
+
+    nextToPhotosBtn.addEventListener("click", () => {
+      audio.autoEnableOnFirstGesture();
+      audio.playPaperSlide();
+      enterMemoriesGallery();
+    });
+
+    /**
+     * =========================================================================
+     * 6. STAGE 3 — 3D POLAROID PHOTO MEMORIES & INTERACTIVE 3D TILT VIEWER
+     * =========================================================================
+     */
+    const polaroidGalleryGrid = document.getElementById("polaroidGalleryGrid");
+    const backToLetterBtn = document.getElementById("backToLetterBtn");
+    const replayAllBtn = document.getElementById("replayAllBtn");
+
+    const polaroidFocusModal = document.getElementById("polaroidFocusModal");
+    const closeFocusModalBtn = document.getElementById("closeFocusModalBtn");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const tilt3dViewport = document.getElementById("tilt3dViewport");
+    const tilt3dPolaroid = document.getElementById("tilt3dPolaroid");
+    const focusedPolaroidImg = document.getElementById("focusedPolaroidImg");
+    const focusedPolaroidCaption = document.getElementById("focusedPolaroidCaption");
+    const focusedCounterLabel = document.getElementById("focusedCounterLabel");
+    const dynamicGlare = document.getElementById("dynamicGlare");
+
+    let focusedIdx = 0;
+    const cardTilts = ["-2.4deg", "2deg", "-1.8deg", "2.3deg", "-2.1deg", "1.8deg", "-2.3deg", "2.1deg"];
+
+    function enterMemoriesGallery() {
+      switchStage("memories");
+      polaroidGalleryGrid.innerHTML = "";
+
+      const photos = (activeLetterData.photos || []).slice(0, 8);
+      if (photos.length === 0) {
+        polaroidGalleryGrid.innerHTML =
+          '<p class="col-span-2 text-center text-sm text-[#7a5865] py-10">No photos attached to this letter.</p>';
+        return;
+      }
+
+      photos.forEach((photo, idx) => {
+        const card = document.createElement("div");
+        card.className = "polaroid-mini-card";
+        card.style.setProperty("--tilt", cardTilts[idx % cardTilts.length]);
+
+        const frame = document.createElement("div");
+        frame.className = "w-full aspect-square bg-rose-50 overflow-hidden rounded-[4px]";
+
+        const img = document.createElement("img");
+        img.src = photo.url || photo.src;
+        img.alt = photo.caption || `Memory ${idx + 1}`;
+        img.className = "w-full h-full object-cover";
+        img.loading = "lazy";
+
+        const caption = document.createElement("p");
+        caption.className = "font-hand text-center text-[17px] text-[#4d333d] mt-2 truncate px-1";
+        caption.textContent = photo.caption || `Memory #${idx + 1}`;
+
+        frame.appendChild(img);
+        card.appendChild(frame);
+        card.appendChild(caption);
+
+        card.addEventListener("click", () => {
+          audio.autoEnableOnFirstGesture();
+          audio.playPaperSlide();
+          openFocusedPolaroid(idx);
+        });
+
+        polaroidGalleryGrid.appendChild(card);
+
+        setTimeout(() => {
+          card.classList.add("visible");
+        }, idx * 85 + 90);
+      });
+    }
+
+    function updateFocusedPolaroid() {
+      const photos = activeLetterData.photos || [];
+      if (!photos.length) return;
+      const item = photos[focusedIdx];
+      focusedPolaroidImg.src = item.url || item.src;
+      focusedPolaroidCaption.textContent = item.caption || "";
+      focusedCounterLabel.textContent = `MEMORY ${focusedIdx + 1} OF ${photos.length}`;
+      tilt3dPolaroid.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      dynamicGlare.style.opacity = "0";
+    }
+
+    function openFocusedPolaroid(index) {
+      focusedIdx = index;
+      updateFocusedPolaroid();
+      polaroidFocusModal.classList.add("open");
+    }
+
+    function closeFocusedPolaroid() {
+      polaroidFocusModal.classList.remove("open");
+    }
+
+    function navigatePolaroid(delta) {
+      const total = (activeLetterData.photos || []).length;
+      if (!total) return;
+      focusedIdx = (focusedIdx + delta + total) % total;
+      audio.playWheelClick();
+      updateFocusedPolaroid();
+    }
+
+    closeFocusModalBtn.addEventListener("click", closeFocusedPolaroid);
+    prevSlideBtn.addEventListener("click", () => navigatePolaroid(-1));
+    nextSlideBtn.addEventListener("click", () => navigatePolaroid(1));
+
+    polaroidFocusModal.addEventListener("click", (e) => {
+      if (e.target === polaroidFocusModal) closeFocusedPolaroid();
+    });
+
+    // 3D Tilt & Dynamic Glare on Mouse & Touch
+    function handle3dTilt(clientX, clientY) {
+      const rect = tilt3dViewport.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+      const rotY = (nx - 0.5) * 30;
+      const rotX = (0.5 - ny) * 30;
+
+      tilt3dPolaroid.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.03)`;
+      dynamicGlare.style.setProperty("--gx", `${(nx * 100).toFixed(0)}%`);
+      dynamicGlare.style.setProperty("--gy", `${(ny * 100).toFixed(0)}%`);
+      dynamicGlare.style.opacity = "1";
+    }
+
+    function clear3dTilt() {
+      tilt3dPolaroid.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      dynamicGlare.style.opacity = "0";
+    }
+
+    tilt3dViewport.addEventListener("mousemove", (e) => handle3dTilt(e.clientX, e.clientY));
+    tilt3dViewport.addEventListener("mouseleave", clear3dTilt);
+
+    let touchStartX = 0;
+    let isTouchingCard = false;
+
+    tilt3dViewport.addEventListener("touchstart", (e) => {
+      isTouchingCard = true;
+      touchStartX = e.touches[0].clientX;
+      handle3dTilt(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    tilt3dViewport.addEventListener("touchmove", (e) => {
+      if (!isTouchingCard) return;
+      handle3dTilt(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    tilt3dViewport.addEventListener("touchend", (e) => {
+      isTouchingCard = false;
+      clear3dTilt();
+      const swipeDx = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(swipeDx) > 48) {
+        navigatePolaroid(swipeDx > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (!polaroidFocusModal.classList.contains("open")) return;
+      if (e.key === "Escape") closeFocusedPolaroid();
+      if (e.key === "ArrowLeft") navigatePolaroid(-1);
+      if (e.key === "ArrowRight") navigatePolaroid(1);
+    });
+
+    backToLetterBtn.addEventListener("click", () => {
+      audio.playPaperSlide();
+      switchStage("letter");
+    });
+
+    replayAllBtn.addEventListener("click", () => {
+      audio.playWheelClick();
+      wheelDigits = [0, 0, 0, 0];
+      padlockContainer.classList.remove("unlocked");
+      pinHelperMessage.textContent = "Rotate the 4 wheels & tap Unlock";
+      pinHelperMessage.style.color = "#7a5865";
+      renderPadlockWheels();
+      switchStage("padlock");
+    });
+
+    /**
+     * =========================================================================
+     * 7. STAGE 4 — 'CREATE YOUR OWN ONE' + CANVAS COMPRESSION + SUPABASE UPLOAD
+     * =========================================================================
+     */
+    const openCreateModalBtn = document.getElementById("openCreateModalBtn");
+    const closeCreateModalBtn = document.getElementById("closeCreateModalBtn");
+    const createModalBackdrop = document.getElementById("createModalBackdrop");
+    const createLetterForm = document.getElementById("createLetterForm");
+
+    const inputPin = document.getElementById("inputPin");
+    const inputTitle = document.getElementById("inputTitle");
+    const inputMessage = document.getElementById("inputMessage");
+    const batchPhotoPicker = document.getElementById("batchPhotoPicker");
+    const photoSlotsContainer = document.getElementById("photoSlotsContainer");
+
+    const uploadProgressBox = document.getElementById("uploadProgressBox");
+    const uploadProgressLabel = document.getElementById("uploadProgressLabel");
+    const uploadProgressPercent = document.getElementById("uploadProgressPercent");
+    const uploadProgressBar = document.getElementById("uploadProgressBar");
+
+    const shortLinkResultBox = document.getElementById("shortLinkResultBox");
+    const generatedShortUrlInput = document.getElementById("generatedShortUrlInput");
+    const copyShortLinkBtn = document.getElementById("copyShortLinkBtn");
+    const cleanPathHint = document.getElementById("cleanPathHint");
+    const openShortLinkBtn = document.getElementById("openShortLinkBtn");
+    const submitCreateBtn = document.getElementById("submitCreateBtn");
+
+    // 8 Upload Slots State: { file: File|null, previewUrl: string, caption: string }
+    const creatorSlots = Array.from({ length: 8 }, () => ({
+      file: null,
+      previewUrl: "",
+      caption: ""
+    }));
+
+    function renderCreatorPhotoSlots() {
+      photoSlotsContainer.innerHTML = "";
+      creatorSlots.forEach((slot, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-2 rounded-2xl border border-rose-200/90 bg-white flex flex-col gap-1.5 shadow-2xs";
+
+        // Image Upload / Preview Box
+        const previewLabel = document.createElement("label");
+        previewLabel.className =
+          "relative w-full aspect-square rounded-xl bg-rose-50/70 border border-dashed border-rose-300 flex flex-col items-center justify-center overflow-hidden cursor-pointer hover:bg-rose-100/50 transition";
+
+        if (slot.previewUrl) {
+          const img = document.createElement("img");
+          img.src = slot.previewUrl;
+          img.className = "w-full h-full object-cover";
+          previewLabel.appendChild(img);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.textContent = "✕";
+          removeBtn.title = "Remove photo";
+          removeBtn.className =
+            "absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white text-[11px] flex items-center justify-center hover:bg-black";
+          removeBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            creatorSlots[idx].file = null;
+            creatorSlots[idx].previewUrl = "";
+            renderCreatorPhotoSlots();
+          });
+          previewLabel.appendChild(removeBtn);
+        } else {
+          previewLabel.innerHTML = `
+            <span class="text-lg text-[#d96b8d] leading-none mb-1">+</span>
+            <span class="text-[10px] font-semibold text-[#8c6b77]">Photo ${idx + 1}</span>
+          `;
+        }
+
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.className = "hidden";
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          creatorSlots[idx].file = file;
+          creatorSlots[idx].previewUrl = URL.createObjectURL(file);
+          renderCreatorPhotoSlots();
+        });
+        previewLabel.appendChild(fileInput);
+
+        // Optional Caption Input
+        const capInput = document.createElement("input");
+        capInput.type = "text";
+        capInput.placeholder = `Caption #${idx + 1} (optional)`;
+        capInput.value = slot.caption;
+        capInput.className =
+          "w-full px-2.5 py-1.5 rounded-lg border border-rose-100 bg-rose-50/40 text-[11.5px] text-[#342129] focus:outline-none focus:border-[#d96b8d]";
+        capInput.addEventListener("input", (e) => {
+          creatorSlots[idx].caption = e.target.value;
+        });
+
+        card.appendChild(previewLabel);
+        card.appendChild(capInput);
+        photoSlotsContainer.appendChild(card);
+      });
+    }
+
+    batchPhotoPicker.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 8);
+      if (!files.length) return;
+      let fileCursor = 0;
+      for (let i = 0; i < 8 && fileCursor < files.length; i++) {
+        if (!creatorSlots[i].file) {
+          creatorSlots[i].file = files[fileCursor];
+          creatorSlots[i].previewUrl = URL.createObjectURL(files[fileCursor]);
+          fileCursor++;
+        }
+      }
+      // If all slots were full, overwrite from slot 0
+      if (fileCursor === 0) {
+        files.forEach((f, idx) => {
+          creatorSlots[idx].file = f;
+          creatorSlots[idx].previewUrl = URL.createObjectURL(f);
+        });
+      }
+      renderCreatorPhotoSlots();
+      batchPhotoPicker.value = "";
+    });
+
+    openCreateModalBtn.addEventListener("click", () => {
+      renderCreatorPhotoSlots();
+      createModalBackdrop.classList.add("open");
+    });
+
+    closeCreateModalBtn.addEventListener("click", () => {
+      createModalBackdrop.classList.remove("open");
+    });
+
+    createModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === createModalBackdrop) {
+        createModalBackdrop.classList.remove("open");
+      }
+    });
+
+    /**
+     * Compress image on HTML5 <canvas> (Max dimension 1080px, JPEG quality 0.78)
+     */
+    function compressImageToJpegBlob(file, maxDim = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let { width, height } = img;
+
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          canvas.toBlob(
+            (blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error("Image compression failed"));
+            },
+            "image/jpeg",
+            quality
+          );
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("Could not load selected image"));
+        };
+
+        img.src = objectUrl;
+      });
+    }
+
+    /**
+     * Generate a clean 6-character alphanumeric short ID (e.g., a8k9x2)
+     */
+    function generateShortId(length = 6) {
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789"; // Excludes ambiguous 0/o/1/l/i
+      let result = "";
+      const randomValues = new Uint32Array(length);
+      crypto.getRandomValues(randomValues);
+      for (let i = 0; i < length; i++) {
+        result += chars[randomValues[i] % chars.length];
+      }
+      return result;
+    }
+
+    function setUploadProgress(percent, text) {
+      uploadProgressBox.classList.remove("hidden");
+      uploadProgressPercent.textContent = `${Math.round(percent)}%`;
+      uploadProgressBar.style.width = `${Math.round(percent)}%`;
+      uploadProgressLabel.textContent = text;
+    }
+
+    createLetterForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Validate 4-digit PIN
+      const rawPin = inputPin.value.trim();
+      if (!/^\d{4}$/.test(rawPin)) {
+        showToast("Please enter a valid 4-digit PIN (e.g., 0001).");
+        inputPin.focus();
+        return;
+      }
+
+      const title = inputTitle.value.trim();
+      const message = inputMessage.value.trim();
+      if (!title || !message) {
+        showToast("Please enter both a title and your love letter message.");
+        return;
+      }
+
+      if (!isSupabaseConfigured()) {
+        showToast("Please configure SUPABASE_URL & SUPABASE_ANON_KEY in index.html first!");
+        return;
+      }
+
+      const selectedSlots = creatorSlots.filter((s) => s.file !== null);
+
+      submitCreateBtn.disabled = true;
+      shortLinkResultBox.classList.add("hidden");
+      setUploadProgress(8, "Generating unique short link ID...");
+
+      try {
+        const shortId = generateShortId(6);
+        const uploadedPhotos = [];
+
+        // Compress & Upload each selected image to Supabase Storage
+        for (let i = 0; i < selectedSlots.length; i++) {
+          const slot = selectedSlots[i];
+          const baseProgress = 12 + (i / Math.max(1, selectedSlots.length)) * 68;
+
+          setUploadProgress(baseProgress, `Compressing photo ${i + 1} of ${selectedSlots.length}...`);
+          const compressedBlob = await compressImageToJpegBlob(slot.file, 1080, 0.78);
+
+          setUploadProgress(baseProgress + 8, `Uploading photo ${i + 1} of ${selectedSlots.length}...`);
+          const storagePath = `${shortId}/${i}.jpg`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .upload(storagePath, compressedBlob, {
+              contentType: "image/jpeg",
+              upsert: true
+            });
+
+          if (uploadError) {
+            throw new Error(`Photo ${i + 1} upload error: ${uploadError.message}`);
+          }
+
+          const { data: publicUrlData } = supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(storagePath);
+
+          uploadedPhotos.push({
+            url: publicUrlData.publicUrl,
+            caption: slot.caption.trim() || `Memory #${i + 1}`
+          });
+        }
+
+        // Insert record into Supabase Database table 'love_letters'
+        setUploadProgress(88, "Saving love letter to cloud database...");
+        const { error: insertError } = await supabaseClient.from(TABLE_NAME).insert([
+          {
+            id: shortId,
+            pin: rawPin,
+            title: title,
+            message: message,
+            photos: uploadedPhotos
+          }
+        ]);
+
+        if (insertError) {
+          throw new Error(`Database error: ${insertError.message}`);
+        }
+
+        setUploadProgress(100, "Complete! Short link generated.");
+
+        // Build instant shareable short URLs
+        const origin = window.location.origin;
+        const queryShortUrl = `${origin}/?id=${shortId}`;
+        const cleanPathUrl = `${origin}/${shortId}`;
+
+        generatedShortUrlInput.value = queryShortUrl;
+        openShortLinkBtn.href = queryShortUrl;
+        cleanPathHint.textContent = `Clean custom-domain path (with 404.html redirect): ${cleanPathUrl}`;
+
+        shortLinkResultBox.classList.remove("hidden");
+        showToast("Short link created! Ready to share.");
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Failed to create love letter. Check Supabase setup.");
+        uploadProgressLabel.textContent = `Error: ${err.message}`;
+      } finally {
+        submitCreateBtn.disabled = false;
+      }
+    });
+
+    // One-click Copy Link with clipboard API + execCommand fallback
+    copyShortLinkBtn.addEventListener("click", async () => {
+      const linkToCopy = generatedShortUrlInput.value;
+      if (!linkToCopy) return;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(linkToCopy);
+        } else {
+          generatedShortUrlInput.select();
+          document.execCommand("copy");
+        }
+      } catch {
+        generatedShortUrlInput.select();
+        document.execCommand("copy");
+      }
+
+      copyShortLinkBtn.textContent = "Copied!";
+      showToast("Short link copied to clipboard!");
+      setTimeout(() => {
+        copyShortLinkBtn.textContent = "Copy Link";
+      }, 2200);
+    });
+
+    function applyActiveLetterToUI() {
+      pinBannerTitle.textContent = `THE PIN IS : ${activeLetterData.pin}`;
+      letterTitleHeading.textContent = activeLetterData.title;
+      wheelDigits = [0, 0, 0, 0];
+      renderPadlockWheels();
+    }
+
+    async function loadSharedLoveLetterIfPresent() {
+      const shortId = extractShortIdFromUrl();
+      if (!shortId) {
+        applyActiveLetterToUI();
+        return;
+      }
+
+      if (!isSupabaseConfigured()) {
+        showToast("Demo mode: Configure Supabase keys to load shared links.");
+        applyActiveLetterToUI();
+        return;
+      }
+
+      const loader = document.getElementById("romanticLoader");
+      loader.classList.remove("hidden-loader");
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(TABLE_NAME)
+          .select("id, pin, title, message, photos")
+          .eq("id", shortId)
+          .single();
+
+        if (error || !data) {
+          throw new Error("Love letter not found or invalid link.");
+        }
+
+        activeLetterData = {
+          pin: String(data.pin || "0001").padStart(4, "0").slice(0, 4),
+          title: data.title || DEFAULT_DEMO_DATA.title,
+          message: data.message || DEFAULT_DEMO_DATA.message,
+          photos: Array.isArray(data.photos) && data.photos.length > 0
+            ? data.photos
+            : DEFAULT_DEMO_DATA.photos
+        };
+
+        applyActiveLetterToUI();
+      } catch (err) {
+        console.error(err);
+        showToast("Could not find that short link. Showing demo letter.");
+        applyActiveLetterToUI();
+      } finally {
+        setTimeout(() => {
+          loader.classList.add("hidden-loader");
+        }, 420);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      spawnAmbientHearts();
+      loadSharedLoveLetterIfPresent();
+    });
   </script>
 </body>
 </html>
