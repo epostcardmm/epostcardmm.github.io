@@ -1165,17 +1165,18 @@
      * 1. SUPABASE CONFIGURATION & SHORT LINK LOADER
      * =========================================================================
      */
-    const SUPABASE_URL = "https://yewrwqvmseuxmbnyektj.supabase.co";
+    const SUPABASE_URL = "https://yewrwqvmseuxmbnyekfj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_cgQHQ7JDZWjzD_G1Y1z2Uw_EMtAVPJL";
     const STORAGE_BUCKET = "love-memories";
     const TABLE_NAME = "love_letters";
 
     function isSupabaseConfigured() {
       return (
-        SUPABASE_URL &&
-        SUPABASE_URL !== "https://yewrwqvmseuxmbnyektj.supabase.co" &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_ANON_KEY !== "sb_publishable_cgQHQ7JDZWjzD_G1Y1z2Uw_EMtAVPJL" &&
+        Boolean(SUPABASE_URL) &&
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_URL.includes("YOUR_SUPABASE") &&
+        Boolean(SUPABASE_ANON_KEY) &&
+        !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE") &&
         typeof window.supabase !== "undefined"
       );
     }
@@ -2201,6 +2202,8 @@
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
 
           canvas.toBlob(
@@ -2246,9 +2249,15 @@
     createLetterForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      // Validate 4-digit PIN
-      const rawPin = inputPin.value.trim();
-      if (!/^\d{4}$/.test(rawPin)) {
+      // Normalize Burmese numerals (၀-၉) to ASCII (0-9) and strip spaces
+      const burmeseMap = { "၀":"0","၁":"1","၂":"2","၃":"3","၄":"4","၅":"5","၆":"6","၇":"7","၈":"8","၉":"9" };
+      const rawPin = inputPin.value
+        .replace(/[၀-၉]/g, (d) => burmeseMap[d] || d)
+        .replace(/\s+/g, "")
+        .trim();
+      inputPin.value = rawPin;
+
+      if (!/^[0-9]{4}$/.test(rawPin)) {
         showToast("Please enter a valid 4-digit PIN (e.g., 0001).");
         inputPin.focus();
         return;
@@ -2327,7 +2336,9 @@
         setUploadProgress(100, "Complete! Short link generated.");
 
         // Build instant shareable short URLs
-        const origin = window.location.origin;
+        const origin = (window.location.origin && window.location.origin !== "null")
+          ? window.location.origin
+          : "https://epost.cards";
         const queryShortUrl = `${origin}/?id=${shortId}`;
         const cleanPathUrl = `${origin}/${shortId}`;
 
