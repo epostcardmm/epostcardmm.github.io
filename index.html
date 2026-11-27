@@ -1,2445 +1,1171 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PIN Locked Love Letter & Memories</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Supabase JS v2 SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Romantic Serif, Handwritten Caption & Clean Sans Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
-
-  <style>
-    /* =========================================================================
-       1. DESIGN TOKENS & PASTEL GRID-PAPER CANVAS
-       ========================================================================= */
-    :root {
-      --font-display: 'Playfair Display', Georgia, serif;
-      --font-letter: 'Cormorant Garamond', Georgia, serif;
-      --font-hand: 'Caveat', cursive;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-
-      --bg-cream: #fff9fa;
-      --bg-blush: #fce7ee;
-      --rose-primary: #d96b8d;
-      --rose-deep: #9f3e5d;
-      --gold-accent: #d4a359;
-      --ink-dark: #342129;
-      --paper-cream: #fbf4e6;
-      --grid-line: rgba(217, 107, 141, 0.11);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: var(--font-sans);
-      color: var(--ink-dark);
-      background-color: var(--bg-cream);
-    }
-
-    /* Soft Pastel Pink & Warm Cream Aesthetic with Subtle Grid-Paper Texture */
-    .pastel-grid-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-color: #fff8fa;
-      background-image:
-        radial-gradient(circle at 18% 15%, rgba(255, 214, 228, 0.65) 0%, transparent 48%),
-        radial-gradient(circle at 82% 82%, rgba(253, 232, 206, 0.72) 0%, transparent 52%),
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
-      pointer-events: none;
-    }
-
-    .font-display { font-family: var(--font-display); }
-    .font-letter { font-family: var(--font-letter); }
-    .font-hand { font-family: var(--font-hand); }
-
-    /* =========================================================================
-       2. FLOATING AMBIENT HEART PARTICLES
-       ========================================================================= */
-    .ambient-heart {
-      position: absolute;
-      bottom: -36px;
-      pointer-events: none;
-      opacity: 0;
-      animation: floatHeartUp linear infinite;
-    }
-
-    @keyframes floatHeartUp {
-      0% {
-        transform: translateY(0) scale(0.75) rotate(-8deg);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.45;
-      }
-      85% {
-        opacity: 0.35;
-      }
-      100% {
-        transform: translateY(-108vh) scale(1.1) rotate(12deg);
-        opacity: 0;
-      }
-    }
-
-    /* Burst mini hearts on unlock */
-    .burst-heart {
-      position: fixed;
-      pointer-events: none;
-      z-index: 50;
-      font-size: 18px;
-      animation: burstFly 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes burstFly {
-      0% {
-        transform: translate(-50%, -50%) scale(0.4);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
-        opacity: 0;
-      }
-    }
-
-    /* =========================================================================
-       3. STAGE TRANSITIONS & LOADING OVERLAY
-       ========================================================================= */
-    .stage-view {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(16px) scale(0.98);
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.6s;
-    }
-
-    .stage-view.active {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-    }
-
-    .romantic-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(255, 248, 250, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-
-    .romantic-loader.hidden-loader {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .pulse-heart-loader {
-      animation: heartBeat 1.15s ease-in-out infinite;
-    }
-
-    @keyframes heartBeat {
-      0%, 100% { transform: scale(1); }
-      28% { transform: scale(1.22); }
-      45% { transform: scale(0.96); }
-      68% { transform: scale(1.14); }
-    }
-
-    /* =========================================================================
-       4. STAGE 1: 3D ROSE-PINK & GOLD HEART PADLOCK + NUMBER WHEELS
-       ========================================================================= */
-    .padlock-container {
-      position: relative;
-      width: 316px;
-      max-width: 88vw;
-      height: 336px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 24px 34px rgba(159, 62, 93, 0.24));
-    }
-
-    .padlock-container.shake {
-      animation: padlockShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes padlockShake {
-      10%, 90% { transform: translateX(-4px); }
-      20%, 80% { transform: translateX(7px); }
-      30%, 50%, 70% { transform: translateX(-9px); }
-      40%, 60% { transform: translateX(9px); }
-    }
-
-    .gold-shackle {
-      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transform-origin: 205px 115px;
-    }
-
-    .padlock-container.unlocked .gold-shackle {
-      transform: translateY(-26px) rotate(-15deg);
-    }
-
-    .wheel-capsule {
-      width: 44px;
-      height: 92px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #f5ebee 0%, #ffffff 22%, #ffffff 78%, #efe2e6 100%);
-      border: 1.5px solid rgba(212, 163, 89, 0.55);
-      box-shadow:
-        0 6px 14px rgba(130, 44, 72, 0.22),
-        inset 0 2px 3px rgba(255, 255, 255, 0.95),
-        inset 0 -3px 6px rgba(180, 118, 138, 0.2);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 0;
-      touch-action: none;
-      cursor: ns-resize;
-    }
-
-    .wheel-btn {
-      width: 100%;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #a66c7e;
-      cursor: pointer;
-      transition: color 0.15s ease, transform 0.12s ease;
-    }
-
-    .wheel-btn:hover { color: #342129; }
-    .wheel-btn:active { transform: scale(0.84); }
-
-    .wheel-digit {
-      font-size: 21px;
-      font-weight: 700;
-      color: #2b1a21;
-      line-height: 1;
-    }
-
-    .wheel-digit.spin-up { animation: spinDigitUp 0.18s ease; }
-    .wheel-digit.spin-down { animation: spinDigitDown 0.18s ease; }
-
-    @keyframes spinDigitUp {
-      0% { transform: translateY(7px); opacity: 0.35; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
-
-    @keyframes spinDigitDown {
-      0% { transform: translateY(-7px); opacity: 0.35; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
-
-    /* =========================================================================
-       5. STAGE 2: 3D ENVELOPE & LINED TYPEWRITER LETTER
-       ========================================================================= */
-    .envelope-wrapper {
-      perspective: 1100px;
-      width: 312px;
-      max-width: 88vw;
-      height: 204px;
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.3s ease;
-    }
-
-    .envelope-wrapper:hover {
-      transform: translateY(-3px);
-    }
-
-    .envelope-shell {
-      width: 100%;
-      height: 100%;
-      border-radius: 16px;
-      background: linear-gradient(155deg, #fbe9df 0%, #efd2c3 100%);
-      box-shadow:
-        0 22px 46px rgba(135, 62, 84, 0.24),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.75);
-      position: relative;
-    }
-
-    .envelope-card-slide {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 12px;
-      height: 166px;
-      border-radius: 10px;
-      background: var(--paper-cream);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-      padding: 16px;
-      z-index: 2;
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .envelope-wrapper.opened .envelope-card-slide {
-      transform: translateY(-82px);
-    }
-
-    .envelope-front-folds {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      border-radius: 16px;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .envelope-flap-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 118px;
-      z-index: 4;
-      transform-origin: top center;
-      transform: rotateX(0deg);
-      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.35s;
-      filter: drop-shadow(0 6px 10px rgba(120, 65, 55, 0.15));
-    }
-
-    .envelope-wrapper.opened .envelope-flap-top {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
-
-    .heart-wax-seal {
-      position: absolute;
-      top: 94px;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(1);
-      width: 42px;
-      height: 42px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 32% 28%, #d64b64 0%, #9b2238 68%, #691121 100%);
-      box-shadow:
-        0 6px 14px rgba(105, 17, 33, 0.4),
-        inset 0 2px 3px rgba(255, 195, 205, 0.5),
-        inset 0 -2px 4px rgba(55, 6, 15, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      transition: opacity 0.32s ease, transform 0.38s ease;
-    }
-
-    .envelope-wrapper.opened .heart-wax-seal {
-      opacity: 0;
-      transform: translate(-50%, -68%) scale(0.7);
-    }
-
-    /* Stationery Sheet */
-    .stationery-frame {
-      position: relative;
-      width: 356px;
-      max-width: 92vw;
-      height: 525px;
-      max-height: 74vh;
-      transform: rotate(-1deg);
-    }
-
-    .stationery-sheet {
-      width: 100%;
-      height: 100%;
-      border-radius: 22px;
-      background-color: var(--paper-cream);
-      background-image:
-        radial-gradient(rgba(198, 162, 134, 0.12) 1px, transparent 0),
-        linear-gradient(180deg, rgba(255, 253, 248, 0.85) 0%, rgba(248, 234, 212, 0.72) 100%);
-      background-size: 18px 18px, 100% 100%;
-      box-shadow:
-        0 24px 52px rgba(122, 54, 76, 0.22),
-        0 2px 6px rgba(120, 88, 60, 0.12),
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
-      display: flex;
-      flex-direction: column;
-      padding: 22px 22px 18px 22px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .lined-paper-scroll {
-      flex: 1;
-      overflow-y: auto;
-      margin-top: 8px;
-      margin-bottom: 10px;
-      padding-right: 4px;
-      scroll-behavior: smooth;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 31px,
-        rgba(186, 146, 118, 0.26) 31px,
-        rgba(186, 146, 118, 0.26) 32px
-      );
-      background-attachment: local;
-    }
-
-    .lined-paper-scroll::-webkit-scrollbar { width: 3px; }
-    .lined-paper-scroll::-webkit-scrollbar-thumb {
-      background: rgba(186, 146, 118, 0.35);
-      border-radius: 9999px;
-    }
-
-    .typewriter-text {
-      font-family: var(--font-letter);
-      font-size: 18px;
-      line-height: 32px;
-      color: #362429;
-      white-space: pre-wrap;
-      word-break: break-word;
-      user-select: text;
-    }
-
-    .caret-bar {
-      display: inline-block;
-      width: 1.5px;
-      height: 17px;
-      background-color: #9f3e5d;
-      vertical-align: -2px;
-      margin-left: 1px;
-      animation: caretBlink 0.85s steps(2) infinite;
-    }
-
-    @keyframes caretBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-
-    /* =========================================================================
-       6. STAGE 3: 3D POLAROID PHOTO MEMORIES
-       ========================================================================= */
-    .polaroid-grid-scroll {
-      width: 100%;
-      max-width: 440px;
-      height: calc(100vh - 195px);
-      overflow-y: auto;
-      padding: 6px 12px 36px 12px;
-    }
-
-    .polaroid-grid-scroll::-webkit-scrollbar { width: 4px; }
-    .polaroid-grid-scroll::-webkit-scrollbar-thumb {
-      background: rgba(217, 107, 141, 0.3);
-      border-radius: 9999px;
-    }
-
-    .polaroid-mini-card {
-      background: #ffffff;
-      padding: 8px 8px 12px 8px;
-      border-radius: 8px;
-      box-shadow:
-        0 12px 24px rgba(130, 52, 76, 0.16),
-        0 2px 5px rgba(0, 0, 0, 0.06);
-      cursor: pointer;
-      opacity: 0;
-      transform: translateY(18px) scale(0.92) rotate(var(--tilt, 0deg));
-      transition:
-        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.25s ease;
-    }
-
-    .polaroid-mini-card.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
-    }
-
-    .polaroid-mini-card.visible:hover {
-      transform: translateY(-4px) scale(1.03) rotate(0deg);
-      box-shadow: 0 18px 32px rgba(130, 52, 76, 0.24);
-      z-index: 5;
-    }
-
-    .polaroid-mini-card.visible:active {
-      transform: scale(0.97);
-    }
-
-    /* Focused 3D Polaroid Lightbox */
-    .focus-3d-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(34, 18, 25, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
-    }
-
-    .focus-3d-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .tilt-3d-viewport {
-      perspective: 1100px;
-      width: 316px;
-      max-width: 85vw;
-      touch-action: none;
-    }
-
-    .tilt-3d-polaroid {
-      background: #ffffff;
-      padding: 14px 14px 24px 14px;
-      border-radius: 10px;
-      box-shadow:
-        0 28px 64px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(255, 255, 255, 0.45);
-      transform-style: preserve-3d;
-      transition: transform 0.14s ease-out;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .dynamic-glare {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(
-        circle at var(--gx, 50%) var(--gy, 50%),
-        rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0) 65%
-      );
-      opacity: 0;
-      transition: opacity 0.22s ease;
-    }
-
-    /* =========================================================================
-       7. STAGE 4: GLASSMORPHISM 'CREATE YOUR OWN ONE' MODAL & TOAST
-       ========================================================================= */
-    .glass-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 75;
-      background: rgba(36, 18, 26, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
-    }
-
-    @media (min-width: 640px) {
-      .glass-modal-backdrop {
-        align-items: center;
-        padding: 1.5rem;
-      }
-    }
-
-    .glass-modal-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .glass-modal-panel {
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      background: rgba(255, 251, 252, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 28px 28px 0 0;
-      box-shadow: 0 -14px 44px rgba(34, 16, 24, 0.3);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transform: translateY(24px);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @media (min-width: 640px) {
-      .glass-modal-panel {
-        border-radius: 28px;
-      }
-    }
-
-    .glass-modal-backdrop.open .glass-modal-panel {
-      transform: translateY(0);
-    }
-
-    .glass-modal-panel input,
-    .glass-modal-panel textarea {
-      user-select: text;
-    }
-
-    .btn-rose-gold {
-      background: linear-gradient(135deg, #d96b8d 0%, #b84b6e 55%, #8f3553 100%);
-      box-shadow: 0 10px 24px rgba(184, 75, 110, 0.32);
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-
-    .btn-rose-gold:hover { filter: brightness(1.06); }
-    .btn-rose-gold:active { transform: scale(0.97); }
-    .btn-rose-gold:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .toast-pill {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translate(-50%, -26px);
-      z-index: 100;
-      background: rgba(45, 24, 33, 0.94);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 9999px;
-      font-size: 12.5px;
-      font-weight: 500;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.28s ease;
-    }
-
-    .toast-pill.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ePostcard - Proposal, Formspree & Telegram Delivery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Padauk', 'Poppins', sans-serif; }
+        
+        :root {
+            --bg-gradient: linear-gradient(135deg, #2c1626 0%, #4a1525 50%, #1f1c2c 100%);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 192, 203, 0.2);
+            --text-color: #ff80ab;
+            --warning-bg: rgba(255, 64, 129, 0.15);
+            --warning-text: #ff4081;
+            --warning-border: #ff80ab;
+            --yes-bg: linear-gradient(135deg, #e91e63, #ff6090);
+            --no-bg: linear-gradient(135deg, #5c1d33, #880e4f);
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 70px 14px 150px 14px;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .top-bar-left {
+            position: fixed; top: 10px; left: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: 6px 10px; border-radius: 26px;
+            display: flex; gap: 7px; z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            align-items: center; max-width: calc(100% - 20px);
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            width: 22px; height: 22px; border-radius: 50%;
+            border: 2px solid white; cursor: pointer;
+            transition: 0.2s; flex-shrink: 0;
+        }
+        .theme-btn:hover { transform: scale(1.2); }
+
+        .guide-top-btn {
+            background: #e0f2fe; border: 1.5px solid #bae6fd;
+            color: #0284c7; padding: 3px 8px; border-radius: 16px;
+            font-size: 10px; font-weight: 700; cursor: pointer;
+            transition: 0.2s; white-space: nowrap;
+        }
+        .guide-top-btn:hover { background: #bae6fd; }
+
+        .floating-heart {
+            position: absolute; font-size: 24px;
+            color: rgba(255, 182, 193, 0.4);
+            user-select: none; pointer-events: none;
+            animation: floatUp 8s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 2px solid var(--card-border);
+            padding: 28px 18px; border-radius: 26px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            text-align: center; max-width: 420px; width: 100%;
+            position: relative; z-index: 10;
+        }
+
+        .gif-wrapper {
+            width: 150px; height: 150px; margin: 0 auto;
+            position: relative; background: transparent;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .gift-img {
+            max-width: 100%; max-height: 100%;
+            object-fit: contain; background: transparent;
+            border: none; box-shadow: none; cursor: pointer;
+        }
+
+        .editable-wrap {
+            position: relative; display: inline-block;
+            width: 100%; margin-bottom: 12px;
+        }
+
+        .edit-badge {
+            position: absolute; top: -14px; right: -14px;
+            background: #ff4081; color: white; font-size: 16px;
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            cursor: pointer; z-index: 30; transition: 0.2s;
+            border: 2px solid white;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .edit-badge:hover, .edit-badge:active {
+            transform: scale(1.15); background: #f50057;
+        }
+
+        [contenteditable="true"] {
+            outline: 2px dashed #ff80ab; outline-offset: 4px;
+            border-radius: 8px; background: rgba(255, 255, 255, 0.15);
+            min-height: 1em; cursor: text;
+        }
+
+        h2 {
+            color: var(--text-color); font-size: 22px;
+            font-weight: 700; line-height: 1.4;
+        }
+
+        .warning-container {
+            min-height: 48px; display: flex;
+            align-items: center; justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .warning-text {
+            color: var(--warning-text); font-size: 15px;
+            font-weight: 700; background: var(--warning-bg);
+            padding: 8px 14px; border-radius: 20px;
+            border: 1px dashed var(--warning-border);
+            display: inline-block; width: 100%;
+        }
+
+        .btn-group {
+            display: flex; justify-content: center;
+            align-items: center; gap: 12px;
+            min-height: 70px; flex-wrap: wrap;
+        }
+
+        .btn-editable-wrap {
+            position: relative; display: inline-block;
+        }
+
+        button.interactive-btn {
+            border: none; border-radius: 50px;
+            font-weight: 700; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            outline: none;
+        }
+
+        .yes-btn {
+            background: var(--yes-bg); color: white;
+            font-size: 18px; padding: 12px 22px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .no-btn {
+            background: var(--no-bg); color: white;
+            font-size: 16px; padding: 12px 22px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .celebrate-title {
+            color: var(--text-color); font-size: 24px; font-weight: bold;
+        }
+
+        .celebrate-desc {
+            color: var(--text-color); opacity: 0.9;
+            font-size: 17px; font-weight: 600;
+        }
+
+        .hint-text {
+            margin-top: 15px; font-size: 13px; color: #fff;
+            opacity: 0.8; background: rgba(0, 0, 0, 0.2);
+            padding: 6px 14px; border-radius: 20px;
+            text-align: center;
+        }
+
+        .bottom-bar {
+            position: fixed; bottom: 12px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 15, 30, 0.9);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: 8px 10px; border-radius: 22px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            z-index: 1000; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 6px; align-items: center;
+            border: 1px solid rgba(255, 128, 171, 0.3);
+            width: calc(100% - 24px); max-width: 560px;
+        }
+
+        .formspree-input {
+            padding: 6px 10px; border: 1px solid #ff80ab;
+            border-radius: 18px; font-size: 11px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff; outline: none;
+            flex: 1 1 120px; min-width: 100px;
+        }
+        .formspree-input::placeholder { color: rgba(255,255,255,0.5); }
+
+        .control-action-btn {
+            background: var(--no-bg); color: white;
+            border: none; padding: 7px 10px;
+            border-radius: 18px; font-weight: bold;
+            font-size: 11px; cursor: pointer;
+            transition: 0.2s; white-space: nowrap;
+            flex: 0 0 auto;
+        }
+        .control-action-btn:hover { transform: scale(1.05); }
+
+        .btn-preview-mode { background: linear-gradient(135deg, #00b09b, #96c93d); }
+        .btn-telegram-mode { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000; padding: 12px;
+        }
+        .modal-content {
+            background: #ffffff; border: 2px solid #3b82f6;
+            padding: 18px; border-radius: 20px;
+            max-width: 420px; width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            max-height: 88vh; overflow-y: auto;
+            color: #1e293b; text-align: left;
+        }
+        .modal-content.dark {
+            background: #2a1b2a; border-color: #ff80ab; color: #fff;
+        }
+        .modal-content h3 {
+            color: #0369a1; margin-bottom: 12px;
+            font-size: 15px; font-weight: 700;
+            text-align: center; border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .dark .modal-content h3 {
+            color: #ff80ab; border-bottom-color: #ff80ab;
+        }
+
+        .warning-input-row {
+            display: flex; gap: 8px; margin-bottom: 10px;
+            align-items: center;
+        }
+        .warning-input-row input {
+            flex: 1; min-width: 0; padding: 8px 12px;
+            border: 1px solid #ff80ab; border-radius: 8px;
+            font-size: 14px; background: rgba(255,255,255,0.1);
+            color: #fff; outline: none;
+        }
+        .del-row-btn {
+            background: #ff416c; color: white; border: none;
+            width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .modal-btn {
+            width: 100%; padding: 10px; border: none;
+            border-radius: 10px; font-weight: bold;
+            cursor: pointer; font-size: 14px;
+            transition: 0.2s; margin-top: 8px;
+        }
+        .add-btn { background: #ff4081; color: white; margin-bottom: 8px; }
+        .save-btn { background: #00b09b; color: white; }
+        .cancel-btn { background: #555; color: #fff; }
+
+        .guide-step {
+            display: flex; gap: 8px; align-items: flex-start;
+            margin-bottom: 10px; font-size: 13px; line-height: 1.5;
+        }
+        .guide-step-num {
+            background: #e0f2fe; color: #0284c7; font-weight: 700;
+            width: 20px; height: 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 11px; margin-top: 2px;
+        }
+        .dark .guide-step-num { background: rgba(255,128,171,0.2); color: #ff80ab; }
+
+        .payment-section {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1.5px solid #fde68a; border-radius: 16px;
+            padding: 12px; margin-bottom: 12px;
+        }
+        .payment-section h5 {
+            color: #b45309; font-size: 12px; font-weight: 700;
+            margin-bottom: 8px; border-bottom: 1px dashed #fcd34d;
+            padding-bottom: 4px;
+        }
+        .pay-row {
+            display: flex; justify-content: space-between;
+            align-items: center; gap: 6px; padding: 5px 8px;
+            background: #ffffff; border: 1px solid #fef3c7;
+            border-radius: 8px; margin-bottom: 4px; flex-wrap: wrap;
+        }
+        .pay-label { font-size: 10px; font-weight: 700; color: #92400e; }
+        .pay-value {
+            font-size: 11px; font-weight: 600; color: #1e293b;
+            text-align: right; word-break: break-all;
+            flex: 1; min-width: 0;
+        }
+        .pay-copy-btn {
+            background: #fef3c7; border: 1px solid #fcd34d;
+            color: #b45309; border-radius: 6px;
+            padding: 3px 6px; font-size: 10px;
+            font-weight: 700; cursor: pointer; flex-shrink: 0;
+        }
+        .pay-price-row {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border-color: #fecaca;
+        }
+        .pay-price-row .pay-label { color: #b91c1c; }
+        .pay-price-row .pay-value { color: #dc2626; font-weight: 800; font-size: 12px; }
+
+        .payment-upload-box {
+            background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+            border: 1.5px dashed #34d399; border-radius: 16px;
+            padding: 12px; margin-bottom: 12px;
+        }
+        .payment-upload-box label {
+            color: #047857 !important; font-size: 11px !important;
+            display: block; margin-bottom: 6px; font-weight: 700;
+        }
+        .payment-upload-box input[type="file"] {
+            width: 100%; background: #ffffff;
+            border: 1px solid #a7f3d0; padding: 8px;
+            border-radius: 10px; font-size: 12px; cursor: pointer;
+        }
+        .image-preview-container {
+            margin-top: 8px; display: none; text-align: center;
+            border-radius: 10px; overflow: hidden;
+            border: 1px solid #10b981; max-height: 140px;
+            background: #fff; padding: 4px;
+        }
+        .image-preview-container img {
+            width: 100%; max-height: 130px; object-fit: contain;
+        }
+
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block; font-size: 11px; font-weight: 700;
+            color: #64748b; margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%; padding: 10px 14px;
+            background: #f9fbfd; border: 1.5px solid #e2e8f0;
+            border-radius: 12px; font-size: 13px;
+            color: #0f172a; outline: none;
+        }
+
+        .loading-overlay {
+            display: none; position: absolute; inset: 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(3px); z-index: 3000;
+            border-radius: 20px; flex-direction: column;
+            justify-content: center; align-items: center; gap: 10px;
+        }
+        .loading-spinner {
+            width: 36px; height: 36px;
+            border: 4px solid #e2e8f0; border-top: 4px solid #2563eb;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text { font-size: 13px; font-weight: 700; color: #2563eb; }
+
+        .thankyou-section { display: none; text-align: center; padding: 10px 0; }
+        .thankyou-section.show { display: block; }
+        .thankyou-badge {
+            width: 50px; height: 50px; margin: 0 auto 10px auto;
+            border-radius: 50%; background: #10b981;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white;
+        }
+        .contact-copy-row {
+            display: flex; justify-content: space-between;
+            align-items: center; gap: 6px; padding: 8px 10px;
+            background: #f0fdf4; border: 1px solid #bbf7d0;
+            border-radius: 10px; margin-bottom: 6px; flex-wrap: wrap;
+        }
+        .cc-label { font-size: 10px; font-weight: 700; color: #047857; }
+        .cc-value {
+            font-size: 12px; font-weight: 700; color: #065f46;
+            word-break: break-all; flex: 1; min-width: 0;
+        }
+        .cc-copy-btn {
+            background: #dcfce7; border: 1px solid #bbf7d0;
+            color: #047857; border-radius: 6px;
+            padding: 4px 8px; font-size: 10px;
+            font-weight: 700; cursor: pointer; flex-shrink: 0;
+        }
+
+        body.preview-active .edit-badge,
+        body.preview-active .top-bar-left,
+        body.preview-active .hint-text,
+        body.preview-active .formspree-input {
+            display: none !important;
+        }
+
+        @media (max-width: 380px) {
+            .control-action-btn { font-size: 10px; padding: 6px 8px; }
+            .formspree-input { font-size: 10px; flex: 1 1 100%; min-width: 80px; }
+            .bottom-bar { gap: 5px; padding: 7px 8px; }
+            .yes-btn, .no-btn { font-size: 15px; padding: 10px 18px; }
+            .card { padding: 22px 14px; }
+            .gif-wrapper { width: 120px; height: 120px; }
+            h2 { font-size: 19px; }
+            .edit-badge {
+                width: 32px; height: 32px;
+                font-size: 14px; top: -12px; right: -12px;
+            }
+        }
+
+        @media (min-width: 600px) {
+            .bottom-bar { width: auto; flex-wrap: nowrap; }
+            .formspree-input { flex: 0 0 130px; }
+        }
+    </style>
 </head>
 <body>
 
-  <!-- =======================================================================
-       PASTEL PINK & WARM CREAM GRID-PAPER BACKDROP + AMBIENT HEARTS
-       ======================================================================= -->
-  <div class="pastel-grid-backdrop" aria-hidden="true">
-    <div id="ambientHeartsLayer" class="absolute inset-0 overflow-hidden"></div>
-  </div>
+<input type="file" id="hiddenFileInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
 
-  <!-- =======================================================================
-       ROMANTIC LOADING SCREEN (Shown while fetching Supabase short link data)
-       ======================================================================= -->
-  <div id="romanticLoader" class="romantic-loader hidden-loader" role="status" aria-live="polite">
-    <div class="pulse-heart-loader w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center shadow-md mb-4">
-      <svg class="w-8 h-8 text-[#d96b8d]" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-      </svg>
-    </div>
-    <p class="font-display italic text-xl text-[#342129] mb-1">Unlocking your letter...</p>
-    <p class="text-xs tracking-widest uppercase text-[#9f3e5d]/75">Loading memories</p>
-  </div>
+<div class="top-bar-left">
+    <div class="theme-btn" style="background: linear-gradient(135deg, #2c1626, #4a1525);" onclick="setTheme(0)" title="Dark Rose"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #ff9a9e, #fecfef);" onclick="setTheme(1)" title="Soft Pink"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #654ea3, #eaafc8);" onclick="setTheme(2)" title="Purple Dream"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #ff758c, #ff7eb3);" onclick="setTheme(3)" title="Sunset Love"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #0c3483, #a2b6df);" onclick="setTheme(4)" title="Ocean Blue"></div>
+    <button class="guide-top-btn" onclick="openGuideModal()">📖 Guide</button>
+</div>
 
-  <!-- =======================================================================
-       TOP-RIGHT FLOATING SOUND TOGGLE BUTTON (Music/SFX ON/OFF)
-       ======================================================================= -->
-  <button
-    id="soundToggleBtn"
-    type="button"
-    aria-label="Toggle Music and Sound Effects"
-    class="fixed top-4 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/85 hover:bg-white backdrop-blur-md text-[#342129] text-xs font-semibold shadow-md border border-rose-200/80 active:scale-95 transition cursor-pointer"
-  >
-    <span id="soundDot" class="w-2 h-2 rounded-full bg-gray-400 transition-colors"></span>
-    <svg id="iconAudioOn" class="w-4 h-4 text-[#d96b8d] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-    </svg>
-    <svg id="iconAudioOff" class="w-4 h-4 text-[#8c6b77]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <line x1="23" y1="9" x2="17" y2="15"></line>
-      <line x1="17" y1="9" x2="23" y2="15"></line>
-    </svg>
-    <span id="soundToggleText">Music/SFX OFF</span>
-  </button>
+<div class="floating-heart" style="left: 10%; animation-duration: 7s;">❤️</div>
+<div class="floating-heart" style="left: 25%; animation-duration: 10s; animation-delay: 1s;">💖</div>
+<div class="floating-heart" style="left: 45%; animation-duration: 8s; animation-delay: 2s;">💕</div>
+<div class="floating-heart" style="left: 70%; animation-duration: 9s; animation-delay: 0.5s;">🌸</div>
 
-  <!-- =======================================================================
-       STAGE 1 — 3D ROSE-PINK & GOLD HEART PADLOCK
-       ======================================================================= -->
-  <main id="stagePadlock" class="stage-view active">
-    <div class="text-center mb-2">
-      <span class="inline-block px-3 py-1 rounded-full bg-rose-100/85 text-[#9f3e5d] text-[10px] font-bold tracking-[0.2em] uppercase mb-2">
-        SECRET KEEPSAKE
-      </span>
-      <h1 id="pinBannerTitle" class="font-display text-[27px] sm:text-[31px] text-[#342129] leading-tight">
-        THE PIN IS : 0001
-      </h1>
-      <p id="pinHelperMessage" class="text-[13px] text-[#7a5865] mt-1">
-        Rotate the 4 wheels & tap Unlock
-      </p>
+<div class="card" id="card">
+    <div class="editable-wrap" style="margin-bottom: 15px;">
+        <div class="gif-wrapper" onclick="triggerImageUpload('main')">
+            <img id="gift" class="gift-img" src="https://i.pinimg.com/736x/91/e1/5f/91e15fec30e07a18152417c48d613dca.jpg">
+        </div>
+        <span class="edit-badge" onclick="triggerImageUpload('main')" title="ပုံပြောင်းရန် နှိပ်ပါ">✏️</span>
     </div>
 
-    <!-- 3D Glossy Rose-Pink & Gold Heart Padlock -->
-    <div id="padlockContainer" class="padlock-container">
-      <svg class="w-full h-full overflow-visible" viewBox="0 0 320 340" aria-hidden="true">
-        <defs>
-          <!-- Metallic Rose-Gold Shackle Gradient -->
-          <linearGradient id="roseGoldShackle" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#b8843f" />
-            <stop offset="28%" stop-color="#f7dfb3" />
-            <stop offset="55%" stop-color="#c9954c" />
-            <stop offset="82%" stop-color="#fae5be" />
-            <stop offset="100%" stop-color="#9e6d2c" />
-          </linearGradient>
-
-          <!-- Glossy Rose-Pink 3D Heart Gradient -->
-          <radialGradient id="glossyRoseHeart" cx="36%" cy="28%" r="74%">
-            <stop offset="0%" stop-color="#ffd0df" />
-            <stop offset="35%" stop-color="#ee8eab" />
-            <stop offset="76%" stop-color="#cc5c80" />
-            <stop offset="100%" stop-color="#9e3959" />
-          </radialGradient>
-
-          <!-- Metallic Gold Rim Border -->
-          <linearGradient id="goldRimStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fff0cf" />
-            <stop offset="45%" stop-color="#e3b66b" />
-            <stop offset="100%" stop-color="#9c6a28" />
-          </linearGradient>
-        </defs>
-
-        <!-- Animated Gold Metallic Shackle -->
-        <g class="gold-shackle">
-          <path
-            d="M106,125 L106,72 C106,35 214,35 214,72 L214,125"
-            fill="none"
-            stroke="url(#roseGoldShackle)"
-            stroke-width="20"
-            stroke-linecap="round"
-          />
-          <path
-            d="M111,115 L111,72 C111,44 209,44 209,72 L209,115"
-            fill="none"
-            stroke="rgba(255,255,255,0.55)"
-            stroke-width="3.5"
-            stroke-linecap="round"
-          />
-        </g>
-
-        <!-- 3D Heart Padlock Body -->
-        <path
-          d="M160,318
-             C160,318 28,236 28,144
-             C28,96 66,68 106,68
-             C132,68 150,82 160,98
-             C170,82 188,68 214,68
-             C254,68 292,96 292,144
-             C292,236 160,318 160,318 Z"
-          fill="url(#glossyRoseHeart)"
-          stroke="url(#goldRimStroke)"
-          stroke-width="3.5"
-        />
-
-        <!-- Glossy Specular Highlights -->
-        <path
-          d="M52,135 C52,102 78,84 105,84"
-          fill="none"
-          stroke="rgba(255,255,255,0.62)"
-          stroke-width="5"
-          stroke-linecap="round"
-        />
-        <path
-          d="M215,84 C242,84 268,102 268,135"
-          fill="none"
-          stroke="rgba(255,255,255,0.42)"
-          stroke-width="4"
-          stroke-linecap="round"
-        />
-
-        <!-- Decorative Gold Keyhole -->
-        <g transform="translate(160, 268)">
-          <circle cx="0" cy="-4" r="6" fill="#5e2135" stroke="#f3d299" stroke-width="1.5" />
-          <path d="M-3,0 L3,0 L5,13 L-5,13 Z" fill="#5e2135" />
-        </g>
-      </svg>
-
-      <!-- 4 Interactive Number Wheels + Unlock Button -->
-      <div class="absolute inset-0 flex flex-col items-center justify-center pt-7">
-        <div id="wheelsRow" class="flex items-center gap-2.5 mb-4" role="group" aria-label="4-digit combination wheels">
-          <!-- Wheels rendered dynamically -->
-        </div>
-
-        <button
-          id="unlockBtn"
-          type="button"
-          class="px-8 py-2.5 rounded-full bg-[#342129] hover:bg-[#4a2e3a] active:scale-95 text-white text-[11px] font-bold tracking-[0.2em] uppercase shadow-lg border border-[#e3b66b]/50 transition cursor-pointer"
-        >
-          UNLOCK
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <!-- =======================================================================
-       STAGE 2A — 3D INTERACTIVE ENVELOPE WITH HEART WAX SEAL
-       ======================================================================= -->
-  <section id="stageEnvelope" class="stage-view">
-    <p class="text-[11px] font-bold tracking-[0.24em] uppercase text-[#9f3e5d] mb-2">
-      UNLOCKED
-    </p>
-    <h2 class="font-display italic text-2xl text-[#342129] mb-6">
-      Tap the seal to open your letter
-    </h2>
-
-    <div id="envelopeWrapper" class="envelope-wrapper" role="button" tabindex="0" aria-label="Open Envelope">
-      <div class="envelope-shell">
-        <!-- Sliding Lined Card Inside -->
-        <div class="envelope-card-slide">
-          <div class="w-28 h-2.5 bg-[#d9b6a3] rounded mb-2.5"></div>
-          <div class="w-full h-[1px] bg-[#e6cfc1] mb-2.5"></div>
-          <div class="w-4/5 h-2 bg-[#e3cabd] rounded mb-2"></div>
-          <div class="w-3/5 h-2 bg-[#e3cabd] rounded"></div>
-        </div>
-
-        <!-- Front Pocket Triangular Folds -->
-        <svg class="envelope-front-folds" viewBox="0 0 312 204" preserveAspectRatio="none">
-          <polygon points="0,0 156,108 0,204" fill="#f5ddd0" />
-          <polygon points="312,0 156,108 312,204" fill="#f0d4c5" />
-          <polygon points="0,204 156,96 312,204" fill="#fae6db" />
-          <polyline points="0,204 156,96 312,204" fill="none" stroke="rgba(180, 120, 100, 0.25)" stroke-width="1.2" />
-        </svg>
-
-        <!-- 3D Opening Top Flap -->
-        <svg class="envelope-flap-top" viewBox="0 0 312 118" preserveAspectRatio="none">
-          <polygon points="0,0 312,0 156,112" fill="#fcf0e8" />
-          <polyline points="0,0 156,112 312,0" fill="none" stroke="rgba(180, 120, 100, 0.22)" stroke-width="1.2" />
-        </svg>
-
-        <!-- Heart Wax Seal -->
-        <div class="heart-wax-seal" aria-hidden="true">
-          <svg class="w-5 h-5 text-rose-200/90" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =======================================================================
-       STAGE 2B — LINED TYPEWRITER LOVE LETTER SHEET
-       ======================================================================= -->
-  <section id="stageLetter" class="stage-view">
-    <div class="stationery-frame">
-      <!-- Decorative Top-Right Pastel Balloons -->
-      <svg class="absolute -top-14 right-3 w-24 h-28 pointer-events-none z-20" viewBox="0 0 120 140" aria-hidden="true">
-        <g stroke="rgba(160, 120, 110, 0.45)" stroke-width="1" fill="none">
-          <path d="M30,50 Q48,92 62,135" />
-          <path d="M58,34 Q60,88 62,135" />
-          <path d="M88,46 Q74,90 62,135" />
-        </g>
-        <ellipse cx="28" cy="42" rx="14" ry="17" fill="#f5a3be" opacity="0.92" />
-        <ellipse cx="58" cy="26" rx="15" ry="18" fill="#f7d58b" opacity="0.92" />
-        <ellipse cx="88" cy="38" rx="14" ry="17" fill="#cbb8eb" opacity="0.92" />
-      </svg>
-
-      <!-- Lined Stationery Paper Card -->
-      <div class="stationery-sheet">
-        <!-- Letter Title Header -->
-        <div class="pb-2.5 border-b border-[#ba9276]/35 flex items-baseline justify-between gap-2">
-          <h2 id="letterTitleHeading" class="font-display italic text-[19px] sm:text-[21px] text-[#342129] leading-snug">
-            Dear My Forever,
-          </h2>
-          <span class="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#9f3e5d]/75 shrink-0">
-            FOR YOU
-          </span>
-        </div>
-
-        <!-- Ruled Typewriter Body -->
-        <div id="linedPaperScroll" class="lined-paper-scroll">
-          <div class="typewriter-text"><span id="typewriterOutput"></span><span id="caretBar" class="caret-bar"></span></div>
-        </div>
-
-        <!-- Bottom Action Bar: SKIP -> NEXT -->
-        <div class="pt-2.5 border-t border-[#ba9276]/30 flex items-center justify-between">
-          <button
-            id="skipTypeBtn"
-            type="button"
-            class="px-5 py-2 rounded-full bg-[#f4e6d4] hover:bg-[#ead6bd] border border-[#d6be9f] text-[#4d372e] text-[11px] font-bold tracking-[0.16em] uppercase active:scale-95 transition cursor-pointer"
-          >
-            SKIP
-          </button>
-
-          <button
-            id="nextToPhotosBtn"
-            type="button"
-            class="px-6 py-2 rounded-full btn-rose-gold text-white text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer"
-          >
-            NEXT →
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =======================================================================
-       STAGE 3 — 3D POLAROID PHOTO MEMORIES GALLERY
-       ======================================================================= -->
-  <section id="stageMemories" class="stage-view justify-start pt-12 sm:pt-14">
-    <div class="text-center px-4 mb-3">
-      <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#9f3e5d] mb-1">
-        OUR MEMORIES
-      </p>
-      <h2 class="font-display text-[28px] sm:text-[31px] text-[#342129] leading-tight">
-        Polaroid Moments
-      </h2>
-      <p class="text-[12px] text-[#7a5865] mt-0.5 mb-3">
-        Tap any Polaroid to tilt in 3D & swipe through memories
-      </p>
-
-      <div class="flex items-center justify-center gap-2.5">
-        <button
-          id="backToLetterBtn"
-          type="button"
-          class="px-4 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#342129] text-[10.5px] font-bold tracking-[0.15em] uppercase shadow-sm border border-rose-200 active:scale-95 transition cursor-pointer"
-        >
-          ← LETTER
-        </button>
-        <button
-          id="replayAllBtn"
-          type="button"
-          class="px-4 py-1.5 rounded-full bg-rose-100/90 hover:bg-rose-200/80 text-[#9f3e5d] text-[10.5px] font-bold tracking-[0.15em] uppercase shadow-sm border border-rose-200 active:scale-95 transition cursor-pointer"
-        >
-          ↻ REPLAY
-        </button>
-      </div>
+    <div class="editable-wrap">
+        <h2 id="mainTitle">ပြန်ချစ်ပါတော့လား<br>အများကြီးချစ်ပေးမယ်လေ</h2>
+        <span class="edit-badge" onclick="enableEdit('mainTitle', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
     </div>
 
-    <!-- Responsive 2-Column Polaroid Grid -->
-    <div class="polaroid-grid-scroll">
-      <div id="polaroidGalleryGrid" class="grid grid-cols-2 gap-3.5 sm:gap-4">
-        <!-- Up to 8 Polaroid Cards rendered dynamically -->
-      </div>
-    </div>
-  </section>
-
-  <!-- =======================================================================
-       FOCUSED 3D POLAROID VIEWER (Tilt in 3D + Swipe Left/Right)
-       ======================================================================= -->
-  <div id="polaroidFocusModal" class="focus-3d-backdrop" role="dialog" aria-modal="true" aria-label="3D Polaroid Viewer">
-    <button
-      id="closeFocusModalBtn"
-      type="button"
-      aria-label="Close 3D Photo Viewer"
-      class="fixed top-5 right-5 z-70 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/25 active:scale-90 transition cursor-pointer"
-    >
-      ✕
-    </button>
-
-    <button
-      id="prevSlideBtn"
-      type="button"
-      aria-label="Previous Memory"
-      class="fixed left-3 sm:left-8 top-1/2 -translate-y-1/2 z-70 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/20 active:scale-90 transition cursor-pointer"
-    >
-      ‹
-    </button>
-
-    <button
-      id="nextSlideBtn"
-      type="button"
-      aria-label="Next Memory"
-      class="fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-70 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/20 active:scale-90 transition cursor-pointer"
-    >
-      ›
-    </button>
-
-    <div id="tilt3dViewport" class="tilt-3d-viewport">
-      <div id="tilt3dPolaroid" class="tilt-3d-polaroid">
-        <div class="w-full aspect-square bg-rose-50 overflow-hidden rounded-[4px]">
-          <img id="focusedPolaroidImg" src="" alt="Focused Memory" class="w-full h-full object-cover pointer-events-none" />
+    <div class="warning-container">
+        <div class="editable-wrap">
+            <div id="warning" class="warning-text">စဉ်းစားပါဦးနော်... 🥺</div>
+            <span class="edit-badge" onclick="openWarningModal(event)" title="Warning စာသားများပြင်ရန်">✏️</span>
         </div>
-        <p id="focusedPolaroidCaption" class="font-hand text-center text-[23px] text-[#3d2830] mt-3 leading-tight min-h-[28px]"></p>
-        <div id="dynamicGlare" class="dynamic-glare"></div>
-      </div>
     </div>
 
-    <p id="focusedCounterLabel" class="mt-4 text-[11px] font-bold tracking-[0.22em] uppercase text-white/85">
-      MEMORY 1 OF 8
-    </p>
-  </div>
-
-  <!-- =======================================================================
-       BOTTOM FLOATING BAR ('Create Your Own One' Button)
-       ======================================================================= -->
-  <div class="fixed bottom-4 left-4 right-4 z-40 flex items-center justify-end pointer-events-none">
-    <button
-      id="openCreateModalBtn"
-      type="button"
-      class="pointer-events-auto px-5 py-3 rounded-full btn-rose-gold text-white text-[11px] font-bold tracking-[0.14em] uppercase flex items-center gap-2 cursor-pointer"
-    >
-      <span>✨ Create Your Own One</span>
-    </button>
-  </div>
-
-  <!-- =======================================================================
-       STAGE 4 — 'CREATE YOUR OWN ONE' GLASSMORPHISM MODAL + SHORT LINK GENERATOR
-       ======================================================================= -->
-  <div id="createModalBackdrop" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-label="Create Your Own Love Letter">
-    <div class="glass-modal-panel">
-      <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-rose-100 flex items-center justify-between bg-white/80">
-        <div>
-          <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#d96b8d]">
-            INSTANT SHAREABLE LINK
-          </p>
-          <h3 class="font-display text-xl text-[#342129]">
-            Create Your Own Love Letter
-          </h3>
+    <div class="btn-group">
+        <div class="btn-editable-wrap">
+            <button id="yesBtn" class="interactive-btn yes-btn" onclick="sayYes()">ချစ်တယ်</button>
+            <span class="edit-badge" onclick="enableEdit('yesBtn', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
         </div>
-        <button
-          id="closeCreateModalBtn"
-          type="button"
-          class="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-100 text-[#4a2e3a] flex items-center justify-center transition cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- Scrollable Creator Form -->
-      <form id="createLetterForm" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-left text-sm">
-        <!-- Secret 4-Digit PIN & Letter Title -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="inputPin" class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865] mb-1">
-              4-Digit PIN *
-            </label>
-            <input
-              id="inputPin"
-              type="text"
-              inputmode="numeric"
-              maxlength="4"
-              required
-              placeholder="0001"
-              value="0001"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-[#342129] font-bold tracking-[0.25em] text-center focus:outline-none focus:border-[#d96b8d]"
-            />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="inputTitle" class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865] mb-1">
-              Letter Title / Header *
-            </label>
-            <input
-              id="inputTitle"
-              type="text"
-              required
-              placeholder="Dear My Forever,"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-[#342129] focus:outline-none focus:border-[#d96b8d]"
-            />
-          </div>
+        <div class="btn-editable-wrap">
+            <button id="noBtn" class="interactive-btn no-btn" onclick="sayNo()">ဟင့်အင်</button>
+            <span class="edit-badge" onclick="enableEdit('noBtn', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
         </div>
-
-        <!-- Love Letter Message (Burmese & English Supported) -->
-        <div>
-          <label for="inputMessage" class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865] mb-1">
-            Love Letter Message (Burmese / English) *
-          </label>
-          <textarea
-            id="inputMessage"
-            rows="4"
-            required
-            placeholder="Write your heartfelt message here... (မြန်မာလိုရော English လိုပါ ရေးနိုင်ပါသည်)"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-[#342129] leading-relaxed focus:outline-none focus:border-[#d96b8d]"
-          ></textarea>
-        </div>
-
-        <!-- Up to 8 Polaroid Photo Slots -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#7a5865]">
-              Polaroid Memories (Up to 8 Photos)
-            </label>
-            <label class="px-3 py-1 rounded-full bg-rose-100 hover:bg-rose-200/80 text-[#9f3e5d] text-[11px] font-bold cursor-pointer transition">
-              + Batch Select
-              <input id="batchPhotoPicker" type="file" accept="image/*" multiple class="hidden" />
-            </label>
-          </div>
-
-          <div id="photoSlotsContainer" class="grid grid-cols-2 gap-2.5">
-            <!-- 8 Individual Photo Upload + Caption Slots injected by JS -->
-          </div>
-        </div>
-
-        <!-- Upload Progress Status Bar -->
-        <div id="uploadProgressBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
-          <div class="flex items-center justify-between text-xs font-semibold text-[#9f3e5d] mb-1.5">
-            <span id="uploadProgressLabel">Preparing memories...</span>
-            <span id="uploadProgressPercent">0%</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-rose-200/70 overflow-hidden">
-            <div id="uploadProgressBar" class="h-full bg-[#d96b8d] transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- Generated Short Shareable Link Result Card -->
-        <div id="shortLinkResultBox" class="hidden p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50/70 border border-rose-200 space-y-2.5">
-          <div class="flex items-center gap-2 text-xs font-bold text-emerald-700">
-            <span>✓ Ready! Your Short Shareable Link:</span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <input
-              id="generatedShortUrlInput"
-              type="text"
-              readonly
-              class="flex-1 px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs font-semibold text-[#342129] focus:outline-none"
-            />
-            <button
-              id="copyShortLinkBtn"
-              type="button"
-              class="px-3.5 py-2 rounded-xl bg-[#342129] hover:bg-[#4a2e3a] text-white text-xs font-bold shrink-0 active:scale-95 transition cursor-pointer"
-            >
-              Copy Link
-            </button>
-          </div>
-
-          <p id="cleanPathHint" class="text-[11px] text-[#7a5865] leading-snug"></p>
-
-          <div class="pt-1 flex gap-2">
-            <a
-              id="openShortLinkBtn"
-              href="#"
-              target="_blank"
-              rel="noopener"
-              class="flex-1 py-2.5 rounded-xl btn-rose-gold text-white text-center text-xs font-bold tracking-wider uppercase"
-            >
-              Open Link ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Submit Button -->
-        <div class="pt-1">
-          <button
-            id="submitCreateBtn"
-            type="submit"
-            class="w-full py-3.5 rounded-full btn-rose-gold text-white text-xs font-bold tracking-[0.16em] uppercase cursor-pointer"
-          >
-            Create & Generate Short Link
-          </button>
-        </div>
-      </form>
     </div>
-  </div>
+</div>
 
-  <!-- Toast Notification Pill -->
-  <div id="toastPill" class="toast-pill" role="status"></div>
 
-  <!-- =======================================================================
-       APPLICATION SCRIPT (SUPABASE + WEB AUDIO + 3D INTERACTIONS)
-       ======================================================================= -->
-  <script>
-    /**
-     * =========================================================================
-     * 1. SUPABASE CONFIGURATION & SHORT LINK LOADER
-     * =========================================================================
-     */
-    const SUPABASE_URL = "https://yewrwqvmseuxmbnyekfj.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_cgQHQ7JDZWjzD_G1Y1z2Uw_EMtAVPJL";
-    const STORAGE_BUCKET = "love-memories";
-    const TABLE_NAME = "love_letters";
+<div class="bottom-bar">
+    <input type="text" id="formspreeUrlInput" class="formspree-input" placeholder="Formspree URL..." oninput="updateFormspree(this)">
+    <button id="previewBtn" class="control-action-btn btn-preview-mode" onclick="togglePreview()">👁️ Preview</button>
+    <button class="control-action-btn btn-telegram-mode" onclick="openTelegramModal()">🚀 To Admin</button>
+    <button class="control-action-btn" onclick="resetApp()">🔄 အစက</button>
+</div>
 
-    function isSupabaseConfigured() {
-      return (
-        Boolean(SUPABASE_URL) &&
-        SUPABASE_URL.startsWith("https://") &&
-        !SUPABASE_URL.includes("YOUR_SUPABASE") &&
-        Boolean(SUPABASE_ANON_KEY) &&
-        !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE") &&
-        typeof window.supabase !== "undefined"
-      );
+<div id="guideModal" class="modal-overlay">
+    <div class="modal-content dark">
+        <h3>📖 အသုံးပြုနည်း လမ်းညွှန် (Guide)</h3>
+        <div class="guide-step"><div class="guide-step-num">1</div><div><strong>စာသားနှင့် ပုံများပြင်ဆင်ခြင်း:</strong> ကတ်ပေါ်ရှိ ခဲတန် (✏️) လေးများကို နှိပ်၍ မိမိလိုချင်သော စာသားနှင့် ပုံများကို ပြင်ဆင်ပါ။</div></div>
+        <div class="guide-step"><div class="guide-step-num">2</div><div><strong>Warning များနှင့် Theme များ:</strong> 'ဟင့်အင်' နှိပ်တိုင်းပေါ်မည့် သတိပေးချက်စာသားများကို စီမံနိုင်ပြီး ဘယ်ဘက်အပေါ်ထောင့်မှ Theme ၅ မျိုးပြောင်းနိုင်ပါသည်။</div></div>
+        <div class="guide-step"><div class="guide-step-num">3</div><div><strong>Formspree ချိတ်ဆက်ခြင်း:</strong> အောက်ခြေဘားတွင်ရှိသော <strong>Formspree URL...</strong> နေရာတွင် မိမိ Formspree Endpoint URL ထည့်သွင်းပါက လက်ခံရရှိချိန် မေးလ်တိုက်ရိုက်ဝင်မည် ဖြစ်ပါသည်။</div></div>
+        <div class="guide-step"><div class="guide-step-num">4</div><div><strong>Admin သို့ ပို့ဆောင်ခြင်း:</strong> ပြီးပြည့်စုံပါက '🚀To Admin' ခလုတ်ကို နှိပ်၍ ငွေလွှဲပြေစာတင်ကာ ဘော့တ်ထဲသို့ တိုက်ရိုက်ပို့နိုင်ပါသည်။</div></div>
+        <button class="modal-btn save-btn" onclick="closeGuideModal()">✅ နားလည်ပါပြီ</button>
+    </div>
+</div>
+
+<div id="warningModal" class="modal-overlay">
+    <div class="modal-content dark">
+        <h3>⚠️ Warning စာသားများ စီမံရန်</h3>
+        <div id="warningInputsContainer"></div>
+        <button class="modal-btn add-btn" onclick="addWarningInput()">➕ စာသားအသစ် ထပ်ထည့်ရန်</button>
+        <button class="modal-btn save-btn" onclick="saveWarnings()">💾 သိမ်းဆည်းမည်</button>
+        <button class="modal-btn cancel-btn" onclick="closeWarningModal()">❌ ပယ်ဖျက်ရန်</button>
+    </div>
+</div>
+
+<div id="telegramModal" class="modal-overlay">
+    <div class="modal-content" style="position: relative;">
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Admin သို့ ပို့ဆောင်နေပါသည်... ⏳</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 8px; gap: 8px;">
+            <h3 style="margin:0; border:none; padding:0;">✈️ File & Payment Delivery</h3>
+            <button onclick="closeTelegramModal()" style="background:#f1f5f9; border:none; width:26px; height:26px; border-radius:50%; font-weight:bold; cursor:pointer; flex-shrink: 0;">✕</button>
+        </div>
+
+        <div id="telegramFormBlock">
+            <div class="payment-section">
+                <h5>💳 Payment Info (6000 KS)</h5>
+                <div class="pay-row pay-price-row">
+                    <span class="pay-label">Price</span>
+                    <span class="pay-value">6000 KS</span>
+                    <button class="pay-copy-btn" data-copy="6000 KS" onclick="copyValue(this)">📋 Copy</button>
+                </div>
+                <div class="pay-row">
+                    <span class="pay-label">K Pay / Wave / CB</span>
+                    <span class="pay-value">09797721727</span>
+                    <button class="pay-copy-btn" data-copy="09797721727" onclick="copyValue(this)">📋 Copy</button>
+                </div>
+                <div class="pay-row">
+                    <span class="pay-label">AYA Pay</span>
+                    <span class="pay-value">09691437097</span>
+                    <button class="pay-copy-btn" data-copy="09691437097" onclick="copyValue(this)">📋 Copy</button>
+                </div>
+                <div class="pay-row">
+                    <span class="pay-label">Name</span>
+                    <span class="pay-value">Kyi Khant Kyaw</span>
+                    <button class="pay-copy-btn" data-copy="Kyi Khant Kyaw" onclick="copyValue(this)">📋 Copy</button>
+                </div>
+            </div>
+
+            <div class="payment-upload-box">
+                <label>🧾 ငွေလွှဲပြေစာ (Payment Screenshot) တင်ပါ</label>
+                <input type="file" id="telegramImageFile" accept="image/*" onchange="handleFormChange()">
+                <div class="image-preview-container" id="imagePreviewContainer">
+                    <img id="imagePreview" src="" alt="Payment Screenshot">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🏷️ File Name</label>
+                <input type="text" id="telegramHtmlFileName" placeholder="e.g. proposal.html" oninput="handleFormChange()" value="proposal.html">
+            </div>
+
+            <button type="button" class="modal-btn save-btn" id="sendBtn" onclick="sendToTelegramBot()" disabled style="background: linear-gradient(135deg, #3b82f6, #2563eb); margin-top: 10px; padding: 12px;">🚀 Send to Admin</button>
+        </div>
+
+        <div class="thankyou-section" id="thankyouSection">
+            <div class="thankyou-badge">✅</div>
+            <h3 style="color: #065f46; text-align: center; border:none;">ကျေးဇူးတင်ပါတယ် 🩷</h3>
+            <div class="contact-copy-row">
+                <span class="cc-label">Admin TikTok</span>
+                <span class="cc-value">@htpp.epostcard</span>
+                <button class="cc-copy-btn" data-copy="@htpp.epostcard" onclick="copyValue(this)">📋 Copy</button>
+            </div>
+            <div class="contact-copy-row">
+                <span class="cc-label">Admin Telegram</span>
+                <span class="cc-value">@epostcardmm</span>
+                <button class="cc-copy-btn" data-copy="@epostcardmm" onclick="copyValue(this)">📋 Copy</button>
+            </div>
+            <p style="font-size: 12px; color: #334155; margin: 10px 0; line-height: 1.5; text-align: center;">
+                Admin acc သို့ ငွေလွှဲပြေစာနှင့် File Name လေးပို့ပြီး 15 မိနစ်အတွင်း Link နှင့် QR လေး ထုတ်ယူနိုင်ပါတယ်ခဗျ။
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let FORMSPREE_URL = "";
+    let activeImageType = 'main';
+    let isPreviewOnly = false;
+
+    let currentMainGif = "https://i.pinimg.com/736x/91/e1/5f/91e15fec30e07a18152417c48d613dca.jpg";
+    let currentSuccessGif = "https://i.pinimg.com/736x/6c/01/49/6c0149f331f569419e234231b985a4a8.jpg";
+    let currentMainTitle = "ပြန်ချစ်ပါတော့လား<br>အများကြီးချစ်ပေးမယ်လေ";
+    let currentYesText = "ချစ်တယ်";
+    let currentNoText = "ဟင့်အင်";
+    let currentCelebTitle = "I Love You Tooo Hee Hee ";
+    let currentCelebDesc = "ကိုယ့်ကိုချစ်ခွင့် လေးပေးပါနော် အများကြီးချစ်ပေးမှာပါ";
+
+    let warnings = [
+        "တကယ်ပဲ ငြင်းမှာလား? 🥺",
+        "နောက်တစ်ခါ သေချာ စဉ်းစားပါဦး... 💔",
+        "စိတ်မဆိုးပါနဲ့နော်... ❤️",
+        "မနှိပ်ပါနဲ့တော့...😭",
+        "ချစ်တယ် ကိုပဲ နှိပ်လိုက်ပါတော့... ✨"
+    ];
+
+    let yesScale = 1;
+    let noScale = 1;
+    let noClickCount = 0;
+    let isAccepted = false;
+
+    function updateFormspree(input) {
+        FORMSPREE_URL = input.value.trim();
     }
 
-    const supabaseClient = isSupabaseConfigured()
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    function togglePreview() {
+        resetApp();
+        isPreviewOnly = !isPreviewOnly;
+        const btn = document.getElementById('previewBtn');
 
-    /**
-     * Detect short ID from:
-     *   a) Query parameter: ?id=k9x2m7
-     *   b) Clean pathname:  /k9x2m7 (ignoring '/' and '/index.html')
-     *   c) sessionStorage redirect from 404.html SPA fallback
-     */
-    function extractShortIdFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const queryId = params.get("id");
-      if (queryId && queryId.trim()) {
-        return queryId.trim();
-      }
-
-      // Check if 404.html saved a clean path before redirecting to /index.html
-      const savedPath = sessionStorage.getItem("spa_redirect_path");
-      if (savedPath) {
-        sessionStorage.removeItem("spa_redirect_path");
-        const cleanedSaved = savedPath.replace(/^\/+|\/+$/g, "");
-        if (cleanedSaved && cleanedSaved !== "index.html") {
-          return cleanedSaved.split("/")[0];
-        }
-      }
-
-      // Check current pathname directly (e.g., https://epost.cards/k9x2m7)
-      const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-      if (path && path !== "index.html") {
-        return path.split("/")[0];
-      }
-
-      return null;
-    }
-
-    /**
-     * Built-in Romantic SVG Artwork Generator for Out-of-the-Box Demo Polaroids
-     */
-    function buildDemoArtwork(theme) {
-      const palettes = {
-        bouquet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde4ec"/><stop offset="100%" stop-color="#f3c6d6"/></linearGradient></defs>
-          <rect width="400" height="400" fill="url(#g1)"/>
-          <polygon points="120,210 280,190 235,365 155,365" fill="#fff8f0" stroke="#e5cfc0" stroke-width="3"/>
-          <circle cx="165" cy="185" r="38" fill="#f08cae"/><circle cx="230" cy="180" r="40" fill="#e67399"/>
-          <circle cx="198" cy="150" r="36" fill="#f7adc5"/><circle cx="195" cy="215" r="36" fill="#eb82a4"/>
-          <circle cx="165" cy="180" r="12" fill="#ffd9e6"/><circle cx="228" cy="175" r="12" fill="#ffd9e6"/>
-        </svg>`,
-        sunsetWalk: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9e6b8e"/><stop offset="55%" stop-color="#f4a28c"/><stop offset="100%" stop-color="#fbd29d"/></linearGradient></defs>
-          <rect width="400" height="400" fill="url(#g2)"/>
-          <circle cx="200" cy="220" r="76" fill="#fff6d6" opacity="0.8"/>
-          <path d="M0,285 Q200,255 400,285 L400,400 L0,400 Z" fill="#6b7849"/>
-          <circle cx="176" cy="245" r="20" fill="#3a232b"/><circle cx="222" cy="238" r="21" fill="#3a232b"/>
-          <path d="M148,340 Q176,272 204,340 Z" fill="#4f5f7a"/><path d="M196,340 Q222,265 252,340 Z" fill="#d9965b"/>
-        </svg>`,
-        coffeeDate: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#f5ebe2"/>
-          <circle cx="145" cy="210" r="56" fill="#ffffff" stroke="#e2cfc1" stroke-width="4"/>
-          <circle cx="145" cy="210" r="45" fill="#b9835a"/>
-          <path d="M145,224 C130,210 124,198 135,192 C141,189 145,195 145,195 C145,195 149,189 155,192 C166,198 160,210 145,224 Z" fill="#fff7f0"/>
-          <circle cx="260" cy="200" r="56" fill="#ffffff" stroke="#e2cfc1" stroke-width="4"/>
-          <circle cx="260" cy="200" r="45" fill="#89a864"/>
-          <circle cx="260" cy="200" r="16" fill="#dce8ce" opacity="0.75"/>
-        </svg>`,
-        stargazing: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#29213b"/><stop offset="100%" stop-color="#69486b"/></linearGradient></defs>
-          <rect width="400" height="400" fill="url(#g4)"/>
-          <circle cx="295" cy="95" r="32" fill="#fff3c4" opacity="0.9"/>
-          <circle cx="90" cy="85" r="3" fill="#fff"/><circle cx="155" cy="60" r="2.5" fill="#fff"/><circle cx="220" cy="115" r="3" fill="#fff"/>
-          <path d="M0,315 Q200,275 400,315 L400,400 L0,400 Z" fill="#1d1829"/>
-          <circle cx="185" cy="285" r="18" fill="#14101d"/><circle cx="215" cy="288" r="17" fill="#14101d"/>
-        </svg>`,
-        pinkLilies: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#faedf1"/>
-          <g transform="translate(200,200)">
-            <ellipse cx="0" cy="-70" rx="24" ry="66" fill="#f29cb8"/>
-            <ellipse cx="64" cy="-22" rx="24" ry="66" fill="#ea84a5" transform="rotate(68 64 -22)"/>
-            <ellipse cx="42" cy="58" rx="24" ry="66" fill="#f5aec5" transform="rotate(140 42 58)"/>
-            <ellipse cx="-42" cy="58" rx="24" ry="66" fill="#e87b9e" transform="rotate(-140 -42 58)"/>
-            <ellipse cx="-64" cy="-22" rx="24" ry="66" fill="#f7b9cd" transform="rotate(-68 -64 -22)"/>
-            <circle cx="0" cy="0" r="16" fill="#fbe294"/>
-          </g>
-        </svg>`,
-        holdingHands: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#f3e5dc"/>
-          <path d="M40,210 Q140,175 215,205" fill="none" stroke="#e2b49a" stroke-width="34" stroke-linecap="round"/>
-          <path d="M360,195 Q260,170 185,205" fill="none" stroke="#d6a387" stroke-width="34" stroke-linecap="round"/>
-          <path d="M200,145 C186,132 178,120 190,113 C196,110 200,117 200,117 C200,117 204,110 210,113 C222,120 214,132 200,145 Z" fill="#e57396"/>
-        </svg>`,
-        picnicDay: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#a8c988"/>
-          <polygon points="60,130 340,130 370,330 30,330" fill="#fffaf5"/>
-          <rect x="60" y="180" width="280" height="24" fill="#f4a9be" opacity="0.5"/>
-          <rect x="60" y="250" width="280" height="24" fill="#f4a9be" opacity="0.5"/>
-          <circle cx="200" cy="225" r="46" fill="#f7e3c6" stroke="#d9b489" stroke-width="4"/>
-          <circle cx="188" cy="215" r="10" fill="#e05a7a"/><circle cx="214" cy="222" r="10" fill="#e05a7a"/>
-        </svg>`,
-        loveNote: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#fce8ef"/>
-          <rect x="75" y="115" width="250" height="170" rx="14" fill="#fffaf2" stroke="#e2c2b3" stroke-width="3"/>
-          <polyline points="75,115 200,210 325,115" fill="none" stroke="#e2c2b3" stroke-width="3"/>
-          <circle cx="200" cy="205" r="22" fill="#c93b56"/>
-        </svg>`
-      };
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(palettes[theme] || palettes.bouquet);
-    }
-
-    const DEFAULT_DEMO_DATA = {
-      pin: "0001",
-      title: "Dear My Future Wife,",
-      message: [
-        "I don't know your name yet, or the exact day our paths will finally cross.",
-        "",
-        "But tonight, under this quiet sky, I wanted to write this little letter for you—so whenever you find it, you'll know my heart was already waiting for you.",
-        "",
-        "မင်းနဲ့ဆုံတွေ့ရမယ့် နေ့ရက်လေးကို ရင်ခုန်စွာနဲ့ စောင့်မျှော်နေပါတယ်...",
-        "",
-        "Until then, take care of your heart. Somehow, in this lifetime, I will find you."
-      ].join("\n"),
-      photos: [
-        { url: buildDemoArtwork("bouquet"), caption: "Pink blooms waiting for you" },
-        { url: buildDemoArtwork("sunsetWalk"), caption: "Golden hour walks together" },
-        { url: buildDemoArtwork("coffeeDate"), caption: "Morning coffee & matcha dates" },
-        { url: buildDemoArtwork("stargazing"), caption: "Wishing under the same stars" },
-        { url: buildDemoArtwork("pinkLilies"), caption: "Your favorite pink lilies" },
-        { url: buildDemoArtwork("holdingHands"), caption: "Never letting go of your hand" },
-        { url: buildDemoArtwork("picnicDay"), caption: "Sunny afternoon picnic" },
-        { url: buildDemoArtwork("loveNote"), caption: "Sealed with all my love" }
-      ]
-    };
-
-    let activeLetterData = JSON.parse(JSON.stringify(DEFAULT_DEMO_DATA));
-
-    /**
-     * =========================================================================
-     * 2. WEB AUDIO API ROMANTIC SOUND & MUSIC ENGINE (Zero external audio files)
-     * =========================================================================
-     */
-    class RomanticWebAudio {
-      constructor() {
-        this.ctx = null;
-        this.enabled = false;
-        this.loopTimer = null;
-        this.noteIdx = 0;
-        this.lastTypeTime = 0;
-
-        // Warm romantic music-box / piano arpeggio (Fmaj7 -> C/E -> Dm7 -> Bbmaj7)
-        this.arpeggio = [
-          349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00,
-          293.66, 349.23, 440.00, 523.25, 466.16, 440.00, 349.23, 329.63
-        ];
-      }
-
-      ensureContext() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioCtx();
-        }
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume();
-        }
-      }
-
-      setEnabled(state) {
-        this.enabled = state;
-        if (this.enabled) {
-          this.ensureContext();
-          this.startMusicLoop();
+        if (isPreviewOnly) {
+            document.body.classList.add('preview-active');
+            btn.innerText = "✏️ Edit";
+            btn.classList.remove('btn-preview-mode');
+            document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.setAttribute('contenteditable', 'false');
+            });
         } else {
-          this.stopMusicLoop();
+            document.body.classList.remove('preview-active');
+            btn.innerText = "👁️ Preview";
+            btn.classList.add('btn-preview-mode');
         }
-        this.updateToggleUI();
-      }
-
-      toggle() {
-        this.setEnabled(!this.enabled);
-      }
-
-      autoEnableOnFirstGesture() {
-        if (!this.enabled && !this._userExplicitlyMuted) {
-          this.setEnabled(true);
-        }
-      }
-
-      updateToggleUI() {
-        const dot = document.getElementById("soundDot");
-        const iconOn = document.getElementById("iconAudioOn");
-        const iconOff = document.getElementById("iconAudioOff");
-        const label = document.getElementById("soundToggleText");
-
-        if (this.enabled) {
-          dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-          iconOn.classList.remove("hidden");
-          iconOff.classList.add("hidden");
-          label.textContent = "Music/SFX ON";
-        } else {
-          dot.className = "w-2 h-2 rounded-full bg-gray-400";
-          iconOn.classList.add("hidden");
-          iconOff.classList.remove("hidden");
-          label.textContent = "Music/SFX OFF";
-        }
-      }
-
-      startMusicLoop() {
-        if (this.loopTimer) return;
-        const tick = () => {
-          if (!this.enabled) return;
-          const freq = this.arpeggio[this.noteIdx % this.arpeggio.length];
-          this.playMusicBoxTone(freq, 2.2, 0.045);
-          if (this.noteIdx % 4 === 0) {
-            this.playMusicBoxTone(freq * 0.5, 3.0, 0.032);
-          }
-          this.noteIdx++;
-          this.loopTimer = setTimeout(tick, 680);
-        };
-        tick();
-      }
-
-      stopMusicLoop() {
-        clearTimeout(this.loopTimer);
-        this.loopTimer = null;
-      }
-
-      playMusicBoxTone(freq, duration = 1.8, volume = 0.045) {
-        if (!this.enabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-
-        const osc = this.ctx.createOscillator();
-        const harmonic = this.ctx.createOscillator();
-        const filter = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-
-        harmonic.type = "triangle";
-        harmonic.frequency.setValueAtTime(freq * 2, now);
-
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1050, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(volume, now + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        const harmGain = this.ctx.createGain();
-        harmGain.gain.setValueAtTime(0.15, now);
-
-        osc.connect(filter);
-        harmonic.connect(harmGain);
-        harmGain.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        harmonic.start(now);
-        osc.stop(now + duration + 0.04);
-        harmonic.stop(now + duration + 0.04);
-      }
-
-      // Tactile mechanical wheel click on PIN digit rotation
-      playWheelClick() {
-        if (!this.enabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(640, now);
-        osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
-
-        gain.gain.setValueAtTime(0.075, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.045);
-      }
-
-      // Metallic padlock latch click + ascending magical chime on PIN success
-      playUnlockSequence() {
-        if (!this.enabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-
-        // Metallic click
-        const clickOsc = this.ctx.createOscillator();
-        const clickGain = this.ctx.createGain();
-        clickOsc.type = "square";
-        clickOsc.frequency.setValueAtTime(980, now);
-        clickOsc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
-        clickGain.gain.setValueAtTime(0.06, now);
-        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-        clickOsc.connect(clickGain);
-        clickGain.connect(this.ctx.destination);
-        clickOsc.start(now);
-        clickOsc.stop(now + 0.07);
-
-        // Magical ascending chime
-        const chimeNotes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
-        chimeNotes.forEach((f, idx) => {
-          setTimeout(() => this.playMusicBoxTone(f, 1.4, 0.08), idx * 75);
-        });
-      }
-
-      // Soft error double-tone for wrong PIN
-      playWrongPinTone() {
-        if (!this.enabled || !this.ctx) return;
-        [220, 185].forEach((freq, i) => {
-          const t = this.ctx.currentTime + i * 0.13;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.075, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.16);
-        });
-      }
-
-      // Soft paper slide sound when opening envelope or flipping Polaroid
-      playPaperSlide() {
-        if (!this.enabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const len = Math.floor(this.ctx.sampleRate * 0.42);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(450, now);
-        filter.frequency.exponentialRampToValueAtTime(1300, now + 0.4);
-        filter.Q.value = 1.5;
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.41);
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-        src.start(now);
-      }
-
-      // Subtle typewriter key click while typing the letter
-      playTypewriterKey() {
-        if (!this.enabled || !this.ctx) return;
-        const nowMs = performance.now();
-        if (nowMs - this.lastTypeTime < 44) return;
-        this.lastTypeTime = nowMs;
-
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(780 + Math.random() * 170, now);
-        osc.frequency.exponentialRampToValueAtTime(210, now + 0.026);
-
-        gain.gain.setValueAtTime(0.04, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.03);
-      }
     }
 
-    const audio = new RomanticWebAudio();
+    function openGuideModal() { document.getElementById('guideModal').style.display = 'flex'; }
+    function closeGuideModal() { document.getElementById('guideModal').style.display = 'none'; }
 
-    document.getElementById("soundToggleBtn").addEventListener("click", () => {
-      if (audio.enabled) {
-        audio._userExplicitlyMuted = true;
-      } else {
-        audio._userExplicitlyMuted = false;
-      }
-      audio.toggle();
-    });
+    function openTelegramModal() { 
+        document.getElementById('telegramModal').style.display = 'flex'; 
+    }
+    function closeTelegramModal() { document.getElementById('telegramModal').style.display = 'none'; }
 
-    /**
-     * =========================================================================
-     * 3. STAGE NAVIGATION, AMBIENT HEARTS & TOAST HELPERS
-     * =========================================================================
-     */
-    const stages = {
-      padlock: document.getElementById("stagePadlock"),
-      envelope: document.getElementById("stageEnvelope"),
-      letter: document.getElementById("stageLetter"),
-      memories: document.getElementById("stageMemories")
-    };
-
-    function switchStage(target) {
-      Object.entries(stages).forEach(([key, el]) => {
-        el.classList.toggle("active", key === target);
-      });
+    function triggerImageUpload(type) {
+        if(isPreviewOnly) return;
+        activeImageType = type;
+        document.getElementById('hiddenFileInput').click();
     }
 
-    function showToast(msg) {
-      const pill = document.getElementById("toastPill");
-      pill.textContent = msg;
-      pill.classList.add("show");
-      clearTimeout(window.__toastTimeout);
-      window.__toastTimeout = setTimeout(() => pill.classList.remove("show"), 2800);
-    }
-
-    function spawnAmbientHearts() {
-      const layer = document.getElementById("ambientHeartsLayer");
-      const symbols = ["♥", "♡", "✿"];
-      for (let i = 0; i < 18; i++) {
-        const el = document.createElement("span");
-        el.className = "ambient-heart";
-        el.textContent = symbols[i % symbols.length];
-        el.style.left = `${Math.random() * 96}%`;
-        el.style.fontSize = `${12 + Math.random() * 14}px`;
-        el.style.color = i % 2 === 0 ? "#e88aa7" : "#e3b66b";
-        el.style.animationDuration = `${10 + Math.random() * 12}s`;
-        el.style.animationDelay = `${-Math.random() * 14}s`;
-        layer.appendChild(el);
-      }
-    }
-
-    function burstMiniHearts(originX, originY) {
-      const hearts = ["💖", "💕", "💗", "✨", "💓"];
-      for (let i = 0; i < 16; i++) {
-        const span = document.createElement("span");
-        span.className = "burst-heart";
-        span.textContent = hearts[i % hearts.length];
-        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
-        const dist = 70 + Math.random() * 110;
-        span.style.left = `${originX}px`;
-        span.style.top = `${originY}px`;
-        span.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-        span.style.setProperty("--dy", `${Math.sin(angle) * dist - 30}px`);
-        span.style.setProperty("--rot", `${(Math.random() - 0.5) * 60}deg`);
-        document.body.appendChild(span);
-        setTimeout(() => span.remove(), 1150);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 4. STAGE 1 — 3D HEART PADLOCK & 4 COMBINATION WHEELS
-     * =========================================================================
-     */
-    let wheelDigits = [0, 0, 0, 0];
-    let isUnlocking = false;
-
-    const wheelsRow = document.getElementById("wheelsRow");
-    const padlockContainer = document.getElementById("padlockContainer");
-    const pinBannerTitle = document.getElementById("pinBannerTitle");
-    const pinHelperMessage = document.getElementById("pinHelperMessage");
-    const unlockBtn = document.getElementById("unlockBtn");
-
-    function renderPadlockWheels() {
-      wheelsRow.innerHTML = "";
-      wheelDigits.forEach((digit, idx) => {
-        const capsule = document.createElement("div");
-        capsule.className = "wheel-capsule";
-        capsule.setAttribute("aria-label", `Digit ${idx + 1}`);
-
-        const btnPlus = document.createElement("button");
-        btnPlus.type = "button";
-        btnPlus.className = "wheel-btn";
-        btnPlus.textContent = "+";
-
-        const valNode = document.createElement("span");
-        valNode.className = "wheel-digit";
-        valNode.textContent = digit;
-
-        const btnMinus = document.createElement("button");
-        btnMinus.type = "button";
-        btnMinus.className = "wheel-btn";
-        btnMinus.textContent = "-";
-
-        const rotateWheel = (step) => {
-          if (isUnlocking) return;
-          audio.autoEnableOnFirstGesture();
-          audio.playWheelClick();
-          wheelDigits[idx] = (wheelDigits[idx] + step + 10) % 10;
-          valNode.textContent = wheelDigits[idx];
-          valNode.classList.remove("spin-up", "spin-down");
-          void valNode.offsetWidth;
-          valNode.classList.add(step > 0 ? "spin-up" : "spin-down");
-        };
-
-        btnPlus.addEventListener("click", () => rotateWheel(1));
-        btnMinus.addEventListener("click", () => rotateWheel(-1));
-
-        // Tap center number to increment
-        valNode.addEventListener("click", () => rotateWheel(1));
-
-        // Mouse wheel scroll support
-        capsule.addEventListener("wheel", (e) => {
-          e.preventDefault();
-          rotateWheel(e.deltaY < 0 ? 1 : -1);
-        }, { passive: false });
-
-        // Touch swipe up/down support
-        let startY = 0;
-        capsule.addEventListener("touchstart", (e) => {
-          startY = e.touches[0].clientY;
-        }, { passive: true });
-
-        capsule.addEventListener("touchend", (e) => {
-          const deltaY = startY - e.changedTouches[0].clientY;
-          if (Math.abs(deltaY) > 14) {
-            rotateWheel(deltaY > 0 ? 1 : -1);
-          }
-        }, { passive: true });
-
-        capsule.appendChild(btnPlus);
-        capsule.appendChild(valNode);
-        capsule.appendChild(btnMinus);
-        wheelsRow.appendChild(capsule);
-      });
-    }
-
-    function attemptUnlock() {
-      if (isUnlocking) return;
-      audio.autoEnableOnFirstGesture();
-      const attempt = wheelDigits.join("");
-
-      if (attempt === activeLetterData.pin) {
-        isUnlocking = true;
-        pinHelperMessage.textContent = "Unlocked! Opening your letter...";
-        pinHelperMessage.style.color = "#2e7d52";
-        padlockContainer.classList.add("unlocked");
-        audio.playUnlockSequence();
-
-        const rect = padlockContainer.getBoundingClientRect();
-        burstMiniHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
-
-        setTimeout(() => {
-          isUnlocking = false;
-          enterEnvelopeStage();
-        }, 950);
-      } else {
-        pinHelperMessage.textContent = `Wrong PIN (${attempt}). Try ${activeLetterData.pin}!`;
-        pinHelperMessage.style.color = "#c43855";
-        padlockContainer.classList.remove("shake");
-        void padlockContainer.offsetWidth;
-        padlockContainer.classList.add("shake");
-        audio.playWrongPinTone();
-      }
-    }
-
-    unlockBtn.addEventListener("click", attemptUnlock);
-
-    /**
-     * =========================================================================
-     * 5. STAGE 2 — 3D ENVELOPE & BURMESE-SAFE TYPEWRITER LOVE LETTER
-     * =========================================================================
-     */
-    const envelopeWrapper = document.getElementById("envelopeWrapper");
-    const letterTitleHeading = document.getElementById("letterTitleHeading");
-    const linedPaperScroll = document.getElementById("linedPaperScroll");
-    const typewriterOutput = document.getElementById("typewriterOutput");
-    const caretBar = document.getElementById("caretBar");
-    const skipTypeBtn = document.getElementById("skipTypeBtn");
-    const nextToPhotosBtn = document.getElementById("nextToPhotosBtn");
-
-    let typeTimer = null;
-    let typingFinished = false;
-    let manualScrollOverride = false;
-
-    linedPaperScroll.addEventListener("touchstart", () => { manualScrollOverride = true; }, { passive: true });
-    linedPaperScroll.addEventListener("wheel", () => { manualScrollOverride = true; }, { passive: true });
-
-    function enterEnvelopeStage() {
-      envelopeWrapper.classList.remove("opened");
-      switchStage("envelope");
-    }
-
-    function openEnvelopeAndStartLetter() {
-      if (envelopeWrapper.classList.contains("opened")) return;
-      audio.autoEnableOnFirstGesture();
-      envelopeWrapper.classList.add("opened");
-      audio.playPaperSlide();
-
-      setTimeout(() => {
-        startTypewriterLetter();
-      }, 950);
-    }
-
-    envelopeWrapper.addEventListener("click", openEnvelopeAndStartLetter);
-    envelopeWrapper.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openEnvelopeAndStartLetter();
-      }
-    });
-
-    /**
-     * Segment text cleanly into Unicode grapheme clusters (via Intl.Segmenter when available)
-     * with Array.from(text) fallback so Burmese diacritics & stacked consonants never break!
-     */
-    function splitTextSafely(text) {
-      if (typeof Intl !== "undefined" && Intl.Segmenter) {
-        const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-        return Array.from(segmenter.segment(text), (s) => s.segment);
-      }
-      return Array.from(text);
-    }
-
-    function completeTypingNow() {
-      clearTimeout(typeTimer);
-      typewriterOutput.textContent = activeLetterData.message;
-      typingFinished = true;
-      caretBar.style.display = "none";
-      skipTypeBtn.classList.add("opacity-40", "pointer-events-none");
-    }
-
-    function startTypewriterLetter() {
-      clearTimeout(typeTimer);
-      typingFinished = false;
-      manualScrollOverride = false;
-      letterTitleHeading.textContent = activeLetterData.title;
-      typewriterOutput.textContent = "";
-      caretBar.style.display = "inline-block";
-      skipTypeBtn.classList.remove("opacity-40", "pointer-events-none");
-      linedPaperScroll.scrollTop = 0;
-
-      switchStage("letter");
-
-      const graphemes = splitTextSafely(activeLetterData.message);
-      let cursor = 0;
-
-      const stepType = () => {
-        if (cursor < graphemes.length) {
-          const ch = graphemes[cursor];
-          typewriterOutput.textContent += ch;
-          cursor++;
-
-          if (ch.trim() !== "") {
-            audio.playTypewriterKey();
-          }
-
-          if (!manualScrollOverride) {
-            linedPaperScroll.scrollTop = linedPaperScroll.scrollHeight;
-          }
-
-          let delay = 28;
-          if (ch === "." || ch === "!" || ch === "?" || ch === "။") delay = 210;
-          else if (ch === "," || ch === "၊") delay = 110;
-          else if (ch === "\n") delay = 175;
-
-          typeTimer = setTimeout(stepType, delay);
-        } else {
-          completeTypingNow();
-          audio.playMusicBoxTone(659.25, 1.4, 0.05);
-        }
-      };
-
-      typeTimer = setTimeout(stepType, 320);
-    }
-
-    skipTypeBtn.addEventListener("click", () => {
-      audio.autoEnableOnFirstGesture();
-      audio.playWheelClick();
-      completeTypingNow();
-      linedPaperScroll.scrollTop = linedPaperScroll.scrollHeight;
-    });
-
-    nextToPhotosBtn.addEventListener("click", () => {
-      audio.autoEnableOnFirstGesture();
-      audio.playPaperSlide();
-      enterMemoriesGallery();
-    });
-
-    /**
-     * =========================================================================
-     * 6. STAGE 3 — 3D POLAROID PHOTO MEMORIES & INTERACTIVE 3D TILT VIEWER
-     * =========================================================================
-     */
-    const polaroidGalleryGrid = document.getElementById("polaroidGalleryGrid");
-    const backToLetterBtn = document.getElementById("backToLetterBtn");
-    const replayAllBtn = document.getElementById("replayAllBtn");
-
-    const polaroidFocusModal = document.getElementById("polaroidFocusModal");
-    const closeFocusModalBtn = document.getElementById("closeFocusModalBtn");
-    const prevSlideBtn = document.getElementById("prevSlideBtn");
-    const nextSlideBtn = document.getElementById("nextSlideBtn");
-    const tilt3dViewport = document.getElementById("tilt3dViewport");
-    const tilt3dPolaroid = document.getElementById("tilt3dPolaroid");
-    const focusedPolaroidImg = document.getElementById("focusedPolaroidImg");
-    const focusedPolaroidCaption = document.getElementById("focusedPolaroidCaption");
-    const focusedCounterLabel = document.getElementById("focusedCounterLabel");
-    const dynamicGlare = document.getElementById("dynamicGlare");
-
-    let focusedIdx = 0;
-    const cardTilts = ["-2.4deg", "2deg", "-1.8deg", "2.3deg", "-2.1deg", "1.8deg", "-2.3deg", "2.1deg"];
-
-    function enterMemoriesGallery() {
-      switchStage("memories");
-      polaroidGalleryGrid.innerHTML = "";
-
-      const photos = (activeLetterData.photos || []).slice(0, 8);
-      if (photos.length === 0) {
-        polaroidGalleryGrid.innerHTML =
-          '<p class="col-span-2 text-center text-sm text-[#7a5865] py-10">No photos attached to this letter.</p>';
-        return;
-      }
-
-      photos.forEach((photo, idx) => {
-        const card = document.createElement("div");
-        card.className = "polaroid-mini-card";
-        card.style.setProperty("--tilt", cardTilts[idx % cardTilts.length]);
-
-        const frame = document.createElement("div");
-        frame.className = "w-full aspect-square bg-rose-50 overflow-hidden rounded-[4px]";
-
-        const img = document.createElement("img");
-        img.src = photo.url || photo.src;
-        img.alt = photo.caption || `Memory ${idx + 1}`;
-        img.className = "w-full h-full object-cover";
-        img.loading = "lazy";
-
-        const caption = document.createElement("p");
-        caption.className = "font-hand text-center text-[17px] text-[#4d333d] mt-2 truncate px-1";
-        caption.textContent = photo.caption || `Memory #${idx + 1}`;
-
-        frame.appendChild(img);
-        card.appendChild(frame);
-        card.appendChild(caption);
-
-        card.addEventListener("click", () => {
-          audio.autoEnableOnFirstGesture();
-          audio.playPaperSlide();
-          openFocusedPolaroid(idx);
-        });
-
-        polaroidGalleryGrid.appendChild(card);
-
-        setTimeout(() => {
-          card.classList.add("visible");
-        }, idx * 85 + 90);
-      });
-    }
-
-    function updateFocusedPolaroid() {
-      const photos = activeLetterData.photos || [];
-      if (!photos.length) return;
-      const item = photos[focusedIdx];
-      focusedPolaroidImg.src = item.url || item.src;
-      focusedPolaroidCaption.textContent = item.caption || "";
-      focusedCounterLabel.textContent = `MEMORY ${focusedIdx + 1} OF ${photos.length}`;
-      tilt3dPolaroid.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-      dynamicGlare.style.opacity = "0";
-    }
-
-    function openFocusedPolaroid(index) {
-      focusedIdx = index;
-      updateFocusedPolaroid();
-      polaroidFocusModal.classList.add("open");
-    }
-
-    function closeFocusedPolaroid() {
-      polaroidFocusModal.classList.remove("open");
-    }
-
-    function navigatePolaroid(delta) {
-      const total = (activeLetterData.photos || []).length;
-      if (!total) return;
-      focusedIdx = (focusedIdx + delta + total) % total;
-      audio.playWheelClick();
-      updateFocusedPolaroid();
-    }
-
-    closeFocusModalBtn.addEventListener("click", closeFocusedPolaroid);
-    prevSlideBtn.addEventListener("click", () => navigatePolaroid(-1));
-    nextSlideBtn.addEventListener("click", () => navigatePolaroid(1));
-
-    polaroidFocusModal.addEventListener("click", (e) => {
-      if (e.target === polaroidFocusModal) closeFocusedPolaroid();
-    });
-
-    // 3D Tilt & Dynamic Glare on Mouse & Touch
-    function handle3dTilt(clientX, clientY) {
-      const rect = tilt3dViewport.getBoundingClientRect();
-      const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-
-      const rotY = (nx - 0.5) * 30;
-      const rotX = (0.5 - ny) * 30;
-
-      tilt3dPolaroid.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.03)`;
-      dynamicGlare.style.setProperty("--gx", `${(nx * 100).toFixed(0)}%`);
-      dynamicGlare.style.setProperty("--gy", `${(ny * 100).toFixed(0)}%`);
-      dynamicGlare.style.opacity = "1";
-    }
-
-    function clear3dTilt() {
-      tilt3dPolaroid.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-      dynamicGlare.style.opacity = "0";
-    }
-
-    tilt3dViewport.addEventListener("mousemove", (e) => handle3dTilt(e.clientX, e.clientY));
-    tilt3dViewport.addEventListener("mouseleave", clear3dTilt);
-
-    let touchStartX = 0;
-    let isTouchingCard = false;
-
-    tilt3dViewport.addEventListener("touchstart", (e) => {
-      isTouchingCard = true;
-      touchStartX = e.touches[0].clientX;
-      handle3dTilt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-
-    tilt3dViewport.addEventListener("touchmove", (e) => {
-      if (!isTouchingCard) return;
-      handle3dTilt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-
-    tilt3dViewport.addEventListener("touchend", (e) => {
-      isTouchingCard = false;
-      clear3dTilt();
-      const swipeDx = touchStartX - e.changedTouches[0].clientX;
-      if (Math.abs(swipeDx) > 48) {
-        navigatePolaroid(swipeDx > 0 ? 1 : -1);
-      }
-    }, { passive: true });
-
-    document.addEventListener("keydown", (e) => {
-      if (!polaroidFocusModal.classList.contains("open")) return;
-      if (e.key === "Escape") closeFocusedPolaroid();
-      if (e.key === "ArrowLeft") navigatePolaroid(-1);
-      if (e.key === "ArrowRight") navigatePolaroid(1);
-    });
-
-    backToLetterBtn.addEventListener("click", () => {
-      audio.playPaperSlide();
-      switchStage("letter");
-    });
-
-    replayAllBtn.addEventListener("click", () => {
-      audio.playWheelClick();
-      wheelDigits = [0, 0, 0, 0];
-      padlockContainer.classList.remove("unlocked");
-      pinHelperMessage.textContent = "Rotate the 4 wheels & tap Unlock";
-      pinHelperMessage.style.color = "#7a5865";
-      renderPadlockWheels();
-      switchStage("padlock");
-    });
-
-    /**
-     * =========================================================================
-     * 7. STAGE 4 — 'CREATE YOUR OWN ONE' + CANVAS COMPRESSION + SUPABASE UPLOAD
-     * =========================================================================
-     */
-    const openCreateModalBtn = document.getElementById("openCreateModalBtn");
-    const closeCreateModalBtn = document.getElementById("closeCreateModalBtn");
-    const createModalBackdrop = document.getElementById("createModalBackdrop");
-    const createLetterForm = document.getElementById("createLetterForm");
-
-    const inputPin = document.getElementById("inputPin");
-    const inputTitle = document.getElementById("inputTitle");
-    const inputMessage = document.getElementById("inputMessage");
-    const batchPhotoPicker = document.getElementById("batchPhotoPicker");
-    const photoSlotsContainer = document.getElementById("photoSlotsContainer");
-
-    const uploadProgressBox = document.getElementById("uploadProgressBox");
-    const uploadProgressLabel = document.getElementById("uploadProgressLabel");
-    const uploadProgressPercent = document.getElementById("uploadProgressPercent");
-    const uploadProgressBar = document.getElementById("uploadProgressBar");
-
-    const shortLinkResultBox = document.getElementById("shortLinkResultBox");
-    const generatedShortUrlInput = document.getElementById("generatedShortUrlInput");
-    const copyShortLinkBtn = document.getElementById("copyShortLinkBtn");
-    const cleanPathHint = document.getElementById("cleanPathHint");
-    const openShortLinkBtn = document.getElementById("openShortLinkBtn");
-    const submitCreateBtn = document.getElementById("submitCreateBtn");
-
-    // 8 Upload Slots State: { file: File|null, previewUrl: string, caption: string }
-    const creatorSlots = Array.from({ length: 8 }, () => ({
-      file: null,
-      previewUrl: "",
-      caption: ""
-    }));
-
-    function renderCreatorPhotoSlots() {
-      photoSlotsContainer.innerHTML = "";
-      creatorSlots.forEach((slot, idx) => {
-        const card = document.createElement("div");
-        card.className = "p-2 rounded-2xl border border-rose-200/90 bg-white flex flex-col gap-1.5 shadow-2xs";
-
-        // Image Upload / Preview Box
-        const previewLabel = document.createElement("label");
-        previewLabel.className =
-          "relative w-full aspect-square rounded-xl bg-rose-50/70 border border-dashed border-rose-300 flex flex-col items-center justify-center overflow-hidden cursor-pointer hover:bg-rose-100/50 transition";
-
-        if (slot.previewUrl) {
-          const img = document.createElement("img");
-          img.src = slot.previewUrl;
-          img.className = "w-full h-full object-cover";
-          previewLabel.appendChild(img);
-
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.textContent = "✕";
-          removeBtn.title = "Remove photo";
-          removeBtn.className =
-            "absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white text-[11px] flex items-center justify-center hover:bg-black";
-          removeBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            creatorSlots[idx].file = null;
-            creatorSlots[idx].previewUrl = "";
-            renderCreatorPhotoSlots();
-          });
-          previewLabel.appendChild(removeBtn);
-        } else {
-          previewLabel.innerHTML = `
-            <span class="text-lg text-[#d96b8d] leading-none mb-1">+</span>
-            <span class="text-[10px] font-semibold text-[#8c6b77]">Photo ${idx + 1}</span>
-          `;
-        }
-
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.accept = "image/*";
-        fileInput.className = "hidden";
-        fileInput.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          creatorSlots[idx].file = file;
-          creatorSlots[idx].previewUrl = URL.createObjectURL(file);
-          renderCreatorPhotoSlots();
-        });
-        previewLabel.appendChild(fileInput);
-
-        // Optional Caption Input
-        const capInput = document.createElement("input");
-        capInput.type = "text";
-        capInput.placeholder = `Caption #${idx + 1} (optional)`;
-        capInput.value = slot.caption;
-        capInput.className =
-          "w-full px-2.5 py-1.5 rounded-lg border border-rose-100 bg-rose-50/40 text-[11.5px] text-[#342129] focus:outline-none focus:border-[#d96b8d]";
-        capInput.addEventListener("input", (e) => {
-          creatorSlots[idx].caption = e.target.value;
-        });
-
-        card.appendChild(previewLabel);
-        card.appendChild(capInput);
-        photoSlotsContainer.appendChild(card);
-      });
-    }
-
-    batchPhotoPicker.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []).slice(0, 8);
-      if (!files.length) return;
-      let fileCursor = 0;
-      for (let i = 0; i < 8 && fileCursor < files.length; i++) {
-        if (!creatorSlots[i].file) {
-          creatorSlots[i].file = files[fileCursor];
-          creatorSlots[i].previewUrl = URL.createObjectURL(files[fileCursor]);
-          fileCursor++;
-        }
-      }
-      // If all slots were full, overwrite from slot 0
-      if (fileCursor === 0) {
-        files.forEach((f, idx) => {
-          creatorSlots[idx].file = f;
-          creatorSlots[idx].previewUrl = URL.createObjectURL(f);
-        });
-      }
-      renderCreatorPhotoSlots();
-      batchPhotoPicker.value = "";
-    });
-
-    openCreateModalBtn.addEventListener("click", () => {
-      renderCreatorPhotoSlots();
-      createModalBackdrop.classList.add("open");
-    });
-
-    closeCreateModalBtn.addEventListener("click", () => {
-      createModalBackdrop.classList.remove("open");
-    });
-
-    createModalBackdrop.addEventListener("click", (e) => {
-      if (e.target === createModalBackdrop) {
-        createModalBackdrop.classList.remove("open");
-      }
-    });
-
-    /**
-     * Compress image on HTML5 <canvas> (Max dimension 1080px, JPEG quality 0.78)
-     */
-    function compressImageToJpegBlob(file, maxDim = 1080, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const objectUrl = URL.createObjectURL(file);
-
-        img.onload = () => {
-          URL.revokeObjectURL(objectUrl);
-          let { width, height } = img;
-
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (activeImageType === 'main') {
+                    currentMainGif = e.target.result;
+                    const giftImg = document.getElementById('gift');
+                    if(giftImg) giftImg.src = currentMainGif;
+                } else if (activeImageType === 'success') {
+                    currentSuccessGif = e.target.result;
+                    const successImg = document.getElementById('successGift');
+                    if(successImg) successImg.src = currentSuccessGif;
+                }
             }
-          }
+            reader.readAsDataURL(file);
+        }
+        event.target.value = '';
+    }
 
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playPopSound() {
+        try {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        } catch(e) {}
+    }
 
-          canvas.toBlob(
-            (blob) => {
-              if (blob) resolve(blob);
-              else reject(new Error("Image compression failed"));
-            },
-            "image/jpeg",
-            quality
-          );
+    function playSuccessSound() {
+        try {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                gain.gain.setValueAtTime(0.3, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.25);
+            });
+        } catch(e) {}
+    }
+
+    const themes = [
+        { bg: "linear-gradient(135deg, #2c1626 0%, #4a1525 50%, #1f1c2c 100%)", cardBg: "rgba(255, 255, 255, 0.08)", cardBorder: "rgba(255, 192, 203, 0.2)", textColor: "#ff80ab", warnBg: "rgba(255, 64, 129, 0.15)", warnText: "#ff4081", warnBorder: "#ff80ab", yesBg: "linear-gradient(135deg, #e91e63, #ff6090)", noBg: "linear-gradient(135deg, #5c1d33, #880e4f)" },
+        { bg: "linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #feada6 100%)", cardBg: "rgba(255, 255, 255, 0.85)", cardBorder: "rgba(255, 255, 255, 0.6)", textColor: "#d81b60", warnBg: "rgba(255, 235, 238, 0.8)", warnText: "#c2185b", warnBorder: "#ff80ab", yesBg: "linear-gradient(135deg, #11998e, #38ef7d)", noBg: "linear-gradient(135deg, #ff416c, #ff4b2b)" },
+        { bg: "linear-gradient(135deg, #654ea3 0%, #eaafc8 100%)", cardBg: "rgba(255, 255, 255, 0.12)", cardBorder: "rgba(255, 255, 255, 0.3)", textColor: "#fff0f5", warnBg: "rgba(101, 78, 163, 0.3)", warnText: "#ffd1dc", warnBorder: "#eaafc8", yesBg: "linear-gradient(135deg, #8a2be2, #da70d6)", noBg: "linear-gradient(135deg, #4a00e0, #8e2de2)" },
+        { bg: "linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%)", cardBg: "rgba(255, 255, 255, 0.2)", cardBorder: "rgba(255, 255, 255, 0.5)", textColor: "#880e4f", warnBg: "rgba(255, 255, 255, 0.5)", warnText: "#ad1457", warnBorder: "#ff758c", yesBg: "linear-gradient(135deg, #ff416c, #ff4b2b)", noBg: "linear-gradient(135deg, #880e4f, #c2185b)" },
+        { bg: "linear-gradient(135deg, #0c3483 0%, #a2b6df 100%)", cardBg: "rgba(255, 255, 255, 0.1)", cardBorder: "rgba(255, 255, 255, 0.3)", textColor: "#e3f2fd", warnBg: "rgba(12, 52, 131, 0.3)", warnText: "#bbdefb", warnBorder: "#90caf9", yesBg: "linear-gradient(135deg, #00c6ff, #0072ff)", noBg: "linear-gradient(135deg, #192841, #2b5876)" }
+    ];
+
+    function setTheme(index) {
+        const t = themes[index];
+        const r = document.documentElement;
+        r.style.setProperty('--bg-gradient', t.bg);
+        r.style.setProperty('--card-bg', t.cardBg);
+        r.style.setProperty('--card-border', t.cardBorder);
+        r.style.setProperty('--text-color', t.textColor);
+        r.style.setProperty('--warning-bg', t.warnBg);
+        r.style.setProperty('--warning-text', t.warnText);
+        r.style.setProperty('--warning-border', t.warnBorder);
+        r.style.setProperty('--yes-bg', t.yesBg);
+        r.style.setProperty('--no-bg', t.noBg);
+    }
+
+    function enableEdit(id, event) {
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        if (isPreviewOnly) return;
+        
+        const el = document.getElementById(id);
+        if (!el) return;
+        
+        const isEditable = el.getAttribute('contenteditable') === 'true';
+        
+        if (!isEditable) {
+            document.querySelectorAll('[contenteditable="true"]').forEach(other => {
+                if (other !== el) other.setAttribute('contenteditable', 'false');
+            });
+            
+            el.setAttribute('contenteditable', 'true');
+            
+            setTimeout(() => {
+                el.focus();
+                try {
+                    const range = document.createRange();
+                    const sel = window.getSelection();
+                    range.selectNodeContents(el);
+                    range.collapse(false);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                } catch(e) {}
+            }, 50);
+            
+            el.onblur = function() {
+                el.setAttribute('contenteditable', 'false');
+                if (id === 'mainTitle') {
+                    currentMainTitle = el.innerHTML;
+                } else if (id === 'yesBtn') {
+                    currentYesText = el.innerText;
+                } else if (id === 'noBtn') {
+                    currentNoText = el.innerText;
+                } else if (id === 'celebTitle') {
+                    currentCelebTitle = el.innerText;
+                } else if (id === 'celebDesc') {
+                    currentCelebDesc = el.innerText;
+                }
+            };
+        } else {
+            el.setAttribute('contenteditable', 'false');
+        }
+    }
+
+    function openWarningModal(event) {
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        if (isPreviewOnly) return;
+        
+        const container = document.getElementById('warningInputsContainer');
+        container.innerHTML = '';
+        warnings.forEach((w) => {
+            const row = document.createElement('div');
+            row.className = 'warning-input-row';
+            row.innerHTML = `<input type="text" value="${w}"><button type="button" class="del-row-btn" onclick="this.parentElement.remove()">✕</button>`;
+            container.appendChild(row);
+        });
+        document.getElementById('warningModal').style.display = 'flex';
+    }
+
+    function addWarningInput() {
+        const container = document.getElementById('warningInputsContainer');
+        const row = document.createElement('div');
+        row.className = 'warning-input-row';
+        row.innerHTML = `<input type="text" value="သတိပေးချက်အသစ်..."><button type="button" class="del-row-btn" onclick="this.parentElement.remove()">✕</button>`;
+        container.appendChild(row);
+    }
+
+    function saveWarnings() {
+        const inputs = document.querySelectorAll('#warningInputsContainer input');
+        warnings = [];
+        inputs.forEach(input => { if(input.value.trim() !== '') warnings.push(input.value.trim()); });
+        if(warnings.length === 0) warnings = ["စဉ်းစားပါဦးနော်... 🥺"];
+        const warningEl = document.getElementById('warning');
+        if(warningEl) warningEl.innerText = warnings[0];
+        document.getElementById('warningModal').style.display = 'none';
+    }
+
+    function closeWarningModal() { document.getElementById('warningModal').style.display = 'none'; }
+
+    function sayNo() {
+        if(isAccepted) return;
+        playPopSound();
+        noClickCount++;
+        const randomWarning = warnings[Math.floor(Math.random() * warnings.length)];
+        const warningEl = document.getElementById('warning');
+        if(warningEl) warningEl.innerText = randomWarning;
+
+        yesScale += 0.35;
+        noScale -= 0.15;
+        if (noScale < 0.2) noScale = 0.2;
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        if(yesBtn) yesBtn.style.transform = `scale(${yesScale})`;
+        if(noBtn) noBtn.style.transform = `scale(${noScale})`;
+    }
+
+    function sayYes() {
+        isAccepted = true;
+        playSuccessSound();
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const yesText = yesBtn ? yesBtn.innerText : currentYesText;
+        const noText = noBtn ? noBtn.innerText : currentNoText;
+
+        document.getElementById('card').innerHTML = `
+            <div class="editable-wrap" style="margin-bottom: 15px;">
+                <div class="gif-wrapper" onclick="triggerImageUpload('success')">
+                    <img id="successGift" class="gift-img" src="${currentSuccessGif}">
+                </div>
+                <span class="edit-badge" onclick="triggerImageUpload('success')" title="ပုံပြောင်းရန် နှိပ်ပါ">✏️</span>
+            </div>
+            <div class="editable-wrap" style="margin-bottom: 12px;">
+                <div class="celebrate-title" id="celebTitle">${currentCelebTitle}</div>
+                <span class="edit-badge" onclick="enableEdit('celebTitle', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
+            </div>
+            <div class="editable-wrap" style="margin-bottom: 20px;">
+                <div class="celebrate-desc" id="celebDesc">${currentCelebDesc}</div>
+                <span class="edit-badge" onclick="enableEdit('celebDesc', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
+            </div>
+        `;
+
+        if (FORMSPREE_URL) {
+            fetch(FORMSPREE_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: `သူ '${yesText}' ခလုတ်ကို နှိပ်ပြီး အောင်မြင်သွားပါပြီ! ❤️🥰`,
+                    details: `'${noText}' ခလုတ်ကို ${noClickCount} ကြိမ် နှိပ်ခဲ့ပြီးနောက် '${yesText}' ကို ရွေးချယ်ခဲ့ပါသည်။`,
+                    noClicks: noClickCount,
+                    yesClicked: true,
+                    date: new Date().toLocaleString()
+                })
+            }).catch(err => console.log('Mail sent error:', err));
+        }
+    }
+
+    function resetApp() {
+        isAccepted = false;
+        yesScale = 1;
+        noScale = 1;
+        noClickCount = 0;
+        isPreviewOnly = false;
+        document.body.classList.remove('preview-active');
+        
+        const previewBtn = document.getElementById('previewBtn');
+        if (previewBtn) {
+            previewBtn.innerText = "👁️ Preview";
+            previewBtn.classList.add('btn-preview-mode');
+        }
+
+        document.getElementById('card').innerHTML = `
+            <div class="editable-wrap" style="margin-bottom: 15px;">
+                <div class="gif-wrapper" onclick="triggerImageUpload('main')">
+                    <img id="gift" class="gift-img" src="${currentMainGif}">
+                </div>
+                <span class="edit-badge" onclick="triggerImageUpload('main')" title="ပုံပြောင်းရန် နှိပ်ပါ">✏️</span>
+            </div>
+            <div class="editable-wrap">
+                <h2 id="mainTitle">${currentMainTitle}</h2>
+                <span class="edit-badge" onclick="enableEdit('mainTitle', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
+            </div>
+            <div class="warning-container">
+                <div class="editable-wrap">
+                    <div id="warning" class="warning-text">${warnings[0]}</div>
+                    <span class="edit-badge" onclick="openWarningModal(event)" title="Warning စာသားများပြင်ရန်">✏️</span>
+                </div>
+            </div>
+            <div class="btn-group">
+                <div class="btn-editable-wrap">
+                    <button id="yesBtn" class="interactive-btn yes-btn" onclick="sayYes()">${currentYesText}</button>
+                    <span class="edit-badge" onclick="enableEdit('yesBtn', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
+                </div>
+                <div class="btn-editable-wrap">
+                    <button id="noBtn" class="interactive-btn no-btn" onclick="sayNo()">${currentNoText}</button>
+                    <span class="edit-badge" onclick="enableEdit('noBtn', event)" title="ပြင်ရန် နှိပ်ပါ">✏️</span>
+                </div>
+            </div>
+        `;
+    }
+
+    function copyValue(btn) {
+        const val = btn.getAttribute('data-copy');
+        const originalHTML = btn.innerHTML;
+        const doCopy = () => {
+            btn.classList.add('copied');
+            btn.innerHTML = '✅ Copied';
+            setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = originalHTML; }, 1400);
         };
-
-        img.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          reject(new Error("Could not load selected image"));
-        };
-
-        img.src = objectUrl;
-      });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(doCopy).catch(() => { fallbackCopy(val); doCopy(); });
+        } else {
+            fallbackCopy(val);
+            doCopy();
+        }
     }
 
-    /**
-     * Generate a clean 6-character alphanumeric short ID (e.g., a8k9x2)
-     */
-    function generateShortId(length = 6) {
-      const chars = "abcdefghjkmnpqrstuvwxyz23456789"; // Excludes ambiguous 0/o/1/l/i
-      let result = "";
-      const randomValues = new Uint32Array(length);
-      crypto.getRandomValues(randomValues);
-      for (let i = 0; i < length; i++) {
-        result += chars[randomValues[i] % chars.length];
-      }
-      return result;
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
     }
 
-    function setUploadProgress(percent, text) {
-      uploadProgressBox.classList.remove("hidden");
-      uploadProgressPercent.textContent = `${Math.round(percent)}%`;
-      uploadProgressBar.style.width = `${Math.round(percent)}%`;
-      uploadProgressLabel.textContent = text;
+    function handleFormChange() {
+        const imageInput = document.getElementById('telegramImageFile');
+        const fileNameInput = document.getElementById('telegramHtmlFileName');
+        const sendBtn = document.getElementById('sendBtn');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const previewImg = document.getElementById('imagePreview');
+
+        if (imageInput.files && imageInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewContainer.style.display = 'block';
+            }
+            reader.readAsDataURL(imageInput.files[0]);
+        } else {
+            previewImg.src = '';
+            previewContainer.style.display = 'none';
+        }
+
+        const hasImage = imageInput.files && imageInput.files.length > 0;
+        const hasFileName = fileNameInput.value.trim() !== "";
+        sendBtn.disabled = !(hasImage && hasFileName);
     }
 
-    createLetterForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    async function sendToTelegramBot() {
+        const botToken = "8883736685:AAFOMls5VSwNkasnlkjKp4Uhd3P03Yxx-Po";
+        const chatId = "8113541021";
 
-      // Normalize Burmese numerals (၀-၉) to ASCII (0-9) and strip spaces
-      const burmeseMap = { "၀":"0","၁":"1","၂":"2","၃":"3","၄":"4","၅":"5","၆":"6","၇":"7","၈":"8","၉":"9" };
-      const rawPin = inputPin.value
-        .replace(/[၀-၉]/g, (d) => burmeseMap[d] || d)
-        .replace(/\s+/g, "")
-        .trim();
-      inputPin.value = rawPin;
+        const imageInput = document.getElementById('telegramImageFile');
+        const fileNameInput = document.getElementById('telegramHtmlFileName');
+        const loadingOverlay = document.getElementById('loadingOverlay');
 
-      if (!/^[0-9]{4}$/.test(rawPin)) {
-        showToast("Please enter a valid 4-digit PIN (e.g., 0001).");
-        inputPin.focus();
-        return;
-      }
+        let htmlFileName = fileNameInput.value.trim();
+        if (!htmlFileName.endsWith('.html')) htmlFileName += '.html';
 
-      const title = inputTitle.value.trim();
-      const message = inputMessage.value.trim();
-      if (!title || !message) {
-        showToast("Please enter both a title and your love letter message.");
-        return;
-      }
+        loadingOverlay.style.display = 'flex';
 
-      if (!isSupabaseConfigured()) {
-        showToast("Please configure SUPABASE_URL & SUPABASE_ANON_KEY in index.html first!");
-        return;
-      }
+        try {
+            // 1. Send Payment Screenshot Photo
+            const imageFile = imageInput.files[0];
+            const photoFormData = new FormData();
+            photoFormData.append('chat_id', chatId);
+            photoFormData.append('photo', imageFile);
+            photoFormData.append('caption', `📷 Payment Screenshot for: ${htmlFileName}`);
 
-      const selectedSlots = creatorSlots.filter((s) => s.file !== null);
-
-      submitCreateBtn.disabled = true;
-      shortLinkResultBox.classList.add("hidden");
-      setUploadProgress(8, "Generating unique short link ID...");
-
-      try {
-        const shortId = generateShortId(6);
-        const uploadedPhotos = [];
-
-        // Compress & Upload each selected image to Supabase Storage
-        for (let i = 0; i < selectedSlots.length; i++) {
-          const slot = selectedSlots[i];
-          const baseProgress = 12 + (i / Math.max(1, selectedSlots.length)) * 68;
-
-          setUploadProgress(baseProgress, `Compressing photo ${i + 1} of ${selectedSlots.length}...`);
-          const compressedBlob = await compressImageToJpegBlob(slot.file, 1080, 0.78);
-
-          setUploadProgress(baseProgress + 8, `Uploading photo ${i + 1} of ${selectedSlots.length}...`);
-          const storagePath = `${shortId}/${i}.jpg`;
-
-          const { error: uploadError } = await supabaseClient.storage
-            .from(STORAGE_BUCKET)
-            .upload(storagePath, compressedBlob, {
-              contentType: "image/jpeg",
-              upsert: true
+            const photoResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                method: 'POST',
+                body: photoFormData
             });
 
-          if (uploadError) {
-            throw new Error(`Photo ${i + 1} upload error: ${uploadError.message}`);
-          }
+            if (!photoResponse.ok) throw new Error("ငွေလွှဲပြေစာ ပို့မရပါ။");
 
-          const { data: publicUrlData } = supabaseClient.storage
-            .from(STORAGE_BUCKET)
-            .getPublicUrl(storagePath);
+            // 2. Clone Document
+            const cloneDoc = document.documentElement.cloneNode(true);
 
-          uploadedPhotos.push({
-            url: publicUrlData.publicUrl,
-            caption: slot.caption.trim() || `Memory #${i + 1}`
-          });
-        }
+            cloneDoc.querySelectorAll('.edit-badge').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('.top-bar-left').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('.bottom-bar').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('.modal-overlay').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('#hiddenFileInput').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('.floating-heart').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('.hint-text').forEach(el => el.remove());
+            cloneDoc.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
 
-        // Insert record into Supabase Database table 'love_letters'
-        setUploadProgress(88, "Saving love letter to cloud database...");
-        const { error: insertError } = await supabaseClient.from(TABLE_NAME).insert([
-          {
-            id: shortId,
-            pin: rawPin,
-            title: title,
-            message: message,
-            photos: uploadedPhotos
-          }
-        ]);
+            const cloneCard = cloneDoc.querySelector('#card');
+            if (cloneCard) {
+                cloneCard.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <div class="gif-wrapper">
+                            <img id="gift" class="gift-img" src="${currentMainGif}">
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <h2 id="mainTitle">${currentMainTitle}</h2>
+                    </div>
+                    <div class="warning-container">
+                        <div id="warning" class="warning-text">${warnings[0]}</div>
+                    </div>
+                    <div class="btn-group">
+                        <button id="yesBtn" class="interactive-btn yes-btn" onclick="sayYes()">${currentYesText}</button>
+                        <button id="noBtn" class="interactive-btn no-btn" onclick="sayNo()">${currentNoText}</button>
+                    </div>
+                `;
+            }
 
-        if (insertError) {
-          throw new Error(`Database error: ${insertError.message}`);
-        }
+            // ===== Script ကို လုံးဝ clean ဖြစ်အောင် အသစ်တည်ဆောက်ခြင်း =====
+            const scriptTag = cloneDoc.querySelector('script');
+            if (scriptTag) {
+                scriptTag.innerHTML = `
+    let FORMSPREE_URL = ${JSON.stringify(FORMSPREE_URL)};
+    let currentSuccessGif = ${JSON.stringify(currentSuccessGif)};
+    let currentCelebTitle = ${JSON.stringify(currentCelebTitle)};
+    let currentCelebDesc = ${JSON.stringify(currentCelebDesc)};
+    let currentYesText = ${JSON.stringify(currentYesText)};
+    let currentNoText = ${JSON.stringify(currentNoText)};
 
-        setUploadProgress(100, "Complete! Short link generated.");
+    let warnings = ${JSON.stringify(warnings)};
 
-        // Build instant shareable short URLs
-        const origin = (window.location.origin && window.location.origin !== "null")
-          ? window.location.origin
-          : "https://epost.cards";
-        const queryShortUrl = `${origin}/?id=${shortId}`;
-        const cleanPathUrl = `${origin}/${shortId}`;
+    let yesScale = 1;
+    let noScale = 1;
+    let noClickCount = 0;
+    let isAccepted = false;
 
-        generatedShortUrlInput.value = queryShortUrl;
-        openShortLinkBtn.href = queryShortUrl;
-        cleanPathHint.textContent = `Clean custom-domain path (with 404.html redirect): ${cleanPathUrl}`;
-
-        shortLinkResultBox.classList.remove("hidden");
-        showToast("Short link created! Ready to share.");
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || "Failed to create love letter. Check Supabase setup.");
-        uploadProgressLabel.textContent = `Error: ${err.message}`;
-      } finally {
-        submitCreateBtn.disabled = false;
-      }
-    });
-
-    // One-click Copy Link with clipboard API + execCommand fallback
-    copyShortLinkBtn.addEventListener("click", async () => {
-      const linkToCopy = generatedShortUrlInput.value;
-      if (!linkToCopy) return;
-
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(linkToCopy);
-        } else {
-          generatedShortUrlInput.select();
-          document.execCommand("copy");
-        }
-      } catch {
-        generatedShortUrlInput.select();
-        document.execCommand("copy");
-      }
-
-      copyShortLinkBtn.textContent = "Copied!";
-      showToast("Short link copied to clipboard!");
-      setTimeout(() => {
-        copyShortLinkBtn.textContent = "Copy Link";
-      }, 2200);
-    });
-
-    function applyActiveLetterToUI() {
-      pinBannerTitle.textContent = `THE PIN IS : ${activeLetterData.pin}`;
-      letterTitleHeading.textContent = activeLetterData.title;
-      wheelDigits = [0, 0, 0, 0];
-      renderPadlockWheels();
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playPopSound() {
+        try {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        } catch(e) {}
     }
 
-    async function loadSharedLoveLetterIfPresent() {
-      const shortId = extractShortIdFromUrl();
-      if (!shortId) {
-        applyActiveLetterToUI();
-        return;
-      }
-
-      if (!isSupabaseConfigured()) {
-        showToast("Demo mode: Configure Supabase keys to load shared links.");
-        applyActiveLetterToUI();
-        return;
-      }
-
-      const loader = document.getElementById("romanticLoader");
-      loader.classList.remove("hidden-loader");
-
-      try {
-        const { data, error } = await supabaseClient
-          .from(TABLE_NAME)
-          .select("id, pin, title, message, photos")
-          .eq("id", shortId)
-          .single();
-
-        if (error || !data) {
-          throw new Error("Love letter not found or invalid link.");
-        }
-
-        activeLetterData = {
-          pin: String(data.pin || "0001").padStart(4, "0").slice(0, 4),
-          title: data.title || DEFAULT_DEMO_DATA.title,
-          message: data.message || DEFAULT_DEMO_DATA.message,
-          photos: Array.isArray(data.photos) && data.photos.length > 0
-            ? data.photos
-            : DEFAULT_DEMO_DATA.photos
-        };
-
-        applyActiveLetterToUI();
-      } catch (err) {
-        console.error(err);
-        showToast("Could not find that short link. Showing demo letter.");
-        applyActiveLetterToUI();
-      } finally {
-        setTimeout(() => {
-          loader.classList.add("hidden-loader");
-        }, 420);
-      }
+    function playSuccessSound() {
+        try {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                gain.gain.setValueAtTime(0.3, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.25);
+            });
+        } catch(e) {}
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      spawnAmbientHearts();
-      loadSharedLoveLetterIfPresent();
-    });
-  </script>
+    function sayNo() {
+        if(isAccepted) return;
+        playPopSound();
+        noClickCount++;
+        const randomWarning = warnings[Math.floor(Math.random() * warnings.length)];
+        const warningEl = document.getElementById('warning');
+        if(warningEl) warningEl.innerText = randomWarning;
+
+        yesScale += 0.35;
+        noScale -= 0.15;
+        if (noScale < 0.2) noScale = 0.2;
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        if(yesBtn) yesBtn.style.transform = \`scale(\${yesScale})\`;
+        if(noBtn) noBtn.style.transform = \`scale(\${noScale})\`;
+    }
+
+    function sayYes() {
+        isAccepted = true;
+        playSuccessSound();
+
+        document.getElementById('card').innerHTML = \`
+            <div style="margin-bottom: 15px;">
+                <div class="gif-wrapper">
+                    <img id="successGift" class="gift-img" src="\${currentSuccessGif}">
+                </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+                <div class="celebrate-title">\${currentCelebTitle}</div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <div class="celebrate-desc">\${currentCelebDesc}</div>
+            </div>
+        \`;
+
+        if (FORMSPREE_URL) {
+            fetch(FORMSPREE_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: \`သူ '\${currentYesText}' ခလုတ်ကို နှိပ်ပြီး အောင်မြင်သွားပါပြီ! ❤️🥰\`,
+                    details: \`'\${currentNoText}' ခလုတ်ကို \${noClickCount} ကြိမ် နှိပ်ခဲ့ပြီးနောက် '\${currentYesText}' ကို ရွေးချယ်ခဲ့ပါသည်။\`,
+                    noClicks: noClickCount,
+                    yesClicked: true,
+                    date: new Date().toLocaleString()
+                })
+            }).catch(err => console.log('Mail sent error:', err));
+        }
+    }
+`;
+            }
+
+            const cleanHtmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+            const htmlBlob = new Blob([cleanHtmlContent], { type: 'text/html' });
+
+            const docFormData = new FormData();
+            docFormData.append('chat_id', chatId);
+            docFormData.append('document', htmlBlob, htmlFileName);
+            docFormData.append('caption', `📄 Customized & Secured HTML file: ${htmlFileName}`);
+
+            const docResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendDocument`, {
+                method: 'POST',
+                body: docFormData
+            });
+
+            if (!docResponse.ok) throw new Error("HTML File ပို့မရပါ။");
+
+            loadingOverlay.style.display = 'none';
+
+            document.getElementById('telegramFormBlock').style.display = 'none';
+            document.getElementById('thankyouSection').classList.add('show');
+
+        } catch (error) {
+            loadingOverlay.style.display = 'none';
+            alert("❌ အမှားအယွင်းရှိသည်: " + error.message);
+        }
+    }
+</script>
+
 </body>
 </html>
