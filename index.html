@@ -699,8 +699,7 @@
 
     function getCompiledHtml() {
       if (!workingDoc) return activeTemplate ? activeTemplate.html : "";
-      return "<!DOCTYPE html>
-" + workingDoc.documentElement.outerHTML;
+      return "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
     }
 
     function syncWorkingDocToPreview() {
