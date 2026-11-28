@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TemplateStudio — HTML Template Builder & Hosted Links</title>
+  <title>TemplateStudio — Visual Template Builder & Hosted Links</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -18,10 +18,10 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">H</div>
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">T</div>
         <div>
           <h1 class="font-bold text-slate-900 leading-tight">TemplateStudio</h1>
-          <p class="text-xs text-slate-500">HTML Template Builder & Hosted Links</p>
+          <p class="text-xs text-slate-500">Visual Template Customizer & Hosted Links</p>
         </div>
       </div>
 
@@ -30,7 +30,7 @@
           Templates များ
         </button>
         <button type="button" onclick="switchTab('editor')" id="nav-editor" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
-          Live Editor
+          Customize (ပြင်ဆင်ရန်)
         </button>
         <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
           ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
@@ -66,7 +66,7 @@
     <!-- Mobile Nav -->
     <div class="md:hidden flex border-t border-slate-100 bg-white px-2 py-1.5 gap-1">
       <button type="button" onclick="switchTab('gallery')" class="flex-1 text-xs py-1.5 px-2 rounded bg-slate-100 font-medium">Templates</button>
-      <button type="button" onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Editor</button>
+      <button type="button" onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Customize</button>
       <button type="button" onclick="switchTab('mylinks')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">My Links</button>
       <button type="button" onclick="switchTab('owner')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Owner</button>
     </div>
@@ -79,10 +79,10 @@
     <section id="tab-gallery" class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Owner တင်ထားသော HTML Template များ</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Original Demo Link ကိုကြည့်နိုင်သလို စိတ်ကြိုက် Edit လုပ်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
+          <h2 class="text-lg font-bold text-slate-900">အသင့်သုံး Template များ</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
         </div>
-        <button type="button" onclick="switchTab('owner')" class="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        <button type="button" id="btn-gallery-owner" onclick="switchTab('owner')" class="hidden self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
           + Owner Template တင်ရန်
         </button>
       </div>
@@ -90,43 +90,46 @@
       <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- TAB 2: LIVE HTML EDITOR & PREVIEW -->
+    <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
     <section id="tab-editor" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 flex-1">
-          <input id="project-title" type="text" placeholder="သင့် Project အမည် (ဥပမာ - My Shop Bio Link)"
+          <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - My Shop Bio Link)"
             class="w-full sm:w-72 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <span id="editing-template-label" class="text-xs text-slate-500">Template: Default</span>
+          <span id="editing-template-label" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Template: Default</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <label class="cursor-pointer px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition">
-            📂 HTML File တင်မည်
-            <input type="file" accept=".html,.htm" onchange="handleUserHtmlUpload(event)" class="hidden" />
-          </label>
           <button type="button" onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
-            Original ပြန်ထားမည်
+            မူလအတိုင်း ပြန်ထားမည်
           </button>
           <button type="button" id="btn-request-link" onclick="requestPublicLink()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
-            🔗 Link ထုတ်မည် (Request Approval)
+            🔗 Link ထုတ်မည်
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[68vh]">
-        <div class="bg-slate-900 rounded-xl overflow-hidden flex flex-col border border-slate-800">
-          <div class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-medium flex items-center justify-between">
-            <span>HTML / CSS Code Editor (စိတ်ကြိုက်ပြင်ဆင်ပါ)</span>
-            <span class="text-slate-400">Auto-Preview</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[70vh]">
+        <!-- Visual Form Editor (No Code Shown to User) -->
+        <div class="lg:col-span-5 bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
+              <p class="text-[11px] text-slate-500">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
+            </div>
+            <span class="px-2 py-0.5 text-[11px] font-medium bg-emerald-100 text-emerald-700 rounded-full">Easy Edit</span>
           </div>
-          <textarea id="html-editor" oninput="updatePreview()" spellcheck="false"
-            class="code-area flex-1 w-full p-4 bg-slate-900 text-emerald-300 text-xs leading-relaxed focus:outline-none resize-none"></textarea>
+
+          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]">
+            <!-- Dynamic Form Fields injected here -->
+          </div>
         </div>
 
-        <div class="bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm">
-          <div class="px-4 py-2.5 bg-slate-100 text-slate-600 text-xs font-medium flex items-center justify-between border-b border-slate-200">
-            <span>Live Preview (အစမ်းကြည့်ရှုရန်)</span>
-            <button type="button" onclick="openPreviewNewTab()" class="text-indigo-600 hover:underline font-medium">Tab အသစ်ဖြင့်ကြည့်မည် ↗</button>
+        <!-- Live Preview -->
+        <div class="lg:col-span-7 bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm min-h-[500px]">
+          <div class="px-4 py-3 bg-slate-100 text-slate-600 text-xs font-medium flex items-center justify-between border-b border-slate-200">
+            <span>Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
+            <button type="button" onclick="openPreviewNewTab()" class="text-indigo-600 hover:underline font-medium">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
           </div>
           <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
         </div>
@@ -138,7 +141,7 @@
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
         <p class="text-sm text-slate-500 mt-1">
-          Owner မှ Telegram Bot တွင် <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
+          Owner မှ <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
         </p>
       </div>
 
@@ -162,28 +165,28 @@
 
       <div id="owner-workspace" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Upload New HTML Template -->
+          <!-- Upload New Editable HTML Template -->
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="border-b border-slate-100 pb-3">
-              <h2 class="text-lg font-bold text-slate-900">Owner: HTML Template အသစ်တင်ရန်</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Original Template File နှင့် စမ်းသုံးကြည့်နိုင်မည့် Demo Link ကို ထည့်သွင်းပါ။</p>
+              <h2 class="text-lg font-bold text-slate-900">Owner: Editable Template အသစ်တင်ရန်</h2>
+              <p class="text-xs text-slate-500 mt-0.5">HTML File Upload တင်လိုက်ရုံဖြင့် User များ Code မမြင်ရဘဲ Form ဖြင့် Edit နိုင်ပါမည်။</p>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Template အမည်</label>
-              <input id="tpl-title" type="text" placeholder="ဥပမာ - Modern Business Landing Page"
+              <input id="tpl-title" type="text" placeholder="ဥပမာ - Modern Business Bio Card"
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
-              <input id="tpl-desc" type="text" placeholder="လုပ်ငန်းသုံး Website Template..."
+              <input id="tpl-desc" type="text" placeholder="လုပ်ငန်းသုံး Website / Bio Card Template..."
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Owner ထည့်ပေးထားမည့် Demo Link (URL)</label>
-              <input id="tpl-demo-url" type="url" placeholder="https://demo.yourdomain.com/template-1 (မထည့်ပါက Auto Demo Link ထွက်ပါမည်)"
+              <input id="tpl-demo-url" type="url" placeholder="မထည့်ပါက Auto Demo Link ထွက်ပါမည်"
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
             </div>
 
@@ -193,9 +196,14 @@
                 class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
             </div>
 
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1">
+              <div class="font-semibold text-slate-700">💡 Owner အတွက် အကြံပြုချက်:</div>
+              <p>မည်သည့် HTML File ကိုမဆို Upload တင်လိုက်ရုံဖြင့် စာသား၊ ခလုတ် Link နှင့် ပုံများကို User အတွက် Form အဖြစ် အလိုအလျောက် ပြောင်းပေးပါမည်။ (HTML tag တွင် <code class="bg-slate-200 px-1 rounded">data-editable="ခေါင်းစဉ်"</code> ထည့်ထားပါက ထိုခေါင်းစဉ်အတိုင်း Form တွင် ပေါ်ပါမည်။)</p>
+            </div>
+
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">သို့မဟုတ် HTML Code တိုက်ရိုက်ထည့်ရန်</label>
-              <textarea id="tpl-code" rows="6" placeholder="<!DOCTYPE html><html>...</html>"
+              <label class="block text-xs font-semibold text-slate-700 mb-1">HTML Source (Owner သာ မြင်ရပါမည်)</label>
+              <textarea id="tpl-code" rows="5" placeholder="<!DOCTYPE html><html>...</html>"
                 class="code-area w-full p-3 text-xs border border-slate-300 rounded-lg"></textarea>
             </div>
 
@@ -209,7 +217,7 @@
             <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">Approval Queue (Telegram Bot Sync)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Telegram Bot မှ Approve ပေးနိုင်သလို ဤနေရာမှလည်း Preview ကြည့်ပြီး Approve ပေးနိုင်ပါသည်။</p>
+                <p class="text-xs text-slate-500 mt-0.5">User များ Link ထုတ်ရန် တောင်းဆိုထားသည်များကို စစ်ဆေးပြီး Approve ပေးပါ။</p>
               </div>
               <span class="px-2.5 py-1 text-xs font-medium bg-sky-100 text-sky-800 rounded-full">Live Sync</span>
             </div>
@@ -248,11 +256,36 @@
         title: "Personal Bio & Social Links Card",
         description: "Creator များနှင့် Online Shop များအတွက် Link-in-Bio Template",
         demoUrl: "",
-        html: "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>My Bio Link</title>\n  <style>\n    body { font-family: sans-serif; background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }\n    .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 32px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }\n    .avatar { width: 84px; height: 84px; border-radius: 50%; background: #818cf8; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }\n    h1 { margin: 0 0 6px; font-size: 22px; }\n    p { margin: 0 0 22px; color: #c7d2fe; font-size: 14px; }\n    .btn { display: block; background: white; color: #1e1b4b; text-decoration: none; padding: 13px; border-radius: 12px; font-weight: bold; margin-bottom: 12px; transition: 0.2s; }\n    .btn:hover { transform: translateY(-2px); background: #e0e7ff; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <div class=\"avatar\">A</div>\n    <h1>Aung Kyaw Moe</h1>\n    <p>Digital Creator & Online Shop Owner</p>\n    <a class=\"btn\" href=\"https://t.me/username\" target=\"_blank\">Telegram မှ ဆက်သွယ်ရန်</a>\n    <a class=\"btn\" href=\"https://facebook.com\" target=\"_blank\">Facebook Page ကြည့်ရန်</a>\n    <a class=\"btn\" href=\"tel:+95900000000\">ဖုန်းဆက်ရန်</a>\n  </div>\n</body>\n</html>"
+        html: `<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bio Link</title>
+  <style>
+    body { font-family: sans-serif; background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 32px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
+    .avatar { width: 84px; height: 84px; border-radius: 50%; background: #818cf8; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0 0 22px; color: #c7d2fe; font-size: 14px; }
+    .btn { display: block; background: white; color: #1e1b4b; text-decoration: none; padding: 13px; border-radius: 12px; font-weight: bold; margin-bottom: 12px; transition: 0.2s; }
+    .btn:hover { transform: translateY(-2px); background: #e0e7ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="avatar" data-editable="Logo စာလုံး (၁ လုံး)">A</div>
+    <h1 data-editable="အမည် / ဆိုင်အမည်">Aung Kyaw Moe</h1>
+    <p data-editable="မိတ်ဆက်စာသား">Digital Creator & Online Shop Owner</p>
+    <a class="btn" data-editable="ခလုတ် (၁)" href="https://t.me/username" target="_blank">Telegram မှ ဆက်သွယ်ရန်</a>
+    <a class="btn" data-editable="ခလုတ် (၂)" href="https://facebook.com" target="_blank">Facebook Page ကြည့်ရန်</a>
+    <a class="btn" data-editable="ခလုတ် (၃)" href="tel:+95900000000">ဖုန်းဆက်ရန်</a>
+  </div>
+</body>
+</html>`
       }
     ];
 
-    const isHttpHosted = window.location.protocol.startsWith("http");
     let auth = null;
     let db = null;
     let fs = {};
@@ -262,7 +295,17 @@
     let templates = JSON.parse(localStorage.getItem("ts_templates") || "null") || DEFAULT_TEMPLATES;
     let userRequests = JSON.parse(localStorage.getItem("ts_requests") || "[]");
     let activeTemplate = templates[0];
+    let workingDoc = null;
     let unsubscribeProjects = null;
+
+    function getBaseUrl() {
+      return window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+    }
+
+    function isOwnerUser() {
+      if (!currentUser || !currentUser.email) return false;
+      return currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+    }
 
     function saveLocal() {
       localStorage.setItem("ts_templates", JSON.stringify(templates));
@@ -310,7 +353,7 @@
         return;
       }
 
-      const demoEmail = prompt("Firebase Offline ဖြစ်နေပါသည် (VPN ဖွင့်ပြီး Refresh လုပ်ပါ) — လောလောဆယ် Local Test Mode ဖြင့် စမ်းသုံးရန် Gmail ရိုက်ထည့်ပါ:", OWNER_EMAIL);
+      const demoEmail = prompt("Local Test Mode ဖြင့် စမ်းသုံးရန် Gmail ရိုက်ထည့်ပါ:", OWNER_EMAIL);
       if (!demoEmail || !demoEmail.includes("@")) return;
       currentUser = {
         uid: "local-" + btoa(demoEmail).slice(0, 10),
@@ -320,7 +363,7 @@
       };
       saveLocal();
       renderAll();
-      showToast("Local Test Mode ဖြင့် ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
+      showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
     }
 
     async function logoutUser() {
@@ -344,47 +387,176 @@
       }
     }
 
+    function buildVisualEditor(htmlString) {
+      const parser = new DOMParser();
+      workingDoc = parser.parseFromString(htmlString, "text/html");
+      const container = document.getElementById("visual-fields-container");
+      container.innerHTML = "";
+
+      const editableItems = [];
+      const explicitNodes = workingDoc.querySelectorAll("[data-editable]");
+
+      if (explicitNodes.length > 0) {
+        explicitNodes.forEach((el, idx) => {
+          editableItems.push({
+            el,
+            label: el.getAttribute("data-editable") || `အပိုင်း (${idx + 1})`
+          });
+        });
+      } else {
+        const candidates = workingDoc.body.querySelectorAll("h1, h2, h3, h4, p, a, button, img, span, li");
+        let counter = 1;
+        candidates.forEach(el => {
+          if (el.tagName === "IMG") {
+            editableItems.push({ el, label: el.alt || `ပုံ (${counter++})` });
+            return;
+          }
+          const hasChildElements = Array.from(el.children).some(c => !["BR", "STRONG", "B", "I", "EM"].includes(c.tagName));
+          if (hasChildElements) return;
+
+          const text = el.textContent.trim();
+          const hasHref = el.tagName === "A" && el.getAttribute("href");
+          if (!text && !hasHref) return;
+
+          let defaultLabel = `စာသား (${counter++})`;
+          if (["H1", "H2"].includes(el.tagName)) defaultLabel = `ခေါင်းစဉ် (${counter - 1})`;
+          else if (el.tagName === "A" || el.tagName === "BUTTON") defaultLabel = `ခလုတ် / Link (${counter - 1})`;
+          else if (el.tagName === "P") defaultLabel = `အကြောင်းအရာ (${counter - 1})`;
+
+          editableItems.push({ el, label: defaultLabel });
+        });
+      }
+
+      const titleBlock = document.createElement("div");
+      titleBlock.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2";
+      titleBlock.innerHTML = `
+        <label class="block text-xs font-bold text-slate-700">Browser Tab ခေါင်းစဉ်</label>
+        <input type="text" value="${escapeAttr(workingDoc.title || "")}"
+          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      `;
+      titleBlock.querySelector("input").addEventListener("input", (e) => {
+        workingDoc.title = e.target.value;
+        syncWorkingDocToPreview();
+      });
+      container.appendChild(titleBlock);
+
+      if (editableItems.length === 0) {
+        container.innerHTML += `<div class="text-xs text-slate-500 p-4 text-center">ဤ Template တွင် ပြင်ဆင်နိုင်သော စာသားများ မတွေ့ပါ။</div>`;
+      }
+
+      editableItems.forEach(({ el, label }) => {
+        const block = document.createElement("div");
+        block.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5";
+
+        const header = document.createElement("div");
+        header.className = "text-xs font-bold text-slate-800";
+        header.textContent = label;
+        block.appendChild(header);
+
+        if (el.tagName === "IMG") {
+          const imgInput = document.createElement("input");
+          imgInput.type = "text";
+          imgInput.placeholder = "ပုံ Link (URL) ထည့်ပါ";
+          imgInput.value = el.getAttribute("src") || "";
+          imgInput.className = "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500";
+          imgInput.addEventListener("input", (e) => {
+            el.setAttribute("src", e.target.value);
+            syncWorkingDocToPreview();
+          });
+          block.appendChild(imgInput);
+
+          const fileLabel = document.createElement("label");
+          fileLabel.className = "inline-block cursor-pointer text-xs font-medium text-indigo-600 hover:underline";
+          fileLabel.textContent = "📷 ဖုန်း/ကွန်ပျူတာထဲမှ ပုံရွေးမည်";
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "image/*";
+          fileInput.className = "hidden";
+          fileInput.addEventListener("change", (ev) => {
+            const f = ev.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = (r) => {
+              el.setAttribute("src", r.target.result);
+              imgInput.value = "(Uploaded Image)";
+              syncWorkingDocToPreview();
+            };
+            reader.readAsDataURL(f);
+          });
+          fileLabel.appendChild(fileInput);
+          block.appendChild(fileLabel);
+        } else {
+          const currentText = el.textContent.trim();
+          const isLongText = currentText.length > 60 || el.tagName === "P";
+          const textInput = document.createElement(isLongText ? "textarea" : "input");
+          if (!isLongText) textInput.type = "text";
+          else textInput.rows = 2;
+          textInput.value = currentText;
+          textInput.placeholder = "စာသားရိုက်ထည့်ပါ...";
+          textInput.className = "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500";
+          textInput.addEventListener("input", (e) => {
+            el.textContent = e.target.value;
+            syncWorkingDocToPreview();
+          });
+          block.appendChild(textInput);
+
+          if (el.tagName === "A") {
+            const linkWrap = document.createElement("div");
+            linkWrap.className = "space-y-1 pt-1";
+            linkWrap.innerHTML = `<label class="block text-[11px] font-medium text-slate-500">နှိပ်လျှင်သွားမည့် Link (URL / tel: / mailto:)</label>`;
+            const hrefInput = document.createElement("input");
+            hrefInput.type = "text";
+            hrefInput.value = el.getAttribute("href") || "";
+            hrefInput.placeholder = "https://...";
+            hrefInput.className = "w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500";
+            hrefInput.addEventListener("input", (e) => {
+              el.setAttribute("href", e.target.value);
+              syncWorkingDocToPreview();
+            });
+            linkWrap.appendChild(hrefInput);
+            block.appendChild(linkWrap);
+          }
+        }
+
+        container.appendChild(block);
+      });
+
+      syncWorkingDocToPreview();
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, "");
+    }
+
+    function getCompiledHtml() {
+      if (!workingDoc) return activeTemplate ? activeTemplate.html : "";
+      return "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
+    }
+
+    function syncWorkingDocToPreview() {
+      document.getElementById("live-preview").srcdoc = getCompiledHtml();
+    }
+
     function useTemplate(tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
       activeTemplate = tpl;
-      document.getElementById("html-editor").value = tpl.html;
-      document.getElementById("project-title").value = tpl.title + " (Edited)";
-      document.getElementById("editing-template-label").textContent = "Original: " + tpl.title;
-      updatePreview();
+      document.getElementById("project-title").value = tpl.title;
+      document.getElementById("editing-template-label").textContent = "Template: " + tpl.title;
+      buildVisualEditor(tpl.html);
       switchTab("editor");
-      showToast("Template ကို စမ်းသုံး Edit လုပ်နိုင်ပါပြီ");
-    }
-
-    function handleUserHtmlUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById("html-editor").value = e.target.result;
-        if (!document.getElementById("project-title").value) {
-          document.getElementById("project-title").value = file.name.replace(/\.html?$/i, "");
-        }
-        updatePreview();
-        showToast("သင့် HTML File ကို Editor ထဲထည့်ပြီးပါပြီ!");
-      };
-      reader.readAsText(file);
+      showToast("စာသားနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ");
     }
 
     function resetToOriginal() {
       if (!activeTemplate) return;
-      document.getElementById("html-editor").value = activeTemplate.html;
-      updatePreview();
-      showToast("Original Template အတိုင်း ပြန်လည်ထားရှိပြီးပါပြီ");
-    }
-
-    function updatePreview() {
-      document.getElementById("live-preview").srcdoc = document.getElementById("html-editor").value;
+      buildVisualEditor(activeTemplate.html);
+      showToast("မူလ Template အတိုင်း ပြန်လည်ထားရှိပြီးပါပြီ");
     }
 
     function openPreviewNewTab() {
       const win = window.open("", "_blank");
-      win.document.write(document.getElementById("html-editor").value);
+      win.document.write(getCompiledHtml());
       win.document.close();
     }
 
@@ -400,15 +572,12 @@
       btn.textContent = "တောင်းဆိုမှု ပို့နေပါသည်...";
 
       try {
-        const title = document.getElementById("project-title").value.trim() || "Untitled HTML Page";
-        const customHtml = document.getElementById("html-editor").value;
+        const title = document.getElementById("project-title").value.trim() || "Untitled Page";
+        const customHtml = getCompiledHtml();
         const projectId = "proj_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const publicUrl = isHttpHosted
-          ? `${window.location.origin}/p/${projectId}`
-          : `view.html?id=${projectId}`;
-        const previewUrl = isHttpHosted
-          ? `${window.location.origin}/p/${projectId}?preview=1`
-          : `view.html?id=${projectId}&preview=1`;
+        const basePath = getBaseUrl();
+        const publicUrl = `${basePath}view.html?id=${projectId}`;
+        const previewUrl = `${basePath}view.html?id=${projectId}&preview=1`;
 
         const newReq = {
           id: projectId,
@@ -444,12 +613,12 @@
         }).catch(() => {});
 
         switchTab("mylinks");
-        showToast("တောင်းဆိုမှု ပို့ပြီးပါပြီ! Owner မှ Telegram Bot တွင် Approve ပေးပြီးပါက Link ရပါမည်။");
+        showToast("တောင်းဆိုမှု ပို့ပြီးပါပြီ! Owner မှ Approve ပေးပြီးပါက Link ရပါမည်။");
       } catch (err) {
         alert("Error: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔗 Link ထုတ်မည် (Request Approval)";
+        btn.textContent = "🔗 Link ထုတ်မည်";
       }
     }
 
@@ -486,7 +655,7 @@
         if (!document.getElementById("tpl-title").value) {
           document.getElementById("tpl-title").value = file.name.replace(/\.html?$/i, "");
         }
-        showToast("HTML File ဖတ်ပြီးပါပြီ!");
+        showToast("HTML File ဖတ်ပြီးပါပြီ! Upload နှိပ်၍ တင်နိုင်ပါပြီ။");
       };
       reader.readAsText(file);
     }
@@ -498,7 +667,7 @@
       const html = document.getElementById("tpl-code").value.trim();
 
       if (!title || !html) {
-        alert("Template အမည်နှင့် HTML Code ထည့်သွင်းပေးပါ။");
+        alert("Template အမည်နှင့် HTML File ထည့်သွင်းပေးပါ။");
         return;
       }
 
@@ -565,9 +734,16 @@
 
       const warnEl = document.getElementById("owner-warning");
       const workEl = document.getElementById("owner-workspace");
+      const galleryOwnerBtn = document.getElementById("btn-gallery-owner");
       document.getElementById("owner-email-display").textContent = OWNER_EMAIL;
 
-      if (firebaseReady && (!currentUser || currentUser.email.toLowerCase() !== OWNER_EMAIL.toLowerCase())) {
+      if (isOwnerUser()) {
+        galleryOwnerBtn.classList.remove("hidden");
+      } else {
+        galleryOwnerBtn.classList.add("hidden");
+      }
+
+      if (firebaseReady && !isOwnerUser()) {
         warnEl.classList.remove("hidden");
         workEl.classList.add("hidden");
       } else {
@@ -578,8 +754,9 @@
 
     function renderTemplates() {
       const grid = document.getElementById("templates-grid");
+      const basePath = getBaseUrl();
       grid.innerHTML = templates.map((tpl, idx) => {
-        const autoDemo = isHttpHosted ? `/demo/${tpl.id}` : `view.html?demo=${tpl.id}`;
+        const autoDemo = `${basePath}view.html?demo=${tpl.id}`;
         const demoHref = tpl.demoUrl ? tpl.demoUrl : autoDemo;
         return `
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
@@ -589,16 +766,16 @@
             <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
               <div>
                 <h3 class="font-bold text-slate-900 text-base">${tpl.title}</h3>
-                <p class="text-xs text-slate-500 mt-1">${tpl.description || "Owner uploaded HTML template"}</p>
+                <p class="text-xs text-slate-500 mt-1">${tpl.description || "အသင့်သုံး Template"}</p>
               </div>
               <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
                 <a href="${demoHref}" target="_blank" onclick="openOriginalDemo(event, '${tpl.id}')"
                   class="flex-1 text-center py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-                  Original Demo ကြည့်မည်
+                  Demo ကြည့်မည်
                 </a>
                 <button type="button" onclick="useTemplate('${tpl.id}')"
                   class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
-                  စမ်းသုံး & Edit မည်
+                  ရွေးချယ် & ပြင်မည်
                 </button>
               </div>
             </div>
@@ -616,6 +793,7 @@
       const loginBox = document.getElementById("mylinks-requires-login");
       const listBox = document.getElementById("mylinks-list");
       const badge = document.getElementById("my-links-badge");
+      const basePath = getBaseUrl();
 
       if (!currentUser) {
         loginBox.classList.remove("hidden");
@@ -629,14 +807,14 @@
       badge.textContent = mine.length;
 
       if (mine.length === 0) {
-        listBox.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">သင် Link ထုတ်ထားသော File မရှိသေးပါ။</div>`;
+        listBox.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">သင် Link ထုတ်ထားသော Page မရှိသေးပါ။</div>`;
         return;
       }
 
       listBox.innerHTML = mine.map(item => {
         const isApproved = item.status === "approved";
         const isRejected = item.status === "rejected";
-        const openHref = isHttpHosted ? `/p/${item.id}` : `view.html?id=${item.id}`;
+        const linkUrl = `${basePath}view.html?id=${item.id}`;
         return `
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1">
@@ -646,7 +824,7 @@
                   ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">✅ Approved (အသုံးပြုနိုင်ပါပြီ)</span>`
                   : isRejected
                   ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-700">❌ Rejected</span>`
-                  : `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">⏳ Telegram Approval စောင့်ဆိုင်းနေသည်</span>`
+                  : `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">⏳ Approval စောင့်ဆိုင်းနေသည်</span>`
                 }
               </div>
               <p class="text-xs text-slate-500">တင်ချိန်: ${item.createdAt} • Account: ${item.userEmail}</p>
@@ -654,9 +832,9 @@
 
             <div class="flex items-center gap-2">
               ${isApproved ? `
-                <input type="text" readonly value="${item.publicUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-52 sm:w-64 text-slate-700" />
-                <button type="button" onclick="copyLink('${item.publicUrl}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
-                <a href="${openHref}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
+                <input type="text" readonly value="${linkUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-52 sm:w-64 text-slate-700" />
+                <button type="button" onclick="copyLink('${linkUrl}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
+                <a href="${linkUrl}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
               ` : `
                 <span class="text-xs text-slate-400 italic">Owner Approve ပေးမှ Link ပေါ်လာပါမည်</span>
               `}
@@ -720,8 +898,7 @@
       if (!firebaseReady || !currentUser) return;
       if (unsubscribeProjects) unsubscribeProjects();
 
-      const isOwner = currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
-      const q = isOwner
+      const q = isOwnerUser()
         ? fs.query(fs.collection(db, "user_projects"), fs.orderBy("createdAtMs", "desc"))
         : fs.query(fs.collection(db, "user_projects"), fs.where("userEmail", "==", currentUser.email));
 
@@ -777,13 +954,12 @@
         });
       } catch (err) {
         console.error("Firebase init failed:", err);
-        pill.textContent = "Local Mode (VPN မရှိပါ)";
+        pill.textContent = "Local Mode (Offline)";
         pill.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
       }
     }
 
-    document.getElementById("html-editor").value = activeTemplate.html;
-    updatePreview();
+    buildVisualEditor(activeTemplate.html);
     renderAll();
     initFirebase();
   </script>
