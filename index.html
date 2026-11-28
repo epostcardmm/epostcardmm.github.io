@@ -9,70 +9,84 @@
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .hidden { display: none !important; }
+    /* Guarantee desktop top bar always renders on PC (>= 768px) while preserving responsive utilities */
+    @media (min-width: 768px) {
+      #desktop-nav { display: flex !important; }
+      #mobile-nav { display: none !important; }
+    }
+    @media (max-width: 767px) {
+      #desktop-nav { display: none !important; }
+      #mobile-nav { display: flex !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- Top Navbar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 shrink-0">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">T</div>
         <div>
           <h1 class="font-bold text-slate-900 leading-tight">TemplateStudio</h1>
-          <p class="text-xs text-slate-500">Visual Template Customizer & Hosted Links</p>
+          <p class="hidden xl:block text-xs text-slate-500">Visual Template Customizer & Hosted Links</p>
         </div>
       </div>
 
-      <nav class="hidden md:flex items-center gap-2">
-        <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700">
+      <!-- Desktop Navigation Bar (PC) -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1.5 lg:gap-2">
+        <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700 transition">
           Templates များ
         </button>
-        <button type="button" onclick="switchTab('editor')" id="nav-editor" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+        <button type="button" onclick="switchTab('editor')" id="nav-editor" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           Customize (ပြင်ဆင်ရန်)
         </button>
-        <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+        <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
         </button>
-        <button type="button" onclick="switchTab('owner')" id="nav-owner" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+        <!-- Hidden for regular users; visible ONLY for Owner account -->
+        <button type="button" onclick="switchTab('owner')" id="nav-owner" class="hidden whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           Owner Panel
         </button>
       </nav>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Visible ONLY for Owner account -->
         <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
           👑 Admin
         </span>
 
-        <span id="mode-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+        <span id="mode-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
           Connecting...
         </span>
 
         <div id="auth-logged-out">
-          <button type="button" onclick="loginWithGoogle()" class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm px-4 py-2 rounded-lg shadow-sm transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          <button type="button" onclick="loginWithGoogle()" class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm px-3.5 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
             Gmail ဖြင့်ဝင်မည်
           </button>
         </div>
 
-        <div id="auth-logged-in" class="hidden flex items-center gap-2.5">
-          <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full border border-slate-200" />
-          <div class="hidden sm:block text-left">
-            <div id="user-name" class="text-xs font-semibold text-slate-800"></div>
-            <div id="user-email" class="text-[11px] text-slate-500"></div>
+        <div id="auth-logged-in" class="hidden">
+          <div class="flex items-center gap-2.5">
+            <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full border border-slate-200" />
+            <div class="hidden lg:block text-left">
+              <div id="user-name" class="text-xs font-semibold text-slate-800"></div>
+              <div id="user-email" class="text-[11px] text-slate-500"></div>
+            </div>
+            <button type="button" onclick="logoutUser()" class="text-xs text-slate-500 hover:text-red-600 px-2 py-1 whitespace-nowrap">ထွက်မည်</button>
           </div>
-          <button type="button" onclick="logoutUser()" class="text-xs text-slate-500 hover:text-red-600 px-2 py-1">ထွက်မည်</button>
         </div>
       </div>
     </div>
 
     <!-- Mobile Nav -->
-    <div class="md:hidden flex border-t border-slate-100 bg-white px-2 py-1.5 gap-1">
-      <button type="button" onclick="switchTab('gallery')" class="flex-1 text-xs py-1.5 px-2 rounded bg-slate-100 font-medium">Templates</button>
-      <button type="button" onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Customize</button>
-      <button type="button" onclick="switchTab('mylinks')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">My Links</button>
-      <button type="button" onclick="switchTab('owner')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Owner</button>
+    <div id="mobile-nav" class="md:hidden flex border-t border-slate-100 bg-white px-2 py-1.5 gap-1">
+      <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 text-xs py-1.5 px-2 rounded bg-indigo-50 text-indigo-700 font-medium">Templates</button>
+      <button type="button" id="mnav-editor" onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Customize</button>
+      <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">My Links</button>
+      <!-- Hidden for regular users; visible ONLY for Owner account -->
+      <button type="button" id="mnav-owner" onclick="switchTab('owner')" class="hidden flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Owner</button>
     </div>
   </header>
 
@@ -86,6 +100,7 @@
           <h2 class="text-lg font-bold text-slate-900">အသင့်သုံး Template များ</h2>
           <p class="text-sm text-slate-500 mt-0.5">Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
         </div>
+        <!-- Hidden for regular users; visible ONLY for Owner account -->
         <button type="button" id="btn-gallery-owner" onclick="switchTab('owner')" class="hidden self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
           + Owner Template တင်ရန်
         </button>
@@ -146,7 +161,7 @@
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
         <p id="mylinks-subtitle" class="text-sm text-slate-500 mt-1">
-          Owner မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
+          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
         </p>
       </div>
 
@@ -162,13 +177,9 @@
       <div id="mylinks-list" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 4: OWNER UPLOAD & APPROVAL CONTROL -->
+    <!-- TAB 4: OWNER UPLOAD & APPROVAL CONTROL (OWNER ONLY) -->
     <section id="tab-owner" class="hidden space-y-6">
-      <div id="owner-warning" class="hidden bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">
-        ⚠️ ဤနေရာသည် Owner အကောင့် (<strong id="owner-email-display"></strong>) အတွက်သာ ဖြစ်ပါသည်။ ကျေးဇူးပြု၍ Owner Gmail ဖြင့် Login ဝင်ပါ။
-      </div>
-
-      <div id="owner-workspace" class="space-y-6">
+      <div id="owner-workspace" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Upload New Editable HTML Template -->
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
@@ -249,155 +260,161 @@
   </main>
 
   <!-- PAYMENT & SCREENSHOT MODAL (FOR REGULAR USERS) -->
-  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">💳 ငွေပေးချေမှု အတည်ပြုရန်</h3>
-          <p class="text-xs text-slate-300 mt-0.5">ငွေလွှဲပြီး Payment Screenshot တင်ပေးပါ</p>
-        </div>
-        <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
-      </div>
-
-      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
           <div>
-            <div class="text-xs text-indigo-700 font-medium">ထုတ်ယူမည့် Link ၏ ကျသင့်ငွေ</div>
-            <div id="pay-modal-title" class="text-sm font-bold text-slate-900 mt-0.5">My Bio Link</div>
+            <h3 class="text-base font-bold">💳 ငွေပေးချေမှု အတည်ပြုရန်</h3>
+            <p class="text-xs text-slate-300 mt-0.5">ငွေလွှဲပြီး Payment Screenshot တင်ပေးပါ</p>
           </div>
-          <div class="text-right">
-            <span id="pay-modal-price" class="inline-block px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-base shadow-xs">
-              3,000 MMK
-            </span>
-          </div>
+          <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
         </div>
 
-        <div class="space-y-2.5">
-          <div class="text-xs font-bold text-slate-700">အောက်ပါ Account များသို့ ငွေလွှဲပေးပါ (Copy နှိပ်၍ ဖုန်းနံပါတ်ယူနိုင်ပါသည်)</div>
+        <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-indigo-700 font-medium">ထုတ်ယူမည့် Link ၏ ကျသင့်ငွေ</div>
+              <div id="pay-modal-title" class="text-sm font-bold text-slate-900 mt-0.5">My Bio Link</div>
+            </div>
+            <div class="text-right">
+              <span id="pay-modal-price" class="inline-block px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-base shadow-xs">
+                3,000 MMK
+              </span>
+            </div>
+          </div>
 
-          <!-- KPay -->
-          <div class="p-3 rounded-xl border border-blue-200 bg-blue-50/60 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">KPay</div>
-              <div>
-                <div class="text-xs font-semibold text-blue-900">KBZPay (KPay)</div>
-                <div class="text-sm font-bold text-slate-900 tracking-wide">09707721727</div>
-                <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-700">အောက်ပါ Account များသို့ ငွေလွှဲပေးပါ (Copy နှိပ်၍ ဖုန်းနံပါတ်ယူနိုင်ပါသည်)</div>
+
+            <!-- KPay -->
+            <div class="p-3 rounded-xl border border-blue-200 bg-blue-50/60 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">KPay</div>
+                <div>
+                  <div class="text-xs font-semibold text-blue-900">KBZPay (KPay)</div>
+                  <div class="text-sm font-bold text-slate-900 tracking-wide">09707721727</div>
+                  <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
+                </div>
+              </div>
+              <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shrink-0">
+                📋 Copy
+              </button>
+            </div>
+
+            <!-- Wave Pay -->
+            <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">Wave</div>
+                <div>
+                  <div class="text-xs font-semibold text-amber-900">Wave Pay</div>
+                  <div class="text-sm font-bold text-slate-900 tracking-wide">09707721727</div>
+                  <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
+                </div>
+              </div>
+              <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-semibold transition shrink-0">
+                📋 Copy
+              </button>
+            </div>
+
+            <!-- AYA Pay -->
+            <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/60 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AYA</div>
+                <div>
+                  <div class="text-xs font-semibold text-rose-900">AYA Pay</div>
+                  <div class="text-sm font-bold text-slate-900 tracking-wide">09691437097</div>
+                  <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
+                </div>
+              </div>
+              <button type="button" onclick="copyPhoneNumber('09691437097', this)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shrink-0">
+                📋 Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Payment Screenshot ထည့်ရန် <span class="text-red-500">*</span></label>
+
+            <div onclick="document.getElementById('payment-screenshot-input').click()"
+              class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50/30 rounded-xl p-4 text-center cursor-pointer transition">
+              <input id="payment-screenshot-input" type="file" accept="image/*" class="hidden" onchange="handlePaymentScreenshot(event)" />
+
+              <div id="payment-upload-placeholder" class="space-y-1.5 py-2">
+                <div class="text-2xl">🧾</div>
+                <div class="text-sm font-semibold text-slate-700">Payment Screenshot ပုံရွေးရန် နှိပ်ပါ</div>
+                <div class="text-xs text-slate-500">ငွေလွှဲပြေစာ (Screenshot) ပုံကို ထည့်သွင်းပေးပါ</div>
+              </div>
+
+              <div id="payment-preview-wrap" class="hidden space-y-2">
+                <img id="payment-preview-img" src="" alt="Payment Screenshot Preview" class="max-h-48 mx-auto rounded-lg border border-slate-200 shadow-xs object-contain" />
+                <div class="text-xs font-medium text-indigo-600">🔄 ပုံပြန်ပြောင်းလဲရန် နှိပ်ပါ</div>
               </div>
             </div>
-            <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shrink-0">
-              📋 Copy
+          </div>
+
+          <div class="pt-2 flex items-center gap-2.5">
+            <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+              မလုပ်တော့ပါ
+            </button>
+            <button type="button" id="btn-submit-payment" onclick="submitLinkWithPayment()" class="flex-[2] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+              ✅ Admin ဆီပို့ပြီး Link ထုတ်မည်
             </button>
           </div>
-
-          <!-- Wave Pay -->
-          <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">Wave</div>
-              <div>
-                <div class="text-xs font-semibold text-amber-900">Wave Pay</div>
-                <div class="text-sm font-bold text-slate-900 tracking-wide">09707721727</div>
-                <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
-              </div>
-            </div>
-            <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-semibold transition shrink-0">
-              📋 Copy
-            </button>
-          </div>
-
-          <!-- AYA Pay -->
-          <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/60 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AYA</div>
-              <div>
-                <div class="text-xs font-semibold text-rose-900">AYA Pay</div>
-                <div class="text-sm font-bold text-slate-900 tracking-wide">09691437097</div>
-                <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
-              </div>
-            </div>
-            <button type="button" onclick="copyPhoneNumber('09691437097', this)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shrink-0">
-              📋 Copy
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-slate-700">Payment Screenshot ထည့်ရန် <span class="text-red-500">*</span></label>
-
-          <div onclick="document.getElementById('payment-screenshot-input').click()"
-            class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50/30 rounded-xl p-4 text-center cursor-pointer transition">
-            <input id="payment-screenshot-input" type="file" accept="image/*" class="hidden" onchange="handlePaymentScreenshot(event)" />
-
-            <div id="payment-upload-placeholder" class="space-y-1.5 py-2">
-              <div class="text-2xl">🧾</div>
-              <div class="text-sm font-semibold text-slate-700">Payment Screenshot ပုံရွေးရန် နှိပ်ပါ</div>
-              <div class="text-xs text-slate-500">ငွေလွှဲပြေစာ (Screenshot) ပုံကို ထည့်သွင်းပေးပါ</div>
-            </div>
-
-            <div id="payment-preview-wrap" class="hidden space-y-2">
-              <img id="payment-preview-img" src="" alt="Payment Screenshot Preview" class="max-h-48 mx-auto rounded-lg border border-slate-200 shadow-xs object-contain" />
-              <div class="text-xs font-medium text-indigo-600">🔄 ပုံပြန်ပြောင်းလဲရန် နှိပ်ပါ</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center gap-2.5">
-          <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
-            မလုပ်တော့ပါ
-          </button>
-          <button type="button" id="btn-submit-payment" onclick="submitLinkWithPayment()" class="flex-[2] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
-            ✅ Admin ဆီပို့ပြီး Link ထုတ်မည်
-          </button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- INSTANT FREE LINK READY MODAL (FOR ADMIN / OWNER ACCOUNT) -->
-  <div id="instant-link-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">👑 Admin Free Link အသင့်ဖြစ်ပါပြီ!</h3>
-          <p class="text-xs text-emerald-100 mt-0.5">ငွေချေစရာမလိုဘဲ Link ကို တိုက်ရိုက်အသုံးပြုနိုင်ပါပြီ</p>
-        </div>
-        <button type="button" onclick="closeInstantLinkModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm">✕</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div id="instant-link-title" class="text-sm font-bold text-slate-900">My Bio Link</div>
-          <div class="flex items-center gap-2">
-            <input id="instant-link-url" type="text" readonly value="" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 font-medium" />
-            <button type="button" onclick="copyInstantLink()" class="px-3.5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shrink-0">
-              📋 Copy
-            </button>
+  <div id="instant-link-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold">👑 Admin Free Link အသင့်ဖြစ်ပါပြီ!</h3>
+            <p class="text-xs text-emerald-100 mt-0.5">ငွေချေစရာမလိုဘဲ Link ကို တိုက်ရိုက်အသုံးပြုနိုင်ပါပြီ</p>
           </div>
+          <button type="button" onclick="closeInstantLinkModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm">✕</button>
         </div>
-        <div class="flex items-center gap-2.5">
-          <button type="button" onclick="closeInstantLinkModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
-            ပိတ်မည်
-          </button>
-          <a id="instant-link-open" href="#" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
-            Link ဖွင့်ကြည့်မည် ↗
-          </a>
+        <div class="p-5 space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div id="instant-link-title" class="text-sm font-bold text-slate-900">My Bio Link</div>
+            <div class="flex items-center gap-2">
+              <input id="instant-link-url" type="text" readonly value="" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 font-medium" />
+              <button type="button" onclick="copyInstantLink()" class="px-3.5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shrink-0">
+                📋 Copy
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="closeInstantLinkModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+              ပိတ်မည်
+            </button>
+            <a id="instant-link-open" href="#" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+              Link ဖွင့်ကြည့်မည် ↗
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ADMIN PAYMENT SLIP PREVIEW MODAL -->
-  <div id="admin-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
-        <div class="text-sm font-bold">🧾 Payment Screenshot စစ်ဆေးရန်</div>
-        <button type="button" onclick="closeAdminSlipModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs">✕</button>
-      </div>
-      <div class="p-4 space-y-3">
-        <div id="admin-slip-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200"></div>
-        <div class="bg-slate-100 rounded-xl p-2 flex items-center justify-center max-h-[60vh] overflow-auto">
-          <img id="admin-slip-img" src="" alt="Payment Slip" class="max-h-[55vh] w-auto rounded-lg object-contain" />
+  <div id="admin-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+          <div class="text-sm font-bold">🧾 Payment Screenshot စစ်ဆေးရန်</div>
+          <button type="button" onclick="closeAdminSlipModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs">✕</button>
         </div>
-        <div id="admin-slip-actions" class="flex items-center gap-2 pt-1"></div>
+        <div class="p-4 space-y-3">
+          <div id="admin-slip-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200"></div>
+          <div class="bg-slate-100 rounded-xl p-2 flex items-center justify-center max-h-[60vh] overflow-auto">
+            <img id="admin-slip-img" src="" alt="Payment Slip" class="max-h-[55vh] w-auto rounded-lg object-contain" />
+          </div>
+          <div id="admin-slip-actions" class="flex items-center gap-2 pt-1"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -465,6 +482,7 @@
     let workingDoc = null;
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
+    let currentTab = "gallery";
 
     function formatPriceMMK(price) {
       const num = Number(price || 0);
@@ -478,7 +496,7 @@
 
     function isOwnerUser() {
       if (!currentUser || !currentUser.email) return false;
-      return currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+      return currentUser.email.trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
     }
 
     function saveLocal() {
@@ -522,22 +540,44 @@
     }
 
     function switchTab(tabName) {
+      // Block regular users or logged-out visitors from accessing Owner tab
+      if (tabName === "owner" && !isOwnerUser()) {
+        tabName = "gallery";
+      }
+      currentTab = tabName;
+
       ["gallery", "editor", "mylinks", "owner"].forEach(id => {
         const section = document.getElementById("tab-" + id);
         if (section) section.classList.add("hidden");
+
         const nav = document.getElementById("nav-" + id);
         if (nav) {
           nav.classList.remove("bg-indigo-50", "text-indigo-700");
           nav.classList.add("text-slate-600");
         }
+
+        const mnav = document.getElementById("mnav-" + id);
+        if (mnav) {
+          mnav.classList.remove("bg-indigo-50", "text-indigo-700");
+          mnav.classList.add("text-slate-600");
+        }
       });
+
       const target = document.getElementById("tab-" + tabName);
       if (target) target.classList.remove("hidden");
+
       const activeNav = document.getElementById("nav-" + tabName);
       if (activeNav) {
         activeNav.classList.add("bg-indigo-50", "text-indigo-700");
         activeNav.classList.remove("text-slate-600");
       }
+
+      const activeMnav = document.getElementById("mnav-" + tabName);
+      if (activeMnav) {
+        activeMnav.classList.add("bg-indigo-50", "text-indigo-700");
+        activeMnav.classList.remove("text-slate-600");
+      }
+
       renderAll();
     }
 
@@ -553,16 +593,20 @@
         return;
       }
 
-      const demoEmail = prompt("Local Test Mode ဖြင့် စမ်းသုံးရန် Gmail ရိုက်ထည့်ပါ:", OWNER_EMAIL);
+      const demoEmail = prompt("Local Test Mode ဖြင့် စမ်းသုံးရန် Gmail ရိုက်ထည့်ပါ:", "user@gmail.com");
       if (!demoEmail || !demoEmail.includes("@")) return;
       currentUser = {
         uid: "local-" + btoa(demoEmail).slice(0, 10),
         name: demoEmail.split("@")[0],
-        email: demoEmail,
+        email: demoEmail.trim(),
         photo: "https://ui-avatars.com/api/?background=4f46e5&color=fff&name=" + encodeURIComponent(demoEmail[0])
       };
       saveLocal();
-      renderAll();
+      if (!isOwnerUser() && currentTab === "owner") {
+        switchTab("gallery");
+      } else {
+        renderAll();
+      }
       showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
     }
 
@@ -572,7 +616,11 @@
       }
       currentUser = null;
       saveLocal();
-      renderAll();
+      if (currentTab === "owner") {
+        switchTab("gallery");
+      } else {
+        renderAll();
+      }
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
 
@@ -988,6 +1036,7 @@
     }
 
     async function setRequestStatus(projectId, newStatus) {
+      if (!isOwnerUser()) return;
       if (firebaseReady) {
         await fs.updateDoc(fs.doc(db, "user_projects", projectId), {
           status: newStatus,
@@ -1008,6 +1057,7 @@
     }
 
     async function deleteSavedProject(projectId) {
+      if (!isOwnerUser()) return;
       if (!confirm("ဤ Link ကို ဖျက်ရန် သေချာပါသလား?")) return;
       if (firebaseReady) {
         await fs.deleteDoc(fs.doc(db, "user_projects", projectId));
@@ -1026,6 +1076,7 @@
     }
 
     function handleOwnerFileUpload(event) {
+      if (!isOwnerUser()) return;
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1040,6 +1091,7 @@
     }
 
     async function uploadOwnerTemplate() {
+      if (!isOwnerUser()) return;
       const title = document.getElementById("tpl-title").value.trim();
       const priceVal = document.getElementById("tpl-price").value;
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
@@ -1082,6 +1134,7 @@
     }
 
     async function editOwnerTemplatePrice(tplId) {
+      if (!isOwnerUser()) return;
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
       const input = prompt(`"${tpl.title}" အတွက် ဈေးနှုန်းအသစ် (MMK) ရိုက်ထည့်ပါ (0 = အခမဲ့):`, String(tpl.price || 0));
@@ -1103,6 +1156,7 @@
     }
 
     async function deleteOwnerTemplate(tplId) {
+      if (!isOwnerUser()) return;
       if (!confirm("ဤ Template ကို ဖျက်ရန် သေချာပါသလား?")) return;
       if (firebaseReady) {
         await fs.deleteDoc(fs.doc(db, "templates", tplId));
@@ -1115,6 +1169,7 @@
     }
 
     function previewSubmittedHtml(projectId) {
+      if (!isOwnerUser()) return;
       const req = userRequests.find(r => r.id === projectId);
       if (!req) return;
       const win = window.open("", "_blank");
@@ -1123,6 +1178,7 @@
     }
 
     function openAdminSlipModal(projectId) {
+      if (!isOwnerUser()) return;
       const req = userRequests.find(r => r.id === projectId);
       if (!req || !req.paymentScreenshot) {
         showToast("ဤ Request အတွက် Payment Screenshot မရှိပါ");
@@ -1153,6 +1209,11 @@
       const outEl = document.getElementById("auth-logged-out");
       const inEl = document.getElementById("auth-logged-in");
       const ownerPill = document.getElementById("owner-role-pill");
+      const navOwner = document.getElementById("nav-owner");
+      const mnavOwner = document.getElementById("mnav-owner");
+      const workEl = document.getElementById("owner-workspace");
+      const tabOwner = document.getElementById("tab-owner");
+      const galleryOwnerBtn = document.getElementById("btn-gallery-owner");
 
       if (currentUser) {
         outEl.classList.add("hidden");
@@ -1165,25 +1226,21 @@
         inEl.classList.add("hidden");
       }
 
-      const warnEl = document.getElementById("owner-warning");
-      const workEl = document.getElementById("owner-workspace");
-      const galleryOwnerBtn = document.getElementById("btn-gallery-owner");
-      document.getElementById("owner-email-display").textContent = OWNER_EMAIL;
-
       if (isOwnerUser()) {
+        // Show Owner UI elements ONLY for Owner account
+        navOwner.classList.remove("hidden");
+        mnavOwner.classList.remove("hidden");
         galleryOwnerBtn.classList.remove("hidden");
         ownerPill.classList.remove("hidden");
+        workEl.classList.remove("hidden");
       } else {
+        // Strictly hide ALL Owner UI elements for regular User accounts & logged-out visitors
+        navOwner.classList.add("hidden");
+        mnavOwner.classList.add("hidden");
         galleryOwnerBtn.classList.add("hidden");
         ownerPill.classList.add("hidden");
-      }
-
-      if (firebaseReady && !isOwnerUser()) {
-        warnEl.classList.remove("hidden");
         workEl.classList.add("hidden");
-      } else {
-        warnEl.classList.add("hidden");
-        workEl.classList.remove("hidden");
+        tabOwner.classList.add("hidden");
       }
     }
 
@@ -1243,7 +1300,7 @@
       if (isOwnerUser()) {
         subtitle.innerHTML = `👑 <strong>Admin Account</strong> ဖြစ်သောကြောင့် ထုတ်ယူထားသော Link များအားလုံးကို Free ဖြင့် တစ်ခါတည်း အသုံးပြုနိုင်ပါသည်။`;
       } else {
-        subtitle.innerHTML = `Owner မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။`;
+        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။`;
       }
 
       if (!currentUser) {
@@ -1306,6 +1363,7 @@
     }
 
     function renderOwnerTemplates() {
+      if (!isOwnerUser()) return;
       const list = document.getElementById("owner-templates-list");
       list.innerHTML = templates.map(tpl => `
         <div class="py-3 flex flex-wrap items-center justify-between gap-4">
@@ -1329,6 +1387,7 @@
     }
 
     function renderApprovalQueue() {
+      if (!isOwnerUser()) return;
       const box = document.getElementById("approval-queue-list");
       if (userRequests.length === 0) {
         box.innerHTML = `<div class="text-xs text-slate-400 py-6 text-center">Approve စောင့်နေသော Request မရှိသေးပါ။</div>`;
@@ -1419,7 +1478,7 @@
         firebaseReady = true;
 
         pill.textContent = "Live Cloud Mode";
-        pill.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+        pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
 
         const tplQuery = fs.query(fs.collection(db, "templates"), fs.orderBy("createdAt", "desc"));
         fs.onSnapshot(tplQuery, (snap) => {
@@ -1445,12 +1504,16 @@
             userRequests = [];
             if (unsubscribeProjects) unsubscribeProjects();
           }
-          renderAll();
+          if (!isOwnerUser() && currentTab === "owner") {
+            switchTab("gallery");
+          } else {
+            renderAll();
+          }
         });
       } catch (err) {
         console.error("Firebase init failed:", err);
         pill.textContent = "Local Mode (Offline)";
-        pill.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
+        pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
       }
     }
 
