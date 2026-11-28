@@ -41,6 +41,10 @@
       </nav>
 
       <div class="flex items-center gap-3">
+        <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+          👑 Admin
+        </span>
+
         <span id="mode-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
           Connecting...
         </span>
@@ -141,7 +145,7 @@
     <section id="tab-mylinks" class="hidden space-y-6">
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
-        <p class="text-sm text-slate-500 mt-1">
+        <p id="mylinks-subtitle" class="text-sm text-slate-500 mt-1">
           Owner မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
         </p>
       </div>
@@ -244,10 +248,9 @@
 
   </main>
 
-  <!-- PAYMENT & SCREENSHOT MODAL -->
+  <!-- PAYMENT & SCREENSHOT MODAL (FOR REGULAR USERS) -->
   <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <!-- Modal Header -->
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold">💳 ငွေပေးချေမှု အတည်ပြုရန်</h3>
@@ -257,7 +260,6 @@
       </div>
 
       <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-        <!-- Price Summary Banner -->
         <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
           <div>
             <div class="text-xs text-indigo-700 font-medium">ထုတ်ယူမည့် Link ၏ ကျသင့်ငွေ</div>
@@ -270,7 +272,6 @@
           </div>
         </div>
 
-        <!-- Payment Methods List -->
         <div class="space-y-2.5">
           <div class="text-xs font-bold text-slate-700">အောက်ပါ Account များသို့ ငွေလွှဲပေးပါ (Copy နှိပ်၍ ဖုန်းနံပါတ်ယူနိုင်ပါသည်)</div>
 
@@ -320,7 +321,6 @@
           </div>
         </div>
 
-        <!-- Payment Screenshot Upload Box -->
         <div class="space-y-2">
           <label class="block text-xs font-bold text-slate-700">Payment Screenshot ထည့်ရန် <span class="text-red-500">*</span></label>
 
@@ -341,7 +341,6 @@
           </div>
         </div>
 
-        <!-- Submit Actions -->
         <div class="pt-2 flex items-center gap-2.5">
           <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
             မလုပ်တော့ပါ
@@ -349,6 +348,38 @@
           <button type="button" id="btn-submit-payment" onclick="submitLinkWithPayment()" class="flex-[2] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
             ✅ Admin ဆီပို့ပြီး Link ထုတ်မည်
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTANT FREE LINK READY MODAL (FOR ADMIN / OWNER ACCOUNT) -->
+  <div id="instant-link-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">👑 Admin Free Link အသင့်ဖြစ်ပါပြီ!</h3>
+          <p class="text-xs text-emerald-100 mt-0.5">ငွေချေစရာမလိုဘဲ Link ကို တိုက်ရိုက်အသုံးပြုနိုင်ပါပြီ</p>
+        </div>
+        <button type="button" onclick="closeInstantLinkModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div id="instant-link-title" class="text-sm font-bold text-slate-900">My Bio Link</div>
+          <div class="flex items-center gap-2">
+            <input id="instant-link-url" type="text" readonly value="" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 font-medium" />
+            <button type="button" onclick="copyInstantLink()" class="px-3.5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shrink-0">
+              📋 Copy
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeInstantLinkModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+            ပိတ်မည်
+          </button>
+          <a id="instant-link-open" href="#" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+            Link ဖွင့်ကြည့်မည် ↗
+          </a>
         </div>
       </div>
     </div>
@@ -709,7 +740,20 @@
     function updateEditorHeaderInfo() {
       if (!activeTemplate) return;
       document.getElementById("editing-template-label").textContent = "Template: " + activeTemplate.title;
-      document.getElementById("editing-template-price").textContent = "ဈေးနှုန်း: " + formatPriceMMK(activeTemplate.price);
+      const priceEl = document.getElementById("editing-template-price");
+      const reqBtn = document.getElementById("btn-request-link");
+
+      if (isOwnerUser()) {
+        priceEl.textContent = "👑 Admin Free (အခမဲ့)";
+        priceEl.className = "text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-md";
+        reqBtn.textContent = "⚡ Free Link တန်းထုတ်မည်";
+        reqBtn.className = "px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition";
+      } else {
+        priceEl.textContent = "ဈေးနှုန်း: " + formatPriceMMK(activeTemplate.price);
+        priceEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md";
+        reqBtn.textContent = "🔗 Link ထုတ်မည်";
+        reqBtn.className = "px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition";
+      }
     }
 
     function useTemplate(tplId) {
@@ -721,6 +765,16 @@
       buildVisualEditor(tpl.html);
       switchTab("editor");
       showToast("စာသားနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ");
+    }
+
+    function reopenSavedProjectInEditor(projectId) {
+      const req = userRequests.find(r => r.id === projectId);
+      if (!req || !req.html) return;
+      document.getElementById("project-title").value = req.title || "Untitled Page";
+      updateEditorHeaderInfo();
+      buildVisualEditor(req.html);
+      switchTab("editor");
+      showToast("သိမ်းထားသော Page ကို ပြန်လည်ပြင်ဆင်နိုင်ပါပြီ");
     }
 
     function resetToOriginal() {
@@ -735,7 +789,7 @@
       win.document.close();
     }
 
-    // --- PAYMENT MODAL & SCREENSHOT HANDLING ---
+    // --- PAYMENT MODAL & INSTANT ADMIN FREE LINK ---
     async function openPaymentModal() {
       if (!currentUser) {
         showToast("Link ထုတ်ရန် Gmail အကောင့်ဖြင့် အရင် Login ဝင်ပေးပါ");
@@ -743,10 +797,17 @@
         if (!currentUser) return;
       }
 
+      // Admin / Owner account gets Free Link immediately without payment or approval wait
+      if (isOwnerUser()) {
+        selectedPaymentScreenshot = "";
+        await submitLinkRequest(0, "", true);
+        return;
+      }
+
       const price = Number(activeTemplate?.price || 0);
       if (price <= 0) {
         selectedPaymentScreenshot = "";
-        await submitLinkRequest(0, "");
+        await submitLinkRequest(0, "", false);
         return;
       }
 
@@ -763,6 +824,24 @@
 
     function closePaymentModal() {
       document.getElementById("payment-modal").classList.add("hidden");
+    }
+
+    function showInstantLinkModal(title, url) {
+      document.getElementById("instant-link-title").textContent = title;
+      document.getElementById("instant-link-url").value = url;
+      document.getElementById("instant-link-open").href = url;
+      document.getElementById("instant-link-modal").classList.remove("hidden");
+    }
+
+    function closeInstantLinkModal() {
+      document.getElementById("instant-link-modal").classList.add("hidden");
+    }
+
+    function copyInstantLink() {
+      const url = document.getElementById("instant-link-url").value;
+      copyTextSafe(url).then(() => {
+        showToast("Free Link ကို Copy ကူးပြီးပါပြီ!");
+      });
     }
 
     function compressImageToDataUrl(file, maxSide = 900, quality = 0.78) {
@@ -818,10 +897,10 @@
         return;
       }
       const price = Number(activeTemplate?.price || 0);
-      await submitLinkRequest(price, selectedPaymentScreenshot);
+      await submitLinkRequest(price, selectedPaymentScreenshot, false);
     }
 
-    async function submitLinkRequest(price, paymentScreenshot) {
+    async function submitLinkRequest(price, paymentScreenshot, isAdminFree = false) {
       const submitBtn = document.getElementById("btn-submit-payment");
       const mainBtn = document.getElementById("btn-request-link");
       if (submitBtn) {
@@ -830,7 +909,7 @@
       }
       if (mainBtn) {
         mainBtn.disabled = true;
-        mainBtn.textContent = "တောင်းဆိုမှု ပို့နေပါသည်...";
+        mainBtn.textContent = isAdminFree ? "Free Link ထုတ်ပေးနေပါသည်..." : "တောင်းဆိုမှု ပို့နေပါသည်...";
       }
 
       try {
@@ -845,13 +924,15 @@
           id: projectId,
           title,
           templateTitle: activeTemplate?.title || "",
-          price: Number(price || 0),
-          paymentScreenshot: paymentScreenshot || "",
+          price: isAdminFree ? 0 : Number(price || 0),
+          paymentScreenshot: isAdminFree ? "" : (paymentScreenshot || ""),
+          isAdminFree: Boolean(isAdminFree),
           html: customHtml,
           userEmail: currentUser.email,
           userName: currentUser.name,
           userUid: currentUser.uid,
-          status: "pending",
+          status: isAdminFree ? "approved" : "pending",
+          approvedAt: isAdminFree ? new Date().toISOString() : "",
           publicUrl,
           createdAt: new Date().toLocaleString(),
           createdAtMs: Date.now()
@@ -864,25 +945,34 @@
           saveLocal();
         }
 
-        await fetch("/api/request-approval", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: projectId,
-            title,
-            price: Number(price || 0),
-            paymentScreenshot: paymentScreenshot || "",
-            userEmail: currentUser.email,
-            userName: currentUser.name,
-            publicUrl,
-            previewUrl
-          })
-        }).catch(() => {});
+        if (!isAdminFree) {
+          await fetch("/api/request-approval", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: projectId,
+              title,
+              price: Number(price || 0),
+              paymentScreenshot: paymentScreenshot || "",
+              userEmail: currentUser.email,
+              userName: currentUser.name,
+              publicUrl,
+              previewUrl
+            })
+          }).catch(() => {});
+        }
 
         closePaymentModal();
         selectedPaymentScreenshot = "";
         switchTab("mylinks");
-        showToast("Payment Screenshot နှင့် Link တောင်းဆိုမှုကို Admin ဆီပို့ပြီးပါပြီ!");
+
+        if (isAdminFree) {
+          copyTextSafe(publicUrl).catch(() => {});
+          showInstantLinkModal(title, publicUrl);
+          showToast("👑 Admin Free Link ထုတ်ပြီးပါပြီ! (Auto Copy ပြီး)");
+        } else {
+          showToast("Payment Screenshot နှင့် Link တောင်းဆိုမှုကို Admin ဆီပို့ပြီးပါပြီ!");
+        }
       } catch (err) {
         alert("Error: " + err.message);
       } finally {
@@ -892,7 +982,7 @@
         }
         if (mainBtn) {
           mainBtn.disabled = false;
-          mainBtn.textContent = "🔗 Link ထုတ်မည်";
+          updateEditorHeaderInfo();
         }
       }
     }
@@ -915,6 +1005,18 @@
       showToast(newStatus === "approved"
         ? "✅ Approved ပေးလိုက်ပါပြီ! User အကောင့်ထဲတွင် Link ပွင့်သွားပါပြီ။"
         : "❌ Reject လုပ်လိုက်ပါပြီ။");
+    }
+
+    async function deleteSavedProject(projectId) {
+      if (!confirm("ဤ Link ကို ဖျက်ရန် သေချာပါသလား?")) return;
+      if (firebaseReady) {
+        await fs.deleteDoc(fs.doc(db, "user_projects", projectId));
+      } else {
+        userRequests = userRequests.filter(r => r.id !== projectId);
+        saveLocal();
+        renderAll();
+      }
+      showToast("Link ကို ဖျက်လိုက်ပါပြီ");
     }
 
     function copyLink(url) {
@@ -1050,6 +1152,8 @@
     function renderAuth() {
       const outEl = document.getElementById("auth-logged-out");
       const inEl = document.getElementById("auth-logged-in");
+      const ownerPill = document.getElementById("owner-role-pill");
+
       if (currentUser) {
         outEl.classList.add("hidden");
         inEl.classList.remove("hidden");
@@ -1068,8 +1172,10 @@
 
       if (isOwnerUser()) {
         galleryOwnerBtn.classList.remove("hidden");
+        ownerPill.classList.remove("hidden");
       } else {
         galleryOwnerBtn.classList.add("hidden");
+        ownerPill.classList.add("hidden");
       }
 
       if (firebaseReady && !isOwnerUser()) {
@@ -1084,16 +1190,18 @@
     function renderTemplates() {
       const grid = document.getElementById("templates-grid");
       const basePath = getBaseUrl();
+      const adminMode = isOwnerUser();
+
       grid.innerHTML = templates.map((tpl, idx) => {
         const autoDemo = `${basePath}view.html?demo=${tpl.id}`;
         const demoHref = tpl.demoUrl ? tpl.demoUrl : autoDemo;
-        const priceText = formatPriceMMK(tpl.price);
-        const isFree = Number(tpl.price || 0) <= 0;
+        const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(tpl.price);
+        const isFree = adminMode || Number(tpl.price || 0) <= 0;
         return `
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
             <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
               <iframe id="tpl-frame-${idx}" class="w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none" style="pointer-events:none;"></iframe>
-              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${priceText}
               </span>
             </div>
@@ -1129,7 +1237,14 @@
       const loginBox = document.getElementById("mylinks-requires-login");
       const listBox = document.getElementById("mylinks-list");
       const badge = document.getElementById("my-links-badge");
+      const subtitle = document.getElementById("mylinks-subtitle");
       const basePath = getBaseUrl();
+
+      if (isOwnerUser()) {
+        subtitle.innerHTML = `👑 <strong>Admin Account</strong> ဖြစ်သောကြောင့် ထုတ်ယူထားသော Link များအားလုံးကို Free ဖြင့် တစ်ခါတည်း အသုံးပြုနိုင်ပါသည်။`;
+      } else {
+        subtitle.innerHTML = `Owner မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။`;
+      }
 
       if (!currentUser) {
         loginBox.classList.remove("hidden");
@@ -1139,7 +1254,7 @@
       }
 
       loginBox.classList.add("hidden");
-      const mine = userRequests.filter(r => r.userEmail === currentUser.email);
+      const mine = userRequests.filter(r => (r.userEmail || "").toLowerCase() === currentUser.email.toLowerCase());
       badge.textContent = mine.length;
 
       if (mine.length === 0) {
@@ -1151,12 +1266,13 @@
         const isApproved = item.status === "approved";
         const isRejected = item.status === "rejected";
         const linkUrl = `${basePath}view.html?id=${item.id}`;
+        const priceBadge = item.isAdminFree ? "👑 Admin Free" : formatPriceMMK(item.price);
         return `
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2.5">
                 <h3 class="font-bold text-slate-900">${item.title}</h3>
-                <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700">${formatPriceMMK(item.price)}</span>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${item.isAdminFree ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${priceBadge}</span>
                 ${isApproved
                   ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">✅ Approved (အသုံးပြုနိုင်ပါပြီ)</span>`
                   : isRejected
@@ -1167,14 +1283,22 @@
               <p class="text-xs text-slate-500">တင်ချိန်: ${item.createdAt} • Account: ${item.userEmail}</p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="reopenSavedProjectInEditor('${item.id}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100">
+                ✏️ ပြန်ပြင်မည်
+              </button>
               ${isApproved ? `
-                <input type="text" readonly value="${linkUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-52 sm:w-64 text-slate-700" />
+                <input type="text" readonly value="${linkUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-48 sm:w-60 text-slate-700" />
                 <button type="button" onclick="copyLink('${linkUrl}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
                 <a href="${linkUrl}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
               ` : `
                 <span class="text-xs text-slate-400 italic">Admin မှ Payment စစ်ပြီး Approve ပေးပါမည်</span>
               `}
+              ${isOwnerUser() ? `
+                <button type="button" onclick="deleteSavedProject('${item.id}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
+                  ဖျက်မည်
+                </button>
+              ` : ""}
             </div>
           </div>
         `;
@@ -1216,7 +1340,10 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-sm font-semibold text-slate-800">${req.title}</span>
-                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">💰 ${formatPriceMMK(req.price)}</span>
+                ${req.isAdminFree
+                  ? `<span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-900">👑 Admin Free</span>`
+                  : `<span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">💰 ${formatPriceMMK(req.price)}</span>`
+                }
               </div>
               <div class="text-xs text-slate-500 mt-0.5">User: ${req.userEmail} • Status: <strong class="uppercase">${req.status}</strong></div>
             </div>
@@ -1266,7 +1393,7 @@
       if (unsubscribeProjects) unsubscribeProjects();
 
       const q = isOwnerUser()
-        ? fs.query(fs.collection(db, "user_projects"), fs.orderBy("createdAtMs", "desc"))
+        ? fs.collection(db, "user_projects")
         : fs.query(fs.collection(db, "user_projects"), fs.where("userEmail", "==", currentUser.email));
 
       unsubscribeProjects = fs.onSnapshot(q, (snap) => {
