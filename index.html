@@ -3,538 +3,809 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>epost.cards — Digital Love Letters & Memories</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>TemplateStudio — HTML Template Builder & Hosted Links</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #fff5f7;
-      --card: rgba(255, 255, 255, 0.85);
-      --primary: #e11d48;
-      --primary-hover: #be123c;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: rgba(225, 29, 72, 0.18);
-    }
+    body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
+    .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', 'Padauk', sans-serif;
-      background: radial-gradient(circle at top left, #ffe4e6, #fff1f2 45%, #fce7f3 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 20px 16px;
-    }
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">H</div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight">TemplateStudio</h1>
+          <p class="text-xs text-slate-500">HTML Template Builder & Hosted Links</p>
+        </div>
+      </div>
 
-    .container {
-      width: 100%;
-      max-width: 480px;
-    }
+      <nav class="hidden md:flex items-center gap-2">
+        <button onclick="switchTab('gallery')" id="nav-gallery" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700">
+          Templates များ
+        </button>
+        <button onclick="switchTab('editor')" id="nav-editor" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+          Live Editor
+        </button>
+        <button onclick="switchTab('mylinks')" id="nav-mylinks" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+          ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
+        </button>
+        <button onclick="switchTab('owner')" id="nav-owner" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+          Owner Panel
+        </button>
+      </nav>
 
-    .glass-card {
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(225, 29, 72, 0.08);
-    }
+      <div class="flex items-center gap-3">
+        <span id="mode-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+          Local Test Mode
+        </span>
 
-    .brand {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .brand h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
-      color: var(--primary);
-      letter-spacing: -0.5px;
-    }
-    .brand p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+        <div id="auth-logged-out">
+          <button onclick="loginWithGoogle()" class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm px-4 py-2 rounded-lg shadow-sm transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            Gmail ဖြင့်ဝင်မည်
+          </button>
+        </div>
 
-    /* Template Selector */
-    .template-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .tpl-option {
-      border: 2px solid #f3f4f6;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-      background: #fff;
-      transition: all 0.2s;
-    }
-    .tpl-option.active {
-      border-color: var(--primary);
-      background: #fff1f2;
-    }
-    .tpl-option span { display: block; font-size: 22px; margin-bottom: 4px; }
-    .tpl-option strong { font-size: 13px; color: var(--text); }
+        <div id="auth-logged-in" class="hidden flex items-center gap-2.5">
+          <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full border border-slate-200" />
+          <div class="hidden sm:block text-left">
+            <div id="user-name" class="text-xs font-semibold text-slate-800"></div>
+            <div id="user-email" class="text-[11px] text-slate-500"></div>
+          </div>
+          <button onclick="logoutUser()" class="text-xs text-slate-500 hover:text-red-600 px-2 py-1">ထွက်မည်</button>
+        </div>
+      </div>
+    </div>
 
-    .form-group { margin-bottom: 14px; }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #374151;
-    }
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid #e5e7eb;
-      font-family: inherit;
-      font-size: 14px;
-      background: rgba(255,255,255,0.9);
-      outline: none;
-      transition: border 0.2s;
-    }
-    input:focus, textarea:focus { border-color: var(--primary); }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+    <!-- Mobile Nav -->
+    <div class="md:hidden flex border-t border-slate-100 bg-white px-2 py-1.5 gap-1">
+      <button onclick="switchTab('gallery')" class="flex-1 text-xs py-1.5 px-2 rounded bg-slate-100 font-medium">Templates</button>
+      <button onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Editor</button>
+      <button onclick="switchTab('mylinks')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">My Links</button>
+      <button onclick="switchTab('owner')" class="flex-1 text-xs py-1.5 px-2 rounded font-medium">Owner</button>
+    </div>
+  </header>
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    .file-box {
-      border: 1.5px dashed #fda4af;
-      border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-      background: #fffafa;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--primary);
-    }
+    <!-- TAB 1: TEMPLATE GALLERY -->
+    <section id="tab-gallery" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Owner တင်ထားသော HTML Template များ</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Original Demo Link ကိုကြည့်နိုင်သလို စိတ်ကြိုက် Edit လုပ်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
+        </div>
+        <button onclick="switchTab('owner')" class="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+          + Owner Template တင်ရန်
+        </button>
+      </div>
 
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      background: var(--primary);
-      color: white;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: transform 0.15s, background 0.2s;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+      <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
 
-    /* Result Box */
-    .result-box {
-      display: none;
-      margin-top: 18px;
-      padding: 16px;
-      background: #fff1f2;
-      border: 1px solid #fecdd3;
-      border-radius: 16px;
-      text-align: center;
-    }
-    .link-pill {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .link-pill input {
-      font-size: 13px;
-      background: #fff;
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .copy-btn {
-      padding: 0 16px;
-      border-radius: 12px;
-      border: none;
-      background: #111827;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    <!-- TAB 2: LIVE HTML EDITOR & PREVIEW -->
+    <section id="tab-editor" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 flex-1">
+          <input id="project-title" type="text" placeholder="သင့် Project အမည် (ဥပမာ - My Shop Bio Link)"
+            class="w-full sm:w-72 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span id="editing-template-label" class="text-xs text-slate-500">Template: Default</span>
+        </div>
 
-    /* VIEW MODE STYLES */
-    .hidden { display: none !important; }
-    .envelope-wrap {
-      text-align: center;
-      padding: 30px 10px;
-    }
-    .envelope-icon {
-      font-size: 64px;
-      animation: float 2.5s ease-in-out infinite;
-      display: inline-block;
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition">
+            📂 HTML File တင်မည်
+            <input type="file" accept=".html,.htm" onchange="handleUserHtmlUpload(event)" class="hidden" />
+          </label>
+          <button onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+            Original ပြန်ထားမည်
+          </button>
+          <button id="btn-request-link" onclick="requestPublicLink()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
+            🔗 Link ထုတ်မည် (Request Approval)
+          </button>
+        </div>
+      </div>
 
-    .letter-paper {
-      background: #fffdf9;
-      background-image: linear-gradient(#f3e8e2 1px, transparent 1px);
-      background-size: 100% 28px;
-      padding: 24px 20px;
-      border-radius: 16px;
-      border: 1px solid #f3e8e2;
-      box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
-      margin-top: 14px;
-    }
-    .letter-title {
-      font-family: 'Playfair Display', 'Padauk', serif;
-      font-size: 22px;
-      color: var(--primary);
-      margin-bottom: 12px;
-    }
-    .letter-body {
-      font-size: 15px;
-      line-height: 28px;
-      white-space: pre-wrap;
-      color: #292524;
-    }
-    .letter-sign {
-      margin-top: 18px;
-      text-align: right;
-      font-weight: 700;
-      color: var(--primary);
-    }
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[68vh]">
+        <div class="bg-slate-900 rounded-xl overflow-hidden flex flex-col border border-slate-800">
+          <div class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-medium flex items-center justify-between">
+            <span>HTML / CSS Code Editor (စိတ်ကြိုက်ပြင်ဆင်ပါ)</span>
+            <span class="text-slate-400">Auto-Preview</span>
+          </div>
+          <textarea id="html-editor" oninput="updatePreview()" spellcheck="false"
+            class="code-area flex-1 w-full p-4 bg-slate-900 text-emerald-300 text-xs leading-relaxed focus:outline-none resize-none"></textarea>
+        </div>
 
-    /* Polaroid Gallery */
-    .polaroid-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .polaroid {
-      background: #fff;
-      padding: 8px 8px 22px 8px;
-      border-radius: 6px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-      transform: rotate(-1.5deg);
-    }
-    .polaroid:nth-child(even) { transform: rotate(1.5deg); }
-    .polaroid img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 3px;
-    }
+        <div class="bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm">
+          <div class="px-4 py-2.5 bg-slate-100 text-slate-600 text-xs font-medium flex items-center justify-between border-b border-slate-200">
+            <span>Live Preview (အစမ်းကြည့်ရှုရန်)</span>
+            <button onclick="openPreviewNewTab()" class="text-indigo-600 hover:underline font-medium">Tab အသစ်ဖြင့်ကြည့်မည် ↗</button>
+          </div>
+          <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
+        </div>
+      </div>
+    </section>
 
-    .create-own-link {
-      display: block;
-      text-align: center;
-      margin-top: 22px;
-      font-size: 13px;
-      color: var(--muted);
-      text-decoration: none;
-    }
-    .create-own-link strong { color: var(--primary); }
+    <!-- TAB 3: USER SAVED LINKS -->
+    <section id="tab-mylinks" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Owner မှ Telegram Bot တွင် <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
+        </p>
+      </div>
+
+      <div id="mylinks-requires-login" class="hidden bg-white p-10 rounded-xl border border-slate-200 text-center space-y-4">
+        <div class="text-3xl">🔐</div>
+        <h3 class="text-base font-bold text-slate-800">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">ကိုယ်တိုင် Edit ထားသော Link များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ရယူရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
+        <button onclick="loginWithGoogle()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg">
+          Gmail ဖြင့် Login ဝင်မည်
+        </button>
+      </div>
+
+      <div id="mylinks-list" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 4: OWNER UPLOAD & APPROVAL CONTROL -->
+    <section id="tab-owner" class="hidden space-y-6">
+      <div id="owner-warning" class="hidden bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">
+        ⚠️ ဤနေရာသည် Owner အကောင့် (<strong id="owner-email-display"></strong>) အတွက်သာ ဖြစ်ပါသည်။
+      </div>
+
+      <div id="owner-workspace" class="space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Upload New HTML Template -->
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-lg font-bold text-slate-900">Owner: HTML Template အသစ်တင်ရန်</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Original Template File နှင့် စမ်းသုံးကြည့်နိုင်မည့် Demo Link ကို ထည့်သွင်းပါ။</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Template အမည်</label>
+              <input id="tpl-title" type="text" placeholder="ဥပမာ - Modern Business Landing Page"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
+              <input id="tpl-desc" type="text" placeholder="လုပ်ငန်းသုံး Website Template..."
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Owner ထည့်ပေးထားမည့် Demo Link (URL)</label>
+              <input id="tpl-demo-url" type="url" placeholder="https://demo.yourdomain.com/template-1 (မထည့်ပါက Auto Demo Link ထွက်ပါမည်)"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">HTML File Upload လုပ်ရန် (.html)</label>
+              <input id="tpl-file-input" type="file" accept=".html,.htm" onchange="handleOwnerFileUpload(event)"
+                class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">သို့မဟုတ် HTML Code တိုက်ရိုက်ထည့်ရန်</label>
+              <textarea id="tpl-code" rows="6" placeholder="<!DOCTYPE html><html>...</html>"
+                class="code-area w-full p-3 text-xs border border-slate-300 rounded-lg"></textarea>
+            </div>
+
+            <button onclick="uploadOwnerTemplate()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-lg transition">
+              Template ကို Upload တင်မည်
+            </button>
+          </div>
+
+          <!-- Approval Queue -->
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Approval Queue (Telegram Bot Sync)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Telegram Bot မှ Approve ပေးနိုင်သလို ဤနေရာမှလည်း Preview ကြည့်ပြီး Approve ပေးနိုင်ပါသည်။</p>
+              </div>
+              <span class="px-2.5 py-1 text-xs font-medium bg-sky-100 text-sky-800 rounded-full">Live Sync</span>
+            </div>
+
+            <div id="approval-queue-list" class="space-y-3 max-h-[520px] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Manage Uploaded Templates -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900">တင်ထားပြီးသော Template များ စီမံရန်</h3>
+          <div id="owner-templates-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50 max-w-sm"></div>
+
+  <script type="module">
+    const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
+    const firebaseConfig = {
+  apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
+  authDomain: "epostcards-f6ee2.firebaseapp.com",
+  projectId: "epostcards-f6ee2",
+  storageBucket: "epostcards-f6ee2.firebasestorage.app",
+  messagingSenderId: "433574571676",
+  appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
+};
+
+    const DEFAULT_TEMPLATES = [
+      {
+        id: "tpl-bio-link",
+        title: "Personal Bio & Social Links Card",
+        description: "Creator များနှင့် Online Shop များအတွက် Link-in-Bio Template",
+        demoUrl: "",
+        html: `<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bio Link</title>
+  <style>
+    body { font-family: sans-serif; background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 32px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
+    .avatar { width: 84px; height: 84px; border-radius: 50%; background: #818cf8; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0 0 22px; color: #c7d2fe; font-size: 14px; }
+    .btn { display: block; background: white; color: #1e1b4b; text-decoration: none; padding: 13px; border-radius: 12px; font-weight: bold; margin-bottom: 12px; transition: 0.2s; }
+    .btn:hover { transform: translateY(-2px); background: #e0e7ff; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- CREATE MODE -->
-    <div id="createSection" class="glass-card">
-      <div class="brand">
-        <h1>epost.cards</h1>
-        <p>ချစ်ရသူဆီ အမှတ်တရ စာလွှာလေး ဖန်တီးပေးပို့ပါ</p>
-      </div>
-
-      <label>Template ရွေးချယ်ပါ</label>
-      <div class="template-grid">
-        <div class="tpl-option active" data-tpl="letter" onclick="selectTemplate('letter', this)">
-          <span>💌</span>
-          <strong>Love Letter</strong>
-        </div>
-        <div class="tpl-option" data-tpl="polaroid" onclick="selectTemplate('polaroid', this)">
-          <span>📸</span>
-          <strong>Polaroid Memories</strong>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>ခေါင်းစဉ် (Title)</label>
-        <input type="text" id="title" placeholder="ဥပမာ - Happy Anniversary ပါ မမ ❤️" />
-      </div>
-
-      <div class="row-2">
-        <div class="form-group">
-          <label>ပေးပို့သူ (From)</label>
-          <input type="text" id="sender" placeholder="သင့်နာမည်" />
-        </div>
-        <div class="form-group">
-          <label>လက်ခံသူ (To)</label>
-          <input type="text" id="receiver" placeholder="ချစ်သူနာမည်" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>ရင်ထဲက စကားများ (Message)</label>
-        <textarea id="message" placeholder="ဒီနေရာမှာ စာသားတွေ ရေးပါ..."></textarea>
-      </div>
-
-      <div class="row-2">
-        <div class="form-group">
-          <label>4-Digit PIN (Optional)</label>
-          <input type="text" id="pin" maxlength="4" inputmode="numeric" placeholder="ဥပမာ - 0402" />
-        </div>
-        <div class="form-group">
-          <label>ဓာတ်ပုံများ (Max 6 ပုံ)</label>
-          <div class="file-box" onclick="document.getElementById('photos').click()">
-            <span id="fileLabel">+ ပုံရွေးရန်</span>
-          </div>
-          <input type="file" id="photos" accept="image/*" multiple class="hidden" onchange="updateFileCount(this)" />
-        </div>
-      </div>
-
-      <button class="btn" id="createBtn" onclick="createCard()">Create & Generate Link ✨</button>
-
-      <div class="result-box" id="resultBox">
-        <strong style="color:#be123c; font-size:14px;">🎉 သင့်ရဲ့ Card Link အဆင်သင့်ဖြစ်ပါပြီ!</strong>
-        <div class="link-pill">
-          <input type="text" id="shareUrl" readonly />
-          <button class="copy-btn" onclick="copyLink()">Copy</button>
-        </div>
-        <a id="previewBtn" href="#" target="_blank" style="display:inline-block; margin-top:10px; font-size:13px; color:#e11d48; font-weight:600;">Link ကို ဖွင့်ကြည့်ရန် →</a>
-      </div>
-    </div>
-
-    <!-- VIEW MODE -->
-    <div id="viewSection" class="glass-card hidden">
-      <!-- Locked / Envelope Screen -->
-      <div id="lockScreen" class="envelope-wrap">
-        <div class="envelope-icon">💌</div>
-        <h2 id="envelopeHeader" style="margin-top:12px; font-size:20px;">သင့်အတွက် စာလွှာတစ်စောင် ရောက်နေပါတယ်</h2>
-        <p id="envelopeSub" style="font-size:13px; color:#6b7280; margin-top:6px;">ဖွင့်ဖတ်ရန် အောက်ပါခလုတ်ကို နှိပ်ပါ</p>
-
-        <div id="pinInputWrap" class="hidden" style="max-width:200px; margin:16px auto 0;">
-          <input type="password" id="unlockPin" maxlength="4" inputmode="numeric" placeholder="PIN ၄ လုံး ရိုက်ပါ" style="text-align:center; letter-spacing:4px; font-weight:700;" />
-        </div>
-
-        <button class="btn" style="max-width:220px; margin-top:16px;" onclick="openEnvelope()">စာအိတ်ဖွင့်မည် ✨</button>
-        <p id="pinError" style="color:#e11d48; font-size:13px; margin-top:8px;"></p>
-      </div>
-
-      <!-- Unlocked Content -->
-      <div id="cardContent" class="hidden">
-        <div class="brand" style="margin-bottom:10px;">
-          <p id="toLabel" style="font-weight:700; color:#e11d48;">To: ...</p>
-        </div>
-
-        <div class="letter-paper">
-          <div class="letter-title" id="viewTitle"></div>
-          <div class="letter-body" id="viewMessage"></div>
-          <div class="letter-sign" id="viewSender"></div>
-        </div>
-
-        <div id="photoGallery" class="polaroid-grid"></div>
-
-        <a href="?" class="create-own-link">✨ သင်ကိုယ်တိုင်လည်း <strong>epost.cards</strong> မှာ ဖန်တီးမည်</a>
-      </div>
-    </div>
+  <div class="card">
+    <div class="avatar">A</div>
+    <h1>Aung Kyaw Moe</h1>
+    <p>Digital Creator & Online Shop Owner</p>
+    <a class="btn" href="https://t.me/username" target="_blank">Telegram မှ ဆက်သွယ်ရန်</a>
+    <a class="btn" href="https://facebook.com" target="_blank">Facebook Page ကြည့်ရန်</a>
+    <a class="btn" href="tel:+95900000000">ဖုန်းဆက်ရန်</a>
   </div>
-
-  <script>
-    // 1. SUPABASE CONFIGURATION
-    const SUPABASE_URL = 'https://yewrwqvmseuxmbnyekfj.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_cgQHQ7JDZWjzD_G1Y1z2Uw_EMtAVPJL'; // <-- ဒီနေရာမှာ anon public key ထည့်ပါ
-    const BUCKET_NAME = 'love-memories';
-
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let selectedTemplate = 'letter';
-    let loadedCard = null;
-
-    function selectTemplate(tpl, el) {
-      selectedTemplate = tpl;
-      document.querySelectorAll('.tpl-option').forEach(opt => opt.classList.remove('active'));
-      el.classList.add('active');
-    }
-
-    function updateFileCount(input) {
-      const count = input.files.length;
-      document.getElementById('fileLabel').innerText = count > 0 ? `${count} ပုံ ရွေးထားသည်` : '+ ပုံရွေးရန်';
-    }
-
-    function generateShortId(length = 6) {
-      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-      let result = '';
-      for (let i = 0; i < length; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
+</body>
+</html>`
       }
-      return result;
+    ];
+
+    // =========================================================================
+    // 2. FIREBASE INITIALIZATION (Production Cloud Mode vs Local Test Mode)
+    // =========================================================================
+    const isProduction = Boolean(FIREBASE_CONFIG.apiKey);
+    const isHttpHosted = window.location.protocol.startsWith("http");
+    let auth = null;
+    let db = null;
+    let fs = {};
+
+    let currentUser = isProduction ? null : JSON.parse(localStorage.getItem("ts_user") || "null");
+    let templates = isProduction ? [] : (JSON.parse(localStorage.getItem("ts_templates") || "null") || DEFAULT_TEMPLATES);
+    let userRequests = isProduction ? [] : JSON.parse(localStorage.getItem("ts_requests") || "[]");
+    let activeTemplate = DEFAULT_TEMPLATES[0];
+    let unsubscribeProjects = null;
+
+    if (isProduction) {
+      document.getElementById("mode-pill").textContent = "Live Cloud Mode";
+      document.getElementById("mode-pill").className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+      const firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+      const app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+      db = firestoreMod.getFirestore(app);
+      fs = { ...firestoreMod, GoogleAuthProvider, signInWithPopup, signOut };
+
+      const tplQuery = fs.query(fs.collection(db, "templates"), fs.orderBy("createdAt", "desc"));
+      fs.onSnapshot(tplQuery, (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        templates = list.length ? list : DEFAULT_TEMPLATES;
+        if (!activeTemplate && templates.length) activeTemplate = templates[0];
+        renderTemplates();
+        renderOwnerTemplates();
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUser = {
+            uid: user.uid,
+            name: user.displayName || user.email.split("@")[0],
+            email: user.email,
+            photo: user.photoURL || `https://ui-avatars.com/api/?background=4f46e5&color=fff&name=${encodeURIComponent(user.email[0])}`
+          };
+          subscribeUserProjects();
+        } else {
+          currentUser = null;
+          userRequests = [];
+          if (unsubscribeProjects) unsubscribeProjects();
+        }
+        renderAll();
+      });
     }
 
-    // 2. CREATE & UPLOAD TO LOVE-MEMORIES BUCKET
-    async function createCard() {
-      const title = document.getElementById('title').value.trim();
-      const sender = document.getElementById('sender').value.trim();
-      const receiver = document.getElementById('receiver').value.trim();
-      const message = document.getElementById('message').value.trim();
-      const pin = document.getElementById('pin').value.trim();
-      const files = document.getElementById('photos').files;
+    function subscribeUserProjects() {
+      if (!isProduction || !currentUser) return;
+      if (unsubscribeProjects) unsubscribeProjects();
 
-      if (!message) {
-        alert('စာသားလေး အရင်ရေးပေးပါဦး ❤️');
+      const isOwner = currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+      const q = isOwner
+        ? fs.query(fs.collection(db, "user_projects"), fs.orderBy("createdAtMs", "desc"))
+        : fs.query(fs.collection(db, "user_projects"), fs.where("userEmail", "==", currentUser.email));
+
+      unsubscribeProjects = fs.onSnapshot(q, (snap) => {
+        userRequests = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        renderMyLinks();
+        renderApprovalQueue();
+      });
+    }
+
+    function saveLocal() {
+      if (isProduction) return;
+      localStorage.setItem("ts_templates", JSON.stringify(templates));
+      localStorage.setItem("ts_requests", JSON.stringify(userRequests));
+      if (currentUser) localStorage.setItem("ts_user", JSON.stringify(currentUser));
+      else localStorage.removeItem("ts_user");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 4000);
+    }
+
+    // =========================================================================
+    // 3. GMAIL AUTHENTICATION
+    // =========================================================================
+    window.loginWithGoogle = async function () {
+      if (isProduction) {
+        try {
+          const provider = new fs.GoogleAuthProvider();
+          await fs.signInWithPopup(auth, provider);
+          showToast("Gmail အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ!");
+        } catch (err) {
+          alert("Gmail Login Error: " + err.message);
+        }
         return;
       }
-      if (pin && pin.length !== 4) {
-        alert('PIN ထည့်မည်ဆိုပါက ဂဏန်း ၄ လုံး အတိအကျ ထည့်ပေးပါ');
-        return;
+
+      const demoEmail = prompt("စမ်းသုံးရန် သင့် Gmail လိပ်စာရိုက်ထည့်ပါ:", "user@gmail.com");
+      if (!demoEmail || !demoEmail.includes("@")) return;
+      currentUser = {
+        uid: "local-" + btoa(demoEmail).slice(0, 10),
+        name: demoEmail.split("@")[0],
+        email: demoEmail,
+        photo: "https://ui-avatars.com/api/?background=4f46e5&color=fff&name=" + encodeURIComponent(demoEmail[0])
+      };
+      saveLocal();
+      renderAll();
+      showToast("Gmail အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
+    };
+
+    window.logoutUser = async function () {
+      if (isProduction) {
+        await fs.signOut(auth);
+      } else {
+        currentUser = null;
+        saveLocal();
+        renderAll();
+      }
+      showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
+    };
+
+    // =========================================================================
+    // 4. NAVIGATION & RENDERING
+    // =========================================================================
+    window.switchTab = function (tabName) {
+      ["gallery", "editor", "mylinks", "owner"].forEach(id => {
+        document.getElementById("tab-" + id).classList.add("hidden");
+        const nav = document.getElementById("nav-" + id);
+        if (nav) {
+          nav.classList.remove("bg-indigo-50", "text-indigo-700");
+          nav.classList.add("text-slate-600");
+        }
+      });
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      const activeNav = document.getElementById("nav-" + tabName);
+      if (activeNav) {
+        activeNav.classList.add("bg-indigo-50", "text-indigo-700");
+        activeNav.classList.remove("text-slate-600");
+      }
+      renderAll();
+    };
+
+    function renderAuth() {
+      const outEl = document.getElementById("auth-logged-out");
+      const inEl = document.getElementById("auth-logged-in");
+      if (currentUser) {
+        outEl.classList.add("hidden");
+        inEl.classList.remove("hidden");
+        document.getElementById("user-name").textContent = currentUser.name;
+        document.getElementById("user-email").textContent = currentUser.email;
+        document.getElementById("user-avatar").src = currentUser.photo;
+      } else {
+        outEl.classList.remove("hidden");
+        inEl.classList.add("hidden");
       }
 
-      const btn = document.getElementById('createBtn');
+      const warnEl = document.getElementById("owner-warning");
+      const workEl = document.getElementById("owner-workspace");
+      document.getElementById("owner-email-display").textContent = OWNER_EMAIL;
+
+      if (isProduction && (!currentUser || currentUser.email.toLowerCase() !== OWNER_EMAIL.toLowerCase())) {
+        warnEl.classList.remove("hidden");
+        workEl.classList.add("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+        workEl.classList.remove("hidden");
+      }
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("templates-grid");
+      grid.innerHTML = templates.map(tpl => {
+        const autoDemo = isHttpHosted ? `/demo/${tpl.id}` : `view.html?demo=${tpl.id}`;
+        const demoHref = tpl.demoUrl ? tpl.demoUrl : autoDemo;
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
+              <iframe srcdoc="${tpl.html.replace(/"/g, '"')}" class="w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none"></iframe>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">${tpl.title}</h3>
+                <p class="text-xs text-slate-500 mt-1">${tpl.description || "Owner uploaded HTML template"}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <a href="${demoHref}" target="_blank" onclick="openOriginalDemo(event, '${tpl.id}')"
+                  class="flex-1 text-center py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                  Original Demo ကြည့်မည်
+                </a>
+                <button onclick="useTemplate('${tpl.id}')"
+                  class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                  စမ်းသုံး & Edit မည်
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openOriginalDemo = function (e, tplId) {
+      const tpl = templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      if (!tpl.demoUrl && !isProduction) {
+        e.preventDefault();
+        const win = window.open("", "_blank");
+        win.document.write(tpl.html);
+        win.document.close();
+      }
+    };
+
+    window.useTemplate = function (tplId) {
+      const tpl = templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      activeTemplate = tpl;
+      document.getElementById("html-editor").value = tpl.html;
+      document.getElementById("project-title").value = tpl.title + " (Edited)";
+      document.getElementById("editing-template-label").textContent = "Original: " + tpl.title;
+      updatePreview();
+      switchTab("editor");
+      showToast("Template ကို စမ်းသုံး Edit လုပ်နိုင်ပါပြီ");
+    };
+
+    window.handleUserHtmlUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById("html-editor").value = e.target.result;
+        if (!document.getElementById("project-title").value) {
+          document.getElementById("project-title").value = file.name.replace(/\.html?$/i, "");
+        }
+        updatePreview();
+        showToast("သင့် HTML File ကို Editor ထဲထည့်ပြီးပါပြီ!");
+      };
+      reader.readAsText(file);
+    };
+
+    window.resetToOriginal = function () {
+      if (!activeTemplate) return;
+      document.getElementById("html-editor").value = activeTemplate.html;
+      updatePreview();
+      showToast("Original Template အတိုင်း ပြန်လည်ထားရှိပြီးပါပြီ");
+    };
+
+    window.updatePreview = function () {
+      document.getElementById("live-preview").srcdoc = document.getElementById("html-editor").value;
+    };
+
+    window.openPreviewNewTab = function () {
+      const win = window.open("", "_blank");
+      win.document.write(document.getElementById("html-editor").value);
+      win.document.close();
+    };
+
+    // =========================================================================
+    // 5. LINK REQUEST -> GMAIL LOGIN GATE -> TELEGRAM BOT APPROVAL
+    // =========================================================================
+    window.requestPublicLink = async function () {
+      if (!currentUser) {
+        showToast("Link ထုတ်ရန် Gmail အကောင့်ဖြင့် အရင် Login ဝင်ပေးပါ");
+        await loginWithGoogle();
+        if (!currentUser) return;
+      }
+
+      const btn = document.getElementById("btn-request-link");
       btn.disabled = true;
-      btn.innerText = 'ဖန်တီးနေပါသည်... ⏳';
+      btn.textContent = "တောင်းဆိုမှု ပို့နေပါသည်...";
 
       try {
-        const cardId = generateShortId(6);
-        const uploadedUrls = [];
+        const title = document.getElementById("project-title").value.trim() || "Untitled HTML Page";
+        const customHtml = document.getElementById("html-editor").value;
+        const projectId = "proj_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const publicUrl = isHttpHosted
+          ? `${window.location.origin}/p/${projectId}`
+          : `view.html?id=${projectId}`;
+        const previewUrl = isHttpHosted
+          ? `${window.location.origin}/p/${projectId}?preview=1`
+          : `view.html?id=${projectId}&preview=1`;
 
-        // Upload up to 6 photos to 'love-memories' bucket
-        const maxFiles = Math.min(files.length, 6);
-        for (let i = 0; i < maxFiles; i++) {
-          const file = files[i];
-          const ext = file.name.split('.').pop();
-          const filePath = `${cardId}/${Date.now()}_${i}.${ext}`;
+        const newReq = {
+          id: projectId,
+          title,
+          html: customHtml,
+          userEmail: currentUser.email,
+          userName: currentUser.name,
+          userUid: currentUser.uid,
+          status: "pending",
+          publicUrl,
+          createdAt: new Date().toLocaleString(),
+          createdAtMs: Date.now()
+        };
 
-          const { error: uploadErr } = await db.storage
-            .from(BUCKET_NAME)
-            .upload(filePath, file);
-
-          if (uploadErr) throw uploadErr;
-
-          const { data: pubData } = db.storage
-            .from(BUCKET_NAME)
-            .getPublicUrl(filePath);
-
-          uploadedUrls.push(pubData.publicUrl);
+        if (isProduction) {
+          await fs.setDoc(fs.doc(db, "user_projects", projectId), newReq);
+        } else {
+          userRequests.unshift(newReq);
+          saveLocal();
         }
 
-        // Insert record into database
-        const { error: insertErr } = await db.from('love_letters').insert([{
-          id: cardId,
-          template_type: selectedTemplate,
-          title: title || 'For You ❤️',
-          sender_name: sender || 'Someone who loves you',
-          receiver_name: receiver || 'My Love',
-          message: message,
-          pin: pin || null,
-          photos: uploadedUrls
-        }]);
+        await fetch("/api/request-approval", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: projectId,
+            title,
+            userEmail: currentUser.email,
+            userName: currentUser.name,
+            publicUrl,
+            previewUrl
+          })
+        }).catch(() => {});
 
-        if (insertErr) throw insertErr;
-
-        const finalUrl = `${window.location.origin}${window.location.pathname}?id=${cardId}`;
-        document.getElementById('shareUrl').value = finalUrl;
-        document.getElementById('previewBtn').href = finalUrl;
-        document.getElementById('resultBox').style.display = 'block';
-      } catch (err) {
-        console.error(err);
-        alert('Error: ' + (err.message || 'ချိတ်ဆက်မှု မအောင်မြင်ပါ'));
+        switchTab("mylinks");
+        showToast("တောင်းဆိုမှု ပို့ပြီးပါပြီ! Owner မှ Telegram Bot တွင် Approve ပေးပြီးပါက Link ရပါမည်။");
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Create & Generate Link ✨';
+        btn.textContent = "🔗 Link ထုတ်မည် (Request Approval)";
       }
-    }
+    };
 
-    function copyLink() {
-      const input = document.getElementById('shareUrl');
-      input.select();
-      navigator.clipboard.writeText(input.value);
-      alert('Link ကို Copy ကူးပြီးပါပြီ!');
-    }
+    window.setRequestStatus = async function (projectId, newStatus) {
+      if (isProduction) {
+        await fs.updateDoc(fs.doc(db, "user_projects", projectId), {
+          status: newStatus,
+          approvedAt: new Date().toISOString()
+        });
+      } else {
+        const idx = userRequests.findIndex(r => r.id === projectId);
+        if (idx !== -1) {
+          userRequests[idx].status = newStatus;
+          saveLocal();
+          renderAll();
+        }
+      }
+      showToast(newStatus === "approved"
+        ? "✅ Approved ပေးလိုက်ပါပြီ! User အကောင့်ထဲတွင် Link ပွင့်သွားပါပြီ။"
+        : "❌ Reject လုပ်လိုက်ပါပြီ။");
+    };
 
-    // 3. VIEW MODE LOGIC
-    async function initApp() {
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get('id');
+    function renderMyLinks() {
+      const loginBox = document.getElementById("mylinks-requires-login");
+      const listBox = document.getElementById("mylinks-list");
+      const badge = document.getElementById("my-links-badge");
 
-      if (!id) return; // Stay on Create Mode
-
-      document.getElementById('createSection').classList.add('hidden');
-      document.getElementById('viewSection').classList.remove('hidden');
-
-      const { data, error } = await db
-        .from('love_letters')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error || !data) {
-        document.getElementById('envelopeHeader').innerText = 'စာလွှာ ရှာမတွေ့ပါ 😢';
-        document.getElementById('envelopeSub').innerText = 'Link မှားယွင်းနေပါသည်';
+      if (!currentUser) {
+        loginBox.classList.remove("hidden");
+        listBox.innerHTML = "";
+        badge.textContent = "0";
         return;
       }
 
-      loadedCard = data;
-      document.getElementById('envelopeHeader').innerText = `${data.receiver_name} အတွက် စာလွှာ 💌`;
+      loginBox.classList.add("hidden");
+      const mine = userRequests.filter(r => r.userEmail === currentUser.email);
+      badge.textContent = mine.length;
 
-      if (data.pin) {
-        document.getElementById('envelopeSub').innerText = 'စာအိတ်ဖွင့်ရန် လျှို့ဝှက် PIN နံပါတ် ၄ လုံး ရိုက်ထည့်ပါ';
-        document.getElementById('pinInputWrap').classList.remove('hidden');
+      if (mine.length === 0) {
+        listBox.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">သင် Link ထုတ်ထားသော File မရှိသေးပါ။</div>`;
+        return;
       }
+
+      listBox.innerHTML = mine.map(item => {
+        const isApproved = item.status === "approved";
+        const isRejected = item.status === "rejected";
+        const openHref = isHttpHosted ? `/p/${item.id}` : `view.html?id=${item.id}`;
+        return `
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="font-bold text-slate-900">${item.title}</h3>
+                ${isApproved
+                  ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">✅ Approved (အသုံးပြုနိုင်ပါပြီ)</span>`
+                  : isRejected
+                  ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-700">❌ Rejected</span>`
+                  : `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">⏳ Telegram Approval စောင့်ဆိုင်းနေသည်</span>`
+                }
+              </div>
+              <p class="text-xs text-slate-500">တင်ချိန်: ${item.createdAt} • Account: ${item.userEmail}</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${isApproved ? `
+                <input type="text" readonly value="${item.publicUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-52 sm:w-64 text-slate-700" />
+                <button onclick="copyLink('${item.publicUrl}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
+                <a href="${openHref}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
+              ` : `
+                <span class="text-xs text-slate-400 italic">Owner Approve ပေးမှ Link ပေါ်လာပါမည်</span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function openEnvelope() {
-      if (!loadedCard) return;
+    window.copyLink = function (url) {
+      navigator.clipboard.writeText(url);
+      showToast("Link ကို Copy ကူးပြီးပါပြီ!");
+    };
 
-      if (loadedCard.pin) {
-        const entered = document.getElementById('unlockPin').value.trim();
-        if (entered !== loadedCard.pin) {
-          document.getElementById('pinError').innerText = 'PIN နံပါတ် မှားယွင်းနေပါသည် ❌';
-          return;
+    // =========================================================================
+    // 6. OWNER UPLOAD, DELETE & APPROVAL QUEUE
+    // =========================================================================
+    window.handleOwnerFileUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById("tpl-code").value = e.target.result;
+        if (!document.getElementById("tpl-title").value) {
+          document.getElementById("tpl-title").value = file.name.replace(/\.html?$/i, "");
         }
+        showToast("HTML File ဖတ်ပြီးပါပြီ!");
+      };
+      reader.readAsText(file);
+    };
+
+    window.uploadOwnerTemplate = async function () {
+      const title = document.getElementById("tpl-title").value.trim();
+      const description = document.getElementById("tpl-desc").value.trim();
+      const demoUrl = document.getElementById("tpl-demo-url").value.trim();
+      const html = document.getElementById("tpl-code").value.trim();
+
+      if (!title || !html) {
+        alert("Template အမည်နှင့် HTML Code ထည့်သွင်းပေးပါ။");
+        return;
       }
 
-      document.getElementById('lockScreen').classList.add('hidden');
-      document.getElementById('cardContent').classList.remove('hidden');
+      const tplData = {
+        title,
+        description,
+        demoUrl: demoUrl || "",
+        html,
+        createdAt: Date.now()
+      };
 
-      document.getElementById('toLabel').innerText = `To: ${loadedCard.receiver_name}`;
-      document.getElementById('viewTitle').innerText = loadedCard.title;
-      document.getElementById('viewSender').innerText = `— ${loadedCard.sender_name}`;
-
-      // Typewriter effect for message
-      const msgEl = document.getElementById('viewMessage');
-      const text = loadedCard.message;
-      let idx = 0;
-      msgEl.innerText = '';
-      const timer = setInterval(() => {
-        msgEl.textContent += text.charAt(idx);
-        idx++;
-        if (idx >= text.length) clearInterval(timer);
-      }, 25);
-
-      // Render photos from 'love-memories'
-      const gallery = document.getElementById('photoGallery');
-      gallery.innerHTML = '';
-      if (Array.isArray(loadedCard.photos) && loadedCard.photos.length > 0) {
-        loadedCard.photos.forEach(url => {
-          const div = document.createElement('div');
-          div.className = 'polaroid';
-          div.innerHTML = `<img src="${url}" alt="Memory" loading="lazy" />`;
-          gallery.appendChild(div);
-        });
+      if (isProduction) {
+        await fs.addDoc(fs.collection(db, "templates"), tplData);
+      } else {
+        templates.unshift({ id: "tpl-" + Date.now().toString(36), ...tplData });
+        saveLocal();
       }
+
+      document.getElementById("tpl-title").value = "";
+      document.getElementById("tpl-desc").value = "";
+      document.getElementById("tpl-demo-url").value = "";
+      document.getElementById("tpl-code").value = "";
+      switchTab("gallery");
+      showToast("Owner Template အသစ်ကို Upload တင်ပြီးပါပြီ!");
+    };
+
+    window.deleteOwnerTemplate = async function (tplId) {
+      if (!confirm("ဤ Template ကို ဖျက်ရန် သေချာပါသလား?")) return;
+      if (isProduction) {
+        await fs.deleteDoc(fs.doc(db, "templates", tplId));
+      } else {
+        templates = templates.filter(t => t.id !== tplId);
+        saveLocal();
+        renderAll();
+      }
+      showToast("Template ကို ဖျက်လိုက်ပါပြီ");
+    };
+
+    function renderOwnerTemplates() {
+      const list = document.getElementById("owner-templates-list");
+      list.innerHTML = templates.map(tpl => `
+        <div class="py-3 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">${tpl.title}</div>
+            <div class="text-xs text-slate-500">${tpl.demoUrl || "Auto Demo Link"}</div>
+          </div>
+          <button onclick="deleteOwnerTemplate('${tpl.id}')" class="px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
+            ဖျက်မည်
+          </button>
+        </div>
+      `).join("");
     }
 
-    initApp();
+    window.previewSubmittedHtml = function (projectId) {
+      const req = userRequests.find(r => r.id === projectId);
+      if (!req) return;
+      const win = window.open("", "_blank");
+      win.document.write(req.html);
+      win.document.close();
+    };
+
+    function renderApprovalQueue() {
+      const box = document.getElementById("approval-queue-list");
+      if (userRequests.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400 py-6 text-center">Approve စောင့်နေသော Request မရှိသေးပါ။</div>`;
+        return;
+      }
+      box.innerHTML = userRequests.map(req => `
+        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">${req.title}</div>
+            <div class="text-xs text-slate-500">User: ${req.userEmail} • Status: <strong class="uppercase">${req.status}</strong></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="previewSubmittedHtml('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg">
+              👁️ ကြည့်မည်
+            </button>
+            <button onclick="setRequestStatus('${req.id}', 'approved')" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">
+              ✅ Approve
+            </button>
+            <button onclick="setRequestStatus('${req.id}', 'rejected')" class="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg">
+              ❌ Reject
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderAuth();
+      renderTemplates();
+      renderMyLinks();
+      renderApprovalQueue();
+      renderOwnerTemplates();
+    }
+
+    document.getElementById("html-editor").value = activeTemplate.html;
+    updatePreview();
+    renderAll();
   </script>
 </body>
 </html>
