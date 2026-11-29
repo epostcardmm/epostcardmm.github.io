@@ -9,7 +9,6 @@
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    /* Guarantee desktop top bar always renders on PC (>= 768px) while preserving responsive utilities */
     @media (min-width: 768px) {
       #desktop-nav { display: flex !important; }
       #mobile-nav { display: none !important; }
@@ -44,14 +43,12 @@
         <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
         </button>
-        <!-- Hidden for regular users; visible ONLY for Owner account -->
         <button type="button" onclick="switchTab('owner')" id="nav-owner" class="hidden whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           Owner Panel
         </button>
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
-        <!-- Visible ONLY for Owner account -->
         <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
           👑 Admin
         </span>
@@ -85,7 +82,6 @@
       <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 text-xs py-1.5 px-2 rounded bg-indigo-50 text-indigo-700 font-medium">Templates</button>
       <button type="button" id="mnav-editor" onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Customize</button>
       <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">My Links</button>
-      <!-- Hidden for regular users; visible ONLY for Owner account -->
       <button type="button" id="mnav-owner" onclick="switchTab('owner')" class="hidden flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Owner</button>
     </div>
   </header>
@@ -100,7 +96,6 @@
           <h2 class="text-lg font-bold text-slate-900">အသင့်သုံး Template များ</h2>
           <p class="text-sm text-slate-500 mt-0.5">Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
         </div>
-        <!-- Hidden for regular users; visible ONLY for Owner account -->
         <button type="button" id="btn-gallery-owner" onclick="switchTab('owner')" class="hidden self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
           + Owner Template တင်ရန်
         </button>
@@ -115,22 +110,25 @@
         <div class="flex flex-wrap items-center gap-3 flex-1">
           <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - My Shop Bio Link)"
             class="w-full sm:w-72 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <span id="editing-template-label" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Template: Default</span>
-          <span id="editing-template-price" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">ဈေးနှုန်း: 3,000 MMK</span>
+          <span id="editing-template-label" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Template မရွေးရသေးပါ</span>
+          <span id="editing-template-price" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">-</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <button type="button" id="btn-cancel-edit" onclick="cancelEditProject()" class="hidden px-3.5 py-2 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition">
+            ✕ မပြင်တော့ပါ
+          </button>
+          <button type="button" id="btn-reset-original" onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
             မူလအတိုင်း ပြန်ထားမည်
           </button>
-          <button type="button" id="btn-request-link" onclick="openPaymentModal()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
+          <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
             🔗 Link ထုတ်မည်
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[70vh]">
-        <!-- Visual Form Editor (Hidden automatically for self-editable templates like ZZ.html) -->
+        <!-- Visual Form Editor -->
         <div id="editor-sidebar" class="lg:col-span-5 bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
@@ -161,7 +159,7 @@
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
         <p id="mylinks-subtitle" class="text-sm text-slate-500 mt-1">
-          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။
+          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ ထုတ်ပြီးသား Link များကို <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
         </p>
       </div>
 
@@ -240,7 +238,7 @@
             <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">Approval Queue & Payment Slips</h2>
-                <p class="text-xs text-slate-500 mt-0.5">User ပို့ထားသော Payment Screenshot ကို စစ်ဆေးပြီး Approve ပေးပါ။</p>
+                <p class="text-xs text-slate-500 mt-0.5">User ပို့ထားသော Payment Screenshot နှင့် အချိန်များကို စစ်ဆေးပြီး Approve ပေးပါ။</p>
               </div>
               <span class="px-2.5 py-1 text-xs font-medium bg-sky-100 text-sky-800 rounded-full">Live Sync</span>
             </div>
@@ -409,7 +407,7 @@
           <button type="button" onclick="closeAdminSlipModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs">✕</button>
         </div>
         <div class="p-4 space-y-3">
-          <div id="admin-slip-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200"></div>
+          <div id="admin-slip-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1"></div>
           <div class="bg-slate-100 rounded-xl p-2 flex items-center justify-center max-h-[60vh] overflow-auto">
             <img id="admin-slip-img" src="" alt="Payment Slip" class="max-h-[55vh] w-auto rounded-lg object-contain" />
           </div>
@@ -424,6 +422,7 @@
 
   <script>
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
@@ -433,52 +432,22 @@
       appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
     };
 
-    const DEFAULT_TEMPLATES = [
-      {
-        id: "tpl-bio-link",
-        title: "Personal Bio & Social Links Card",
-        description: "Creator များနှင့် Online Shop များအတွက် Link-in-Bio Template",
-        price: 3000,
-        demoUrl: "",
-        html: `<!DOCTYPE html>
-<html lang="my">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Bio Link</title>
-  <style>
-    body { font-family: sans-serif; background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-    .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 32px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
-    .avatar { width: 84px; height: 84px; border-radius: 50%; background: #818cf8; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p { margin: 0 0 22px; color: #c7d2fe; font-size: 14px; }
-    .btn { display: block; background: white; color: #1e1b4b; text-decoration: none; padding: 13px; border-radius: 12px; font-weight: bold; margin-bottom: 12px; transition: 0.2s; }
-    .btn:hover { transform: translateY(-2px); background: #e0e7ff; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="avatar" data-editable="Logo စာလုံး (၁ လုံး)">A</div>
-    <h1 data-editable="အမည် / ဆိုင်အမည်">Aung Kyaw Moe</h1>
-    <p data-editable="မိတ်ဆက်စာသား">Digital Creator & Online Shop Owner</p>
-    <a class="btn" data-editable="ခလုတ် (၁)" href="https://t.me/username" target="_blank">Telegram မှ ဆက်သွယ်ရန်</a>
-    <a class="btn" data-editable="ခလုတ် (၂)" href="https://facebook.com" target="_blank">Facebook Page ကြည့်ရန်</a>
-    <a class="btn" data-editable="ခလုတ် (၃)" href="tel:+95900000000">ဖုန်းဆက်ရန်</a>
-  </div>
-</body>
-</html>`
-      }
-    ];
-
     let auth = null;
     let db = null;
     let fs = {};
     let firebaseReady = false;
 
     let currentUser = JSON.parse(localStorage.getItem("ts_user") || "null");
-    let templates = JSON.parse(localStorage.getItem("ts_templates") || "null") || DEFAULT_TEMPLATES;
+
+    // No hardcoded default templates; remove legacy default template if cached
+    let cachedTemplates = JSON.parse(localStorage.getItem("ts_templates") || "null");
+    let templates = Array.isArray(cachedTemplates)
+      ? cachedTemplates.filter(t => t && t.id !== "tpl-bio-link")
+      : [];
+
     let userRequests = JSON.parse(localStorage.getItem("ts_requests") || "[]");
-    let activeTemplate = templates[0];
+    let activeTemplate = templates[0] || null;
+    let editingProjectId = null; // Non-null when re-editing an already generated link within 24h
     let workingDoc = null;
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
@@ -488,6 +457,77 @@
       const num = Number(price || 0);
       if (num <= 0) return "အခမဲ့ (Free)";
       return num.toLocaleString("en-US") + " MMK";
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return "-";
+      const d = typeof ts === "number" ? new Date(ts) : new Date(ts);
+      if (isNaN(d.getTime())) return String(ts);
+      return d.toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function formatRelativeTime(tsMs) {
+      const num = Number(tsMs || 0);
+      if (!num) return "";
+      const diffSec = Math.max(0, Math.floor((Date.now() - num) / 1000));
+      if (diffSec < 60) return "ယခုလေးတင်";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} မိနစ်အကြာက`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} နာရီအကြာက`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay} ရက်အကြာက`;
+    }
+
+    function getEditWindowStatus(item) {
+      if (!item) {
+        return { canEdit: false, remainingMs: 0, remainingText: "Edit ပိတ်ထားပါသည်", deadlineText: "" };
+      }
+      if (item.status === "rejected") {
+        return { canEdit: false, remainingMs: 0, remainingText: "Rejected ဖြစ်ထားပါသည်", deadlineText: "" };
+      }
+      let baseMs = Number(item.approvedAtMs || item.createdAtMs || 0);
+      if (!baseMs) {
+        const parsed = Date.parse(item.approvedAt || item.createdAt || "");
+        if (parsed && !isNaN(parsed)) baseMs = parsed;
+      }
+      if (!baseMs) {
+        return { canEdit: false, remainingMs: 0, remainingText: "24 နာရီပြည့်ပြီး", deadlineText: "" };
+      }
+
+      const deadlineMs = baseMs + TWENTY_FOUR_HOURS_MS;
+      const remainingMs = deadlineMs - Date.now();
+      const deadlineText = formatDateTime(deadlineMs);
+
+      if (remainingMs <= 0) {
+        return {
+          canEdit: false,
+          remainingMs: 0,
+          remainingText: "24 နာရီပြည့်ပြီး (Edit မရတော့ပါ)",
+          deadlineText
+        };
+      }
+
+      const totalMinutes = Math.floor(remainingMs / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      const remainingText = hours > 0
+        ? `${hours} နာရီ ${minutes} မိနစ် ကျန်သေးသည်`
+        : `${Math.max(1, minutes)} မိနစ် ကျန်သေးသည်`;
+
+      return {
+        canEdit: true,
+        remainingMs,
+        remainingText,
+        deadlineText
+      };
     }
 
     function getBaseUrl() {
@@ -510,7 +550,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 4000);
+      setTimeout(() => t.classList.add("hidden"), 4200);
     }
 
     function copyTextSafe(text) {
@@ -540,7 +580,6 @@
     }
 
     function switchTab(tabName) {
-      // Block regular users or logged-out visitors from accessing Owner tab
       if (tabName === "owner" && !isOwnerUser()) {
         tabName = "gallery";
       }
@@ -615,6 +654,7 @@
         await fs.signOut(auth);
       }
       currentUser = null;
+      editingProjectId = null;
       saveLocal();
       if (currentTab === "owner") {
         switchTab("gallery");
@@ -636,15 +676,40 @@
     }
 
     function buildVisualEditor(htmlString) {
-      const parser = new DOMParser();
-      workingDoc = parser.parseFromString(htmlString, "text/html");
       const container = document.getElementById("visual-fields-container");
       const sidebar = document.getElementById("editor-sidebar");
       const previewCol = document.getElementById("editor-preview-col");
       const previewLabel = document.getElementById("preview-bar-label");
+      const previewFrame = document.getElementById("live-preview");
+
+      if (!htmlString) {
+        workingDoc = null;
+        if (sidebar) sidebar.classList.remove("hidden");
+        if (previewCol) {
+          previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
+          previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
+        }
+        if (previewLabel) {
+          previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
+        }
+        container.innerHTML = `
+          <div class="p-6 text-center space-y-3">
+            <div class="text-3xl">🎨</div>
+            <div class="text-sm font-bold text-slate-800">Template တစ်ခုကို အရင်ရွေးချယ်ပါ</div>
+            <p class="text-xs text-slate-500">Templates များ Tab သို့သွား၍ မိမိအသုံးပြုလိုသော Template ကို ရွေးချယ်ပြီး ပြင်ဆင်နိုင်ပါသည်။</p>
+            <button type="button" onclick="switchTab('gallery')" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+              Templates များ ကြည့်မည်
+            </button>
+          </div>
+        `;
+        previewFrame.srcdoc = `<!DOCTYPE html><html lang="my"><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#64748b;text-align:center;padding:24px;"><div><div style="font-size:32px;margin-bottom:8px;">✨</div><div style="font-weight:600;color:#334155;">Template တစ်ခုကို အရင်ရွေးချယ်ပေးပါ</div></div></body></html>`;
+        return;
+      }
+
+      const parser = new DOMParser();
+      workingDoc = parser.parseFromString(htmlString, "text/html");
       container.innerHTML = "";
 
-      // Check if the uploaded template is self-editable (e.g., ZZ.html)
       const isSelfEditable = workingDoc.documentElement.getAttribute("data-self-editable") === "true";
       if (isSelfEditable) {
         if (sidebar) sidebar.classList.add("hidden");
@@ -653,7 +718,9 @@
           previewCol.classList.add("lg:col-span-12", "min-h-[82vh]");
         }
         if (previewLabel) {
-          previewLabel.textContent = "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်ပြီး အပေါ်မှ Link ထုတ်မည် ကိုနှိပ်ပါ)";
+          previewLabel.textContent = editingProjectId
+            ? "Direct Interactive Editor (ပြင်ဆင်ပြီးပါက အပေါ်မှ Save ခလုတ်ကို နှိပ်ပါ)"
+            : "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်ပြီး အပေါ်မှ Link ထုတ်မည် ကိုနှိပ်ပါ)";
         }
         syncWorkingDocToPreview();
         return;
@@ -804,7 +871,6 @@
     }
 
     function getCompiledHtml() {
-      // If using a self-editable template (like ZZ.html), fetch its clean standalone HTML output
       const frame = document.getElementById("live-preview");
       if (frame && frame.contentWindow && typeof frame.contentWindow.getSelfEditedHTML === "function") {
         return frame.contentWindow.getSelfEditedHTML();
@@ -823,10 +889,50 @@
     }
 
     function updateEditorHeaderInfo() {
-      if (!activeTemplate) return;
-      document.getElementById("editing-template-label").textContent = "Template: " + activeTemplate.title;
+      const labelEl = document.getElementById("editing-template-label");
       const priceEl = document.getElementById("editing-template-price");
       const reqBtn = document.getElementById("btn-request-link");
+      const cancelBtn = document.getElementById("btn-cancel-edit");
+      const resetBtn = document.getElementById("btn-reset-original");
+
+      // Mode 1: Re-editing an existing generated link (within 24h)
+      if (editingProjectId) {
+        const existing = userRequests.find(r => r.id === editingProjectId);
+        const editInfo = getEditWindowStatus(existing);
+        labelEl.textContent = "✏️ Link ပြန်ပြင်နေသည်: " + (existing?.templateTitle || existing?.title || "Saved Link");
+        labelEl.className = "text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-md";
+
+        priceEl.textContent = "⏳ " + editInfo.remainingText;
+        priceEl.className = "text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md";
+
+        reqBtn.disabled = false;
+        reqBtn.textContent = "💾 Save (ပြင်ပြီးသား သိမ်းမည်)";
+        reqBtn.className = "px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition";
+
+        if (cancelBtn) cancelBtn.classList.remove("hidden");
+        if (resetBtn) resetBtn.classList.toggle("hidden", !activeTemplate);
+        return;
+      }
+
+      if (cancelBtn) cancelBtn.classList.add("hidden");
+      if (resetBtn) resetBtn.classList.remove("hidden");
+
+      // Mode 2: No template chosen yet
+      if (!activeTemplate) {
+        labelEl.textContent = "Template မရွေးရသေးပါ";
+        labelEl.className = "text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md";
+        priceEl.textContent = "-";
+        priceEl.className = "text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md";
+        reqBtn.disabled = true;
+        reqBtn.textContent = "🔗 Link ထုတ်မည်";
+        reqBtn.className = "px-4 py-2 text-sm font-semibold text-white bg-slate-400 cursor-not-allowed rounded-lg transition";
+        return;
+      }
+
+      // Mode 3: Creating a brand-new link from activeTemplate
+      reqBtn.disabled = false;
+      labelEl.textContent = "Template: " + activeTemplate.title;
+      labelEl.className = "text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md";
 
       if (isOwnerUser()) {
         priceEl.textContent = "👑 Admin Free (အခမဲ့)";
@@ -844,8 +950,8 @@
     function useTemplate(tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
+      editingProjectId = null;
       activeTemplate = tpl;
-      // Clear any previous self-editable draft so each newly selected template starts clean
       localStorage.removeItem("liquid_glass_social_card_v1");
       document.getElementById("project-title").value = tpl.title;
       updateEditorHeaderInfo();
@@ -857,11 +963,101 @@
     function reopenSavedProjectInEditor(projectId) {
       const req = userRequests.find(r => r.id === projectId);
       if (!req || !req.html) return;
+
+      const editInfo = getEditWindowStatus(req);
+      if (!editInfo.canEdit) {
+        alert("ဤ Link သည် ၂၄ နာရီ ကျော်လွန်သွားပြီဖြစ်သောကြောင့် ပြန်လည်ပြင်ဆင် (Edit) ၍ မရတော့ပါ။");
+        renderMyLinks();
+        return;
+      }
+
+      editingProjectId = req.id;
+
+      // Match original template if still available in gallery
+      const matchedTpl = templates.find(t => (req.templateId && t.id === req.templateId) || (req.templateTitle && t.title === req.templateTitle));
+      if (matchedTpl) {
+        activeTemplate = matchedTpl;
+      }
+
       document.getElementById("project-title").value = req.title || "Untitled Page";
       updateEditorHeaderInfo();
       buildVisualEditor(req.html);
       switchTab("editor");
-      showToast("သိမ်းထားသော Page ကို ပြန်လည်ပြင်ဆင်နိုင်ပါပြီ");
+      showToast(`ပြင်ဆင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ (${editInfo.remainingText})`);
+    }
+
+    function cancelEditProject() {
+      editingProjectId = null;
+      updateEditorHeaderInfo();
+      switchTab("mylinks");
+      showToast("ပြင်ဆင်မှုကို ပယ်ဖျက်လိုက်ပါပြီ");
+    }
+
+    function handlePrimaryEditorAction() {
+      if (editingProjectId) {
+        saveEditedProject();
+      } else {
+        openPaymentModal();
+      }
+    }
+
+    async function saveEditedProject() {
+      if (!editingProjectId) return;
+      const req = userRequests.find(r => r.id === editingProjectId);
+      if (!req) {
+        editingProjectId = null;
+        return;
+      }
+
+      const editInfo = getEditWindowStatus(req);
+      if (!editInfo.canEdit) {
+        alert("၂၄ နာရီ ကျော်လွန်သွားပြီဖြစ်သောကြောင့် Save လုပ်၍ မရတော့ပါ။");
+        editingProjectId = null;
+        switchTab("mylinks");
+        return;
+      }
+
+      const mainBtn = document.getElementById("btn-request-link");
+      if (mainBtn) {
+        mainBtn.disabled = true;
+        mainBtn.textContent = "Save လုပ်နေပါသည်...";
+      }
+
+      try {
+        const updatedTitle = document.getElementById("project-title").value.trim() || req.title || "Untitled Page";
+        const updatedHtml = getCompiledHtml();
+        const nowMs = Date.now();
+        const nowFormatted = formatDateTime(nowMs);
+
+        if (firebaseReady) {
+          await fs.updateDoc(fs.doc(db, "user_projects", editingProjectId), {
+            title: updatedTitle,
+            html: updatedHtml,
+            updatedAt: nowFormatted,
+            updatedAtMs: nowMs
+          });
+        } else {
+          const idx = userRequests.findIndex(r => r.id === editingProjectId);
+          if (idx !== -1) {
+            userRequests[idx].title = updatedTitle;
+            userRequests[idx].html = updatedHtml;
+            userRequests[idx].updatedAt = nowFormatted;
+            userRequests[idx].updatedAtMs = nowMs;
+            saveLocal();
+          }
+        }
+
+        editingProjectId = null;
+        switchTab("mylinks");
+        showToast("✅ ပြင်ဆင်မှုများကို Save လုပ်ပြီးပါပြီ! လက်ရှိ Link ထဲတွင် ပြင်ပြီးသားအတိုင်း ပြောင်းလဲသွားပါပြီ။");
+      } catch (err) {
+        alert("Save Error: " + err.message);
+      } finally {
+        if (mainBtn) {
+          mainBtn.disabled = false;
+          updateEditorHeaderInfo();
+        }
+      }
     }
 
     function resetToOriginal() {
@@ -872,20 +1068,30 @@
     }
 
     function openPreviewNewTab() {
+      const html = getCompiledHtml();
+      if (!html) {
+        showToast("Template တစ်ခုကို အရင်ရွေးချယ်ပါ");
+        return;
+      }
       const win = window.open("", "_blank");
-      win.document.write(getCompiledHtml());
+      win.document.write(html);
       win.document.close();
     }
 
     // --- PAYMENT MODAL & INSTANT ADMIN FREE LINK ---
     async function openPaymentModal() {
+      if (!activeTemplate) {
+        showToast("Template တစ်ခုကို အရင်ရွေးချယ်ပါ");
+        switchTab("gallery");
+        return;
+      }
+
       if (!currentUser) {
         showToast("Link ထုတ်ရန် Gmail အကောင့်ဖြင့် အရင် Login ဝင်ပေးပါ");
         await loginWithGoogle();
         if (!currentUser) return;
       }
 
-      // Admin / Owner account gets Free Link immediately without payment or approval wait
       if (isOwnerUser()) {
         selectedPaymentScreenshot = "";
         await submitLinkRequest(0, "", true);
@@ -1007,10 +1213,13 @@
         const basePath = getBaseUrl();
         const publicUrl = `${basePath}view.html?id=${projectId}`;
         const previewUrl = `${basePath}view.html?id=${projectId}&preview=1`;
+        const nowMs = Date.now();
+        const nowFormatted = formatDateTime(nowMs);
 
         const newReq = {
           id: projectId,
           title,
+          templateId: activeTemplate?.id || "",
           templateTitle: activeTemplate?.title || "",
           price: isAdminFree ? 0 : Number(price || 0),
           paymentScreenshot: isAdminFree ? "" : (paymentScreenshot || ""),
@@ -1020,10 +1229,11 @@
           userName: currentUser.name,
           userUid: currentUser.uid,
           status: isAdminFree ? "approved" : "pending",
-          approvedAt: isAdminFree ? new Date().toISOString() : "",
+          approvedAt: isAdminFree ? nowFormatted : "",
+          approvedAtMs: isAdminFree ? nowMs : 0,
           publicUrl,
-          createdAt: new Date().toLocaleString(),
-          createdAtMs: Date.now()
+          createdAt: nowFormatted,
+          createdAtMs: nowMs
         };
 
         if (firebaseReady) {
@@ -1077,15 +1287,27 @@
 
     async function setRequestStatus(projectId, newStatus) {
       if (!isOwnerUser()) return;
+      const nowMs = Date.now();
+      const nowFormatted = formatDateTime(nowMs);
+      const updatePayload = {
+        status: newStatus,
+        actionedAt: nowFormatted,
+        actionedAtMs: nowMs
+      };
+      if (newStatus === "approved") {
+        updatePayload.approvedAt = nowFormatted;
+        updatePayload.approvedAtMs = nowMs;
+      } else if (newStatus === "rejected") {
+        updatePayload.rejectedAt = nowFormatted;
+        updatePayload.rejectedAtMs = nowMs;
+      }
+
       if (firebaseReady) {
-        await fs.updateDoc(fs.doc(db, "user_projects", projectId), {
-          status: newStatus,
-          approvedAt: new Date().toISOString()
-        });
+        await fs.updateDoc(fs.doc(db, "user_projects", projectId), updatePayload);
       } else {
         const idx = userRequests.findIndex(r => r.id === projectId);
         if (idx !== -1) {
-          userRequests[idx].status = newStatus;
+          Object.assign(userRequests[idx], updatePayload);
           saveLocal();
           renderAll();
         }
@@ -1157,7 +1379,12 @@
         if (firebaseReady) {
           await fs.addDoc(fs.collection(db, "templates"), tplData);
         } else {
-          templates.unshift({ id: "tpl-" + Date.now().toString(36), ...tplData });
+          const newTpl = { id: "tpl-" + Date.now().toString(36), ...tplData };
+          templates.unshift(newTpl);
+          if (!activeTemplate) {
+            activeTemplate = newTpl;
+            buildVisualEditor(activeTemplate.html);
+          }
           saveLocal();
         }
 
@@ -1202,6 +1429,10 @@
         await fs.deleteDoc(fs.doc(db, "templates", tplId));
       } else {
         templates = templates.filter(t => t.id !== tplId);
+        if (activeTemplate && activeTemplate.id === tplId) {
+          activeTemplate = templates[0] || null;
+          buildVisualEditor(activeTemplate ? activeTemplate.html : "");
+        }
         saveLocal();
         renderAll();
       }
@@ -1224,10 +1455,17 @@
         showToast("ဤ Request အတွက် Payment Screenshot မရှိပါ");
         return;
       }
+      const submittedTime = req.createdAtMs ? formatDateTime(req.createdAtMs) : (req.createdAt || "-");
+      const approvedTime = req.approvedAtMs ? formatDateTime(req.approvedAtMs) : (req.approvedAt || "");
+      const rejectedTime = req.rejectedAtMs ? formatDateTime(req.rejectedAtMs) : (req.rejectedAt || "");
+
       document.getElementById("admin-slip-info").innerHTML = `
         <div class="font-bold text-slate-900 text-sm">${req.title}</div>
-        <div class="mt-1">User: <strong>${req.userEmail}</strong></div>
-        <div>ကျသင့်ငွေ: <strong class="text-emerald-700">${formatPriceMMK(req.price)}</strong> • တင်ချိန်: ${req.createdAt}</div>
+        <div>User: <strong>${req.userEmail}</strong></div>
+        <div>ကျသင့်ငွေ: <strong class="text-emerald-700">${formatPriceMMK(req.price)}</strong></div>
+        <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong></div>
+        ${approvedTime ? `<div class="text-emerald-700">✅ Approve လုပ်ချိန်: <strong>${approvedTime}</strong></div>` : ""}
+        ${rejectedTime ? `<div class="text-red-700">❌ Reject လုပ်ချိန်: <strong>${rejectedTime}</strong></div>` : ""}
       `;
       document.getElementById("admin-slip-img").src = req.paymentScreenshot;
       document.getElementById("admin-slip-actions").innerHTML = `
@@ -1267,14 +1505,12 @@
       }
 
       if (isOwnerUser()) {
-        // Show Owner UI elements ONLY for Owner account
         navOwner.classList.remove("hidden");
         mnavOwner.classList.remove("hidden");
         galleryOwnerBtn.classList.remove("hidden");
         ownerPill.classList.remove("hidden");
         workEl.classList.remove("hidden");
       } else {
-        // Strictly hide ALL Owner UI elements for regular User accounts & logged-out visitors
         navOwner.classList.add("hidden");
         mnavOwner.classList.add("hidden");
         galleryOwnerBtn.classList.add("hidden");
@@ -1288,6 +1524,22 @@
       const grid = document.getElementById("templates-grid");
       const basePath = getBaseUrl();
       const adminMode = isOwnerUser();
+
+      if (templates.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-12 rounded-xl border border-dashed border-slate-300 text-center space-y-3">
+            <div class="text-4xl">📂</div>
+            <h3 class="text-base font-bold text-slate-800">Template များ မတင်ရသေးပါ</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">လက်ရှိတွင် အသင့်သုံး Template များ မရှိသေးပါ။ Owner မှ Template အသစ်များ တင်ပေးပါမည်။</p>
+            ${adminMode ? `
+              <button type="button" onclick="switchTab('owner')" class="mt-2 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+                + Owner Template အသစ်တင်ရန်
+              </button>
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
 
       grid.innerHTML = templates.map((tpl, idx) => {
         const autoDemo = `${basePath}view.html?demo=${tpl.id}`;
@@ -1340,7 +1592,7 @@
       if (isOwnerUser()) {
         subtitle.innerHTML = `👑 <strong>Admin Account</strong> ဖြစ်သောကြောင့် ထုတ်ယူထားသော Link များအားလုံးကို Free ဖြင့် တစ်ခါတည်း အသုံးပြုနိုင်ပါသည်။`;
       } else {
-        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။`;
+        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ ထုတ်ပြီးသား Link များကို <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။`;
       }
 
       if (!currentUser) {
@@ -1364,10 +1616,13 @@
         const isRejected = item.status === "rejected";
         const linkUrl = `${basePath}view.html?id=${item.id}`;
         const priceBadge = item.isAdminFree ? "👑 Admin Free" : formatPriceMMK(item.price);
+        const editInfo = getEditWindowStatus(item);
+        const submittedStr = item.createdAtMs ? formatDateTime(item.createdAtMs) : (item.createdAt || "-");
+
         return `
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-bold text-slate-900">${item.title}</h3>
                 <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${item.isAdminFree ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${priceBadge}</span>
                 ${isApproved
@@ -1377,20 +1632,35 @@
                   : `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">⏳ ငွေလွှဲစစ်ဆေးနေသည်</span>`
                 }
               </div>
-              <p class="text-xs text-slate-500">တင်ချိန်: ${item.createdAt} • Account: ${item.userEmail}</p>
+
+              <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>🕒 တင်ချိန်: ${submittedStr}</span>
+                ${item.updatedAt ? `<span class="text-indigo-600 font-medium">• ✏️ ပြင်ဆင်ချိန်: ${item.updatedAt}</span>` : ""}
+              </div>
+
+              <div>
+                ${editInfo.canEdit
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">⏳ Edit ရန်: ${editInfo.remainingText} (${editInfo.deadlineText} အထိ)</span>`
+                  : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500">🔒 ${editInfo.remainingText}</span>`
+                }
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="reopenSavedProjectInEditor('${item.id}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100">
-                ✏️ ပြန်ပြင်မည်
-              </button>
+              ${editInfo.canEdit ? `
+                <button type="button" onclick="reopenSavedProjectInEditor('${item.id}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100">
+                  ✏️ ပြန်ပြင်မည်
+                </button>
+              ` : ""}
+
               ${isApproved ? `
-                <input type="text" readonly value="${linkUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-48 sm:w-60 text-slate-700" />
+                <input type="text" readonly value="${linkUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-44 sm:w-56 text-slate-700" />
                 <button type="button" onclick="copyLink('${linkUrl}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
                 <a href="${linkUrl}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
               ` : `
                 <span class="text-xs text-slate-400 italic">Admin မှ Payment စစ်ပြီး Approve ပေးပါမည်</span>
               `}
+
               ${isOwnerUser() ? `
                 <button type="button" onclick="deleteSavedProject('${item.id}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
                   ဖျက်မည်
@@ -1405,6 +1675,10 @@
     function renderOwnerTemplates() {
       if (!isOwnerUser()) return;
       const list = document.getElementById("owner-templates-list");
+      if (templates.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">Template များ မတင်ရသေးပါ။</div>`;
+        return;
+      }
       list.innerHTML = templates.map(tpl => `
         <div class="py-3 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1433,49 +1707,82 @@
         box.innerHTML = `<div class="text-xs text-slate-400 py-6 text-center">Approve စောင့်နေသော Request မရှိသေးပါ။</div>`;
         return;
       }
-      box.innerHTML = userRequests.map(req => `
-        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-semibold text-slate-800">${req.title}</span>
-                ${req.isAdminFree
-                  ? `<span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-900">👑 Admin Free</span>`
-                  : `<span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">💰 ${formatPriceMMK(req.price)}</span>`
-                }
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">User: ${req.userEmail} • Status: <strong class="uppercase">${req.status}</strong></div>
-            </div>
+      box.innerHTML = userRequests.map(req => {
+        const submittedTime = req.createdAtMs ? formatDateTime(req.createdAtMs) : (req.createdAt || "-");
+        const submittedRel = formatRelativeTime(req.createdAtMs);
+        const approvedTime = req.approvedAtMs ? formatDateTime(req.approvedAtMs) : (req.approvedAt || "");
+        const rejectedTime = req.rejectedAtMs ? formatDateTime(req.rejectedAtMs) : (req.rejectedAt || "");
+        const editInfo = getEditWindowStatus(req);
 
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${req.paymentScreenshot ? `
-                <button type="button" onclick="openAdminSlipModal('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-100 border border-amber-300 hover:bg-amber-200 text-amber-900 rounded-lg">
-                  🧾 Payment Slip
+        return `
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold text-slate-800">${req.title}</span>
+                  ${req.isAdminFree
+                    ? `<span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-900">👑 Admin Free</span>`
+                    : `<span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">💰 ${formatPriceMMK(req.price)}</span>`
+                  }
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded uppercase ${
+                    req.status === 'approved'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : req.status === 'rejected'
+                      ? 'bg-red-100 text-red-700'
+                      : 'bg-amber-100 text-amber-800'
+                  }">${req.status}</span>
+                </div>
+
+                <div class="text-xs text-slate-600">User: <strong>${req.userEmail}</strong></div>
+
+                <!-- Timestamps Box -->
+                <div class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-md border border-slate-200 space-y-0.5">
+                  <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong> ${submittedRel ? `<span class="text-slate-400">(${submittedRel})</span>` : ""}</div>
+                  ${req.status === "approved" && approvedTime ? `
+                    <div class="text-emerald-700">✅ Approve လုပ်ချိန်: <strong>${approvedTime}</strong></div>
+                  ` : ""}
+                  ${req.status === "rejected" && rejectedTime ? `
+                    <div class="text-red-700">❌ Reject လုပ်ချိန်: <strong>${rejectedTime}</strong></div>
+                  ` : ""}
+                  ${req.updatedAt ? `
+                    <div class="text-indigo-700">✏️ User ပြန်ပြင်ချိန်: <strong>${req.updatedAt}</strong></div>
+                  ` : ""}
+                  <div class="${editInfo.canEdit ? 'text-indigo-600' : 'text-slate-400'}">
+                    ⏳ 24h Edit: ${editInfo.remainingText}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                ${req.paymentScreenshot ? `
+                  <button type="button" onclick="openAdminSlipModal('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-100 border border-amber-300 hover:bg-amber-200 text-amber-900 rounded-lg">
+                    🧾 Payment Slip
+                  </button>
+                ` : ""}
+                <button type="button" onclick="previewSubmittedHtml('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg">
+                  👁️ Page ကြည့်မည်
                 </button>
-              ` : ""}
-              <button type="button" onclick="previewSubmittedHtml('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg">
-                👁️ Page ကြည့်မည်
-              </button>
-              <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">
-                ✅ Approve
-              </button>
-              <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg">
-                ❌ Reject
-              </button>
-            </div>
-          </div>
-
-          ${req.paymentScreenshot ? `
-            <div onclick="openAdminSlipModal('${req.id}')" class="cursor-pointer flex items-center gap-3 p-2 bg-white rounded-lg border border-slate-200 hover:border-indigo-400 transition">
-              <img src="${req.paymentScreenshot}" alt="Slip" class="w-12 h-12 rounded object-cover border border-slate-200 shrink-0" />
-              <div class="text-xs text-slate-600">
-                <div class="font-semibold text-slate-800">Payment Screenshot ပူးတွဲတင်ထားပါသည်</div>
-                <div class="text-[11px] text-indigo-600">ပုံအကြီးချဲ့ကြည့်ရန် နှိပ်ပါ ↗</div>
+                <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">
+                  ✅ Approve
+                </button>
+                <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg">
+                  ❌ Reject
+                </button>
               </div>
             </div>
-          ` : ""}
-        </div>
-      `).join("");
+
+            ${req.paymentScreenshot ? `
+              <div onclick="openAdminSlipModal('${req.id}')" class="cursor-pointer flex items-center gap-3 p-2 bg-white rounded-lg border border-slate-200 hover:border-indigo-400 transition">
+                <img src="${req.paymentScreenshot}" alt="Slip" class="w-12 h-12 rounded object-cover border border-slate-200 shrink-0" />
+                <div class="text-xs text-slate-600">
+                  <div class="font-semibold text-slate-800">Payment Screenshot ပူးတွဲတင်ထားပါသည်</div>
+                  <div class="text-[11px] text-indigo-600">ပုံအကြီးချဲ့ကြည့်ရန် နှိပ်ပါ ↗</div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
     }
 
     function renderAll() {
@@ -1501,6 +1808,7 @@
           .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
         renderMyLinks();
         renderApprovalQueue();
+        updateEditorHeaderInfo();
       });
     }
 
@@ -1522,9 +1830,17 @@
 
         const tplQuery = fs.query(fs.collection(db, "templates"), fs.orderBy("createdAt", "desc"));
         fs.onSnapshot(tplQuery, (snap) => {
-          const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          templates = list.length ? list : DEFAULT_TEMPLATES;
-          if (!activeTemplate && templates.length) activeTemplate = templates[0];
+          const list = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(t => t.id !== "tpl-bio-link");
+          templates = list;
+          if (!activeTemplate && templates.length && !editingProjectId) {
+            activeTemplate = templates[0];
+            buildVisualEditor(activeTemplate.html);
+          } else if (templates.length === 0 && !editingProjectId) {
+            activeTemplate = null;
+            buildVisualEditor("");
+          }
           renderTemplates();
           renderOwnerTemplates();
           updateEditorHeaderInfo();
@@ -1542,6 +1858,7 @@
           } else {
             currentUser = null;
             userRequests = [];
+            editingProjectId = null;
             if (unsubscribeProjects) unsubscribeProjects();
           }
           if (!isOwnerUser() && currentTab === "owner") {
@@ -1557,7 +1874,15 @@
       }
     }
 
-    buildVisualEditor(activeTemplate.html);
+    // Refresh 24-hour countdown timers every 30 seconds
+    setInterval(() => {
+      renderMyLinks();
+      renderApprovalQueue();
+      if (editingProjectId) updateEditorHeaderInfo();
+    }, 30000);
+
+    saveLocal();
+    buildVisualEditor(activeTemplate ? activeTemplate.html : "");
     renderAll();
     initFirebase();
   </script>
