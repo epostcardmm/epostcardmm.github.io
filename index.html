@@ -115,10 +115,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-cancel-edit" onclick="cancelEditProject()" class="hidden px-3.5 py-2 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition">
-            ✕ မပြင်တော့ပါ
-          </button>
-          <button type="button" id="btn-reset-original" onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <button type="button" onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
             မူလအတိုင်း ပြန်ထားမည်
           </button>
           <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
@@ -423,6 +420,7 @@
   <script>
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const SELF_EDIT_STORAGE_KEY = "liquid_glass_social_card_v1";
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
@@ -439,7 +437,7 @@
 
     let currentUser = JSON.parse(localStorage.getItem("ts_user") || "null");
 
-    // No hardcoded default templates; remove legacy default template if cached
+    // No original default templates; remove legacy default template if cached
     let cachedTemplates = JSON.parse(localStorage.getItem("ts_templates") || "null");
     let templates = Array.isArray(cachedTemplates)
       ? cachedTemplates.filter(t => t && t.id !== "tpl-bio-link")
@@ -447,7 +445,7 @@
 
     let userRequests = JSON.parse(localStorage.getItem("ts_requests") || "[]");
     let activeTemplate = templates[0] || null;
-    let editingProjectId = null; // Non-null when re-editing an already generated link within 24h
+    let editingProjectId = null;
     let workingDoc = null;
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
@@ -487,11 +485,8 @@
     }
 
     function getEditWindowStatus(item) {
-      if (!item) {
+      if (!item || item.status === "rejected") {
         return { canEdit: false, remainingMs: 0, remainingText: "Edit ပိတ်ထားပါသည်", deadlineText: "" };
-      }
-      if (item.status === "rejected") {
-        return { canEdit: false, remainingMs: 0, remainingText: "Rejected ဖြစ်ထားပါသည်", deadlineText: "" };
       }
       let baseMs = Number(item.approvedAtMs || item.createdAtMs || 0);
       if (!baseMs) {
@@ -510,7 +505,7 @@
         return {
           canEdit: false,
           remainingMs: 0,
-          remainingText: "24 နာရီပြည့်ပြီး (Edit မရတော့ပါ)",
+          remainingText: "24 နာရီပြည့်ပြီး",
           deadlineText
         };
       }
@@ -582,6 +577,9 @@
     function switchTab(tabName) {
       if (tabName === "owner" && !isOwnerUser()) {
         tabName = "gallery";
+      }
+      if (tabName !== "editor") {
+        editingProjectId = null;
       }
       currentTab = tabName;
 
@@ -675,7 +673,54 @@
       }
     }
 
-    function buildVisualEditor(htmlString) {
+    function applySavedValuesToTemplateDoc(templateDoc, savedHtml) {
+      if (!savedHtml) return;
+      try {
+        const parser = new DOMParser();
+        const savedDoc = parser.parseFromString(savedHtml, "text/html");
+        if (savedDoc.title) templateDoc.title = savedDoc.title;
+
+        const tplExplicit = templateDoc.querySelectorAll("[data-editable]");
+        const savedExplicit = savedDoc.querySelectorAll("[data-editable]");
+        if (tplExplicit.length > 0 && tplExplicit.length === savedExplicit.length) {
+          tplExplicit.forEach((el, i) => {
+            const sEl = savedExplicit[i];
+            if (el.tagName === "IMG") {
+              if (sEl.getAttribute("src")) el.setAttribute("src", sEl.getAttribute("src"));
+            } else {
+              el.textContent = sEl.textContent;
+              if (el.tagName === "A" && sEl.getAttribute("href")) {
+                el.setAttribute("href", sEl.getAttribute("href"));
+              }
+            }
+          });
+          return;
+        }
+
+        const selector = "h1, h2, h3, h4, p, a, button, img, span, li";
+        const tplNodes = Array.from(templateDoc.body.querySelectorAll(selector));
+        const savedNodes = Array.from(savedDoc.body.querySelectorAll(selector));
+        if (tplNodes.length === savedNodes.length) {
+          tplNodes.forEach((el, i) => {
+            const sEl = savedNodes[i];
+            if (el.tagName === "IMG") {
+              if (sEl.getAttribute("src")) el.setAttribute("src", sEl.getAttribute("src"));
+              return;
+            }
+            const hasChildElements = Array.from(el.children).some(c => !["BR", "STRONG", "B", "I", "EM"].includes(c.tagName));
+            if (hasChildElements) return;
+            el.textContent = sEl.textContent;
+            if (el.tagName === "A" && sEl.getAttribute("href")) {
+              el.setAttribute("href", sEl.getAttribute("href"));
+            }
+          });
+        }
+      } catch (e) {
+        console.warn("Could not map saved values onto template:", e);
+      }
+    }
+
+    function buildVisualEditor(htmlString, savedHtmlForSync = "") {
       const container = document.getElementById("visual-fields-container");
       const sidebar = document.getElementById("editor-sidebar");
       const previewCol = document.getElementById("editor-preview-col");
@@ -718,13 +763,14 @@
           previewCol.classList.add("lg:col-span-12", "min-h-[82vh]");
         }
         if (previewLabel) {
-          previewLabel.textContent = editingProjectId
-            ? "Direct Interactive Editor (ပြင်ဆင်ပြီးပါက အပေါ်မှ Save ခလုတ်ကို နှိပ်ပါ)"
-            : "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်ပြီး အပေါ်မှ Link ထုတ်မည် ကိုနှိပ်ပါ)";
+          previewLabel.textContent = "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်နိုင်ပါသည်)";
         }
         syncWorkingDocToPreview();
         return;
       } else {
+        if (savedHtmlForSync) {
+          applySavedValuesToTemplateDoc(workingDoc, savedHtmlForSync);
+        }
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
           previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
@@ -879,6 +925,14 @@
       return "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
     }
 
+    function getCurrentDraftState() {
+      try {
+        return localStorage.getItem(SELF_EDIT_STORAGE_KEY) || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
     function syncWorkingDocToPreview() {
       document.getElementById("live-preview").srcdoc = getCompiledHtmlForFrame();
     }
@@ -892,33 +946,8 @@
       const labelEl = document.getElementById("editing-template-label");
       const priceEl = document.getElementById("editing-template-price");
       const reqBtn = document.getElementById("btn-request-link");
-      const cancelBtn = document.getElementById("btn-cancel-edit");
-      const resetBtn = document.getElementById("btn-reset-original");
 
-      // Mode 1: Re-editing an existing generated link (within 24h)
-      if (editingProjectId) {
-        const existing = userRequests.find(r => r.id === editingProjectId);
-        const editInfo = getEditWindowStatus(existing);
-        labelEl.textContent = "✏️ Link ပြန်ပြင်နေသည်: " + (existing?.templateTitle || existing?.title || "Saved Link");
-        labelEl.className = "text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-md";
-
-        priceEl.textContent = "⏳ " + editInfo.remainingText;
-        priceEl.className = "text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md";
-
-        reqBtn.disabled = false;
-        reqBtn.textContent = "💾 Save (ပြင်ပြီးသား သိမ်းမည်)";
-        reqBtn.className = "px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition";
-
-        if (cancelBtn) cancelBtn.classList.remove("hidden");
-        if (resetBtn) resetBtn.classList.toggle("hidden", !activeTemplate);
-        return;
-      }
-
-      if (cancelBtn) cancelBtn.classList.add("hidden");
-      if (resetBtn) resetBtn.classList.remove("hidden");
-
-      // Mode 2: No template chosen yet
-      if (!activeTemplate) {
+      if (!activeTemplate && !editingProjectId) {
         labelEl.textContent = "Template မရွေးရသေးပါ";
         labelEl.className = "text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md";
         priceEl.textContent = "-";
@@ -929,10 +958,21 @@
         return;
       }
 
-      // Mode 3: Creating a brand-new link from activeTemplate
       reqBtn.disabled = false;
-      labelEl.textContent = "Template: " + activeTemplate.title;
+      const tplName = activeTemplate ? activeTemplate.title : "Template";
+      labelEl.textContent = "Template: " + tplName;
       labelEl.className = "text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md";
+
+      // If re-editing an existing generated link, keep the clean normal Template view with a Save button
+      if (editingProjectId) {
+        const existing = userRequests.find(r => r.id === editingProjectId);
+        const editInfo = getEditWindowStatus(existing);
+        priceEl.textContent = "⏳ " + editInfo.remainingText;
+        priceEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md";
+        reqBtn.textContent = "💾 Save";
+        reqBtn.className = "px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition";
+        return;
+      }
 
       if (isOwnerUser()) {
         priceEl.textContent = "👑 Admin Free (အခမဲ့)";
@@ -952,7 +992,7 @@
       if (!tpl) return;
       editingProjectId = null;
       activeTemplate = tpl;
-      localStorage.removeItem("liquid_glass_social_card_v1");
+      localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
       document.getElementById("project-title").value = tpl.title;
       updateEditorHeaderInfo();
       buildVisualEditor(tpl.html);
@@ -962,7 +1002,7 @@
 
     function reopenSavedProjectInEditor(projectId) {
       const req = userRequests.find(r => r.id === projectId);
-      if (!req || !req.html) return;
+      if (!req) return;
 
       const editInfo = getEditWindowStatus(req);
       if (!editInfo.canEdit) {
@@ -971,26 +1011,40 @@
         return;
       }
 
-      editingProjectId = req.id;
-
-      // Match original template if still available in gallery
-      const matchedTpl = templates.find(t => (req.templateId && t.id === req.templateId) || (req.templateTitle && t.title === req.templateTitle));
-      if (matchedTpl) {
-        activeTemplate = matchedTpl;
+      // Restore self-editable draft state if available so the uploaded Template opens with user's edits
+      if (req.draftState) {
+        localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState);
+      } else {
+        localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
       }
 
-      document.getElementById("project-title").value = req.title || "Untitled Page";
-      updateEditorHeaderInfo();
-      buildVisualEditor(req.html);
-      switchTab("editor");
-      showToast(`ပြင်ဆင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ (${editInfo.remainingText})`);
-    }
+      const matchedTpl = templates.find(t =>
+        (req.templateId && t.id === req.templateId) ||
+        (req.templateTitle && t.title === req.templateTitle)
+      );
 
-    function cancelEditProject() {
-      editingProjectId = null;
+      activeTemplate = matchedTpl || {
+        id: req.templateId || "",
+        title: req.templateTitle || req.title || "Template",
+        price: req.price || 0,
+        html: req.html || ""
+      };
+
+      // Switch to editor tab first (which resets editingProjectId), then set editingProjectId
+      switchTab("editor");
+      editingProjectId = req.id;
+
+      document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
       updateEditorHeaderInfo();
-      switchTab("mylinks");
-      showToast("ပြင်ဆင်မှုကို ပယ်ဖျက်လိုက်ပါပြီ");
+
+      // Open the uploaded Template itself directly
+      if (matchedTpl && matchedTpl.html) {
+        buildVisualEditor(matchedTpl.html, req.html || "");
+      } else {
+        buildVisualEditor(req.html || "");
+      }
+
+      showToast("Template ထဲသို့ ပြန်ရောက်ပါပြီ — ပြင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ");
     }
 
     function handlePrimaryEditorAction() {
@@ -1020,12 +1074,13 @@
       const mainBtn = document.getElementById("btn-request-link");
       if (mainBtn) {
         mainBtn.disabled = true;
-        mainBtn.textContent = "Save လုပ်နေပါသည်...";
+        mainBtn.textContent = "Saving...";
       }
 
       try {
         const updatedTitle = document.getElementById("project-title").value.trim() || req.title || "Untitled Page";
         const updatedHtml = getCompiledHtml();
+        const updatedDraftState = getCurrentDraftState();
         const nowMs = Date.now();
         const nowFormatted = formatDateTime(nowMs);
 
@@ -1033,6 +1088,7 @@
           await fs.updateDoc(fs.doc(db, "user_projects", editingProjectId), {
             title: updatedTitle,
             html: updatedHtml,
+            draftState: updatedDraftState,
             updatedAt: nowFormatted,
             updatedAtMs: nowMs
           });
@@ -1041,6 +1097,7 @@
           if (idx !== -1) {
             userRequests[idx].title = updatedTitle;
             userRequests[idx].html = updatedHtml;
+            userRequests[idx].draftState = updatedDraftState;
             userRequests[idx].updatedAt = nowFormatted;
             userRequests[idx].updatedAtMs = nowMs;
             saveLocal();
@@ -1049,7 +1106,7 @@
 
         editingProjectId = null;
         switchTab("mylinks");
-        showToast("✅ ပြင်ဆင်မှုများကို Save လုပ်ပြီးပါပြီ! လက်ရှိ Link ထဲတွင် ပြင်ပြီးသားအတိုင်း ပြောင်းလဲသွားပါပြီ။");
+        showToast("✅ Save လုပ်ပြီးပါပြီ! လက်ရှိ Link ထဲတွင် ပြင်ပြီးသားအတိုင်း ပြောင်းလဲသွားပါပြီ။");
       } catch (err) {
         alert("Save Error: " + err.message);
       } finally {
@@ -1062,7 +1119,7 @@
 
     function resetToOriginal() {
       if (!activeTemplate) return;
-      localStorage.removeItem("liquid_glass_social_card_v1");
+      localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
       buildVisualEditor(activeTemplate.html);
       showToast("မူလ Template အတိုင်း ပြန်လည်ထားရှိပြီးပါပြီ");
     }
@@ -1209,6 +1266,7 @@
       try {
         const title = document.getElementById("project-title").value.trim() || "Untitled Page";
         const customHtml = getCompiledHtml();
+        const draftState = getCurrentDraftState();
         const projectId = "proj_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const basePath = getBaseUrl();
         const publicUrl = `${basePath}view.html?id=${projectId}`;
@@ -1225,6 +1283,7 @@
           paymentScreenshot: isAdminFree ? "" : (paymentScreenshot || ""),
           isAdminFree: Boolean(isAdminFree),
           html: customHtml,
+          draftState,
           userEmail: currentUser.email,
           userName: currentUser.name,
           userUid: currentUser.uid,
@@ -1640,7 +1699,7 @@
 
               <div>
                 ${editInfo.canEdit
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">⏳ Edit ရန်: ${editInfo.remainingText} (${editInfo.deadlineText} အထိ)</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">⏳ Edit ရန်: ${editInfo.remainingText}</span>`
                   : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500">🔒 ${editInfo.remainingText}</span>`
                 }
               </div>
@@ -1649,7 +1708,7 @@
             <div class="flex flex-wrap items-center gap-2">
               ${editInfo.canEdit ? `
                 <button type="button" onclick="reopenSavedProjectInEditor('${item.id}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100">
-                  ✏️ ပြန်ပြင်မည်
+                  ✏️ Edit
                 </button>
               ` : ""}
 
@@ -1735,7 +1794,6 @@
 
                 <div class="text-xs text-slate-600">User: <strong>${req.userEmail}</strong></div>
 
-                <!-- Timestamps Box -->
                 <div class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-md border border-slate-200 space-y-0.5">
                   <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong> ${submittedRel ? `<span class="text-slate-400">(${submittedRel})</span>` : ""}</div>
                   ${req.status === "approved" && approvedTime ? `
@@ -1874,7 +1932,6 @@
       }
     }
 
-    // Refresh 24-hour countdown timers every 30 seconds
     setInterval(() => {
       renderMyLinks();
       renderApprovalQueue();
