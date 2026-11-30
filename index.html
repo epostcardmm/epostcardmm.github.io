@@ -1011,7 +1011,6 @@
         return;
       }
 
-      // Restore self-editable draft state if available so the uploaded Template opens with user's edits
       if (req.draftState) {
         localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState);
       } else {
@@ -1030,14 +1029,12 @@
         html: req.html || ""
       };
 
-      // Switch to editor tab first (which resets editingProjectId), then set editingProjectId
       switchTab("editor");
       editingProjectId = req.id;
 
       document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
       updateEditorHeaderInfo();
 
-      // Open the uploaded Template itself directly
       if (matchedTpl && matchedTpl.html) {
         buildVisualEditor(matchedTpl.html, req.html || "");
       } else {
@@ -1269,8 +1266,11 @@
         const draftState = getCurrentDraftState();
         const projectId = "proj_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const basePath = getBaseUrl();
-        const publicUrl = `${basePath}view.html?id=${projectId}`;
-        const previewUrl = `${basePath}view.html?id=${projectId}&preview=1`;
+
+        // Clean Short Link without view.html?id=
+        const publicUrl = `${basePath}${projectId}`;
+        const previewUrl = `${basePath}${projectId}?preview=1`;
+
         const nowMs = Date.now();
         const nowFormatted = formatDateTime(nowMs);
 
@@ -1673,7 +1673,10 @@
       listBox.innerHTML = mine.map(item => {
         const isApproved = item.status === "approved";
         const isRejected = item.status === "rejected";
-        const linkUrl = `${basePath}view.html?id=${item.id}`;
+
+        // Clean Short Link without view.html?id=
+        const linkUrl = `${basePath}${item.id}`;
+
         const priceBadge = item.isAdminFree ? "👑 Admin Free" : formatPriceMMK(item.price);
         const editInfo = getEditWindowStatus(item);
         const submittedStr = item.createdAtMs ? formatDateTime(item.createdAtMs) : (item.createdAt || "-");
