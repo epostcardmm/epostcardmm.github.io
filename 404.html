@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loading Page...</title>
+  <title>epost.cards — Digital Postcard</title>
+
+  <!-- Open Graph / Telegram & Messenger Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="epost.cards" />
+  <meta property="og:title" content="Digital Postcard" />
+  <meta property="og:description" content="Digital Card" />
+  <meta property="og:image" content="https://epost.cards/preview.jpg" />
+  <meta name="twitter:card" content="summary" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -136,7 +145,7 @@
       const demoId = (params.get("demo") || "").trim();
       const isPreview = params.get("preview") === "1";
 
-      // https://epost.cards/proj_xxx ပုံစံ Link အတိုမှ ID ကို တိုက်ရိုက်ဖတ်ယူရန်
+      // https://epost.cards/k9x2m4a7 သို့မဟုတ် /proj_xxx ပုံစံ Link အတိုမှ ID ကို တိုက်ရိုက်ဖတ်ယူရန်
       if (!projectId && !demoId) {
         const pathParts = window.location.pathname.split("/").filter(Boolean);
         const lastSegment = decodeURIComponent(pathParts[pathParts.length - 1] || "").trim();
@@ -224,7 +233,7 @@
         return;
       }
 
-      // 2. User Project Mode (/proj_xxx or ?id=proj_xxx)
+      // 2. User Project Mode (/k9x2m4a7 or ?id=k9x2m4a7)
       let projectData = null;
       if (db && fs) {
         try {
