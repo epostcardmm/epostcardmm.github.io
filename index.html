@@ -1264,7 +1264,7 @@
         const title = document.getElementById("project-title").value.trim() || "Untitled Page";
         const customHtml = getCompiledHtml();
         const draftState = getCurrentDraftState();
-        const projectId = "proj_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const projectId = Math.random().toString(36).substring(2, 10);
         const basePath = getBaseUrl();
 
         // Clean Short Link without view.html?id=
