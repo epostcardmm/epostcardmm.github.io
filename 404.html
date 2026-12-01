@@ -3,24 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EpostcardMM — Special Digital Card For You</title>
-  <meta name="description" content="A personalized interactive digital postcard and surprise gift created on EpostcardMM." />
+  <title>Loading Page...</title>
 
-  <!-- Open Graph / Telegram / Messenger / Viber Preview -->
+  <title>EpostcardMM — Interactive Digital Card</title>
+  <meta property="og:title" content="EpostcardMM — Interactive Digital Card" />
+  <meta property="og:description" content="ကိုယ်ပိုင် အမှတ်တရ Digital Card & Interactive Web Page လေးကို ဖွင့်ကြည့်လိုက်ပါ။" />
+  <meta property="og:image" content="https://epost.cards/preview-banner.png" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EpostcardMM" />
-  <meta property="og:title" content="Special Digital Card For You — EpostcardMM" />
-  <meta property="og:description" content="Tap to open your personalized interactive digital postcard and surprise message." />
-  <meta property="og:image" content="https://epost.cards/preview.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- Large Banner Card Support -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Special Digital Card For You — EpostcardMM" />
-  <meta name="twitter:description" content="Tap to open your personalized interactive digital postcard and surprise message." />
-  <meta name="twitter:image" content="https://epost.cards/preview.jpg" />
-
+  
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -130,7 +121,7 @@
       `;
     }
 
-    function renderPublishedHtml(htmlString, pageTitle = "") {
+    function renderPublishedHtml(htmlString) {
       if (!htmlString || !htmlString.trim()) {
         showStatus({
           icon: "⚠️",
@@ -145,9 +136,6 @@
       document.open();
       document.write(htmlString);
       document.close();
-      if (pageTitle && (!document.title || document.title === "Loading Page...")) {
-        document.title = pageTitle;
-      }
     }
 
     function resolveRouteParams() {
@@ -156,6 +144,7 @@
       const demoId = (params.get("demo") || "").trim();
       const isPreview = params.get("preview") === "1";
 
+      // https://epost.cards/proj_xxx ပုံစံ Link အတိုမှ ID ကို တိုက်ရိုက်ဖတ်ယူရန်
       if (!projectId && !demoId) {
         const pathParts = window.location.pathname.split("/").filter(Boolean);
         const lastSegment = decodeURIComponent(pathParts[pathParts.length - 1] || "").trim();
@@ -239,11 +228,11 @@
           return;
         }
 
-        renderPublishedHtml(tplData.html, tplData.title || "");
+        renderPublishedHtml(tplData.html);
         return;
       }
 
-      // 2. User Project Mode (?id=proj_xxx or /proj_xxx)
+      // 2. User Project Mode (/proj_xxx or ?id=proj_xxx)
       let projectData = null;
       if (db && fs) {
         try {
@@ -268,7 +257,7 @@
       }
 
       if (projectData.status === "approved" || isPreview) {
-        renderPublishedHtml(projectData.html, projectData.title || "");
+        renderPublishedHtml(projectData.html);
         return;
       }
 
