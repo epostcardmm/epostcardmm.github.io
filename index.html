@@ -585,6 +585,24 @@
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
 
+    // Generate clean 8-character short link ID without "proj_" prefix
+    function generateShortLinkId(length = 8) {
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+      let id = "";
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(length);
+        window.crypto.getRandomValues(arr);
+        for (let i = 0; i < length; i++) {
+          id += chars[arr[i] % chars.length];
+        }
+      } else {
+        for (let i = 0; i < length; i++) {
+          id += chars[Math.floor(Math.random() * chars.length)];
+        }
+      }
+      return id;
+    }
+
     function normalizeUrl(url) {
       const trimmed = String(url || "").trim();
       if (!trimmed) return "";
@@ -819,7 +837,6 @@
           cleanDesc = pText ? pText.slice(0, 140) : "Interactive Custom Page created on TemplateStudio";
         }
 
-        // Find first valid image inside the template for og:image preview card
         let previewImage = "";
         const imgs = doc.querySelectorAll("img");
         for (const img of imgs) {
@@ -1557,7 +1574,8 @@
 
       try {
         const title = document.getElementById("project-title").value.trim() || "Untitled Page";
-        const projectId = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        // Clean short ID without "proj_"
+        const projectId = generateShortLinkId(8);
         const basePath = getBaseUrl();
 
         const publicUrl = `${basePath}${projectId}`;
