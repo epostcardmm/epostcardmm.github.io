@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TemplateStudio — Visual Template Builder & Hosted Links</title>
+  <meta property="og:title" content="TemplateStudio — Visual Template Builder & Hosted Links" />
+  <meta property="og:description" content="Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -175,6 +179,48 @@
     <!-- TAB 4: OWNER UPLOAD & APPROVAL CONTROL (OWNER ONLY) -->
     <section id="tab-owner" class="hidden space-y-6">
       <div id="owner-workspace" class="hidden space-y-6">
+
+        <!-- ADMIN SOCIAL & CONTACT SETTINGS -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">👑 Admin Info & Social Links ပြင်ဆင်ရန်</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Website အောက်ခြေနှင့် ဆက်သွယ်ရန်နေရာများတွင် ပေါ်မည့် Telegram နှင့် TikTok Link များကို အလွယ်တကူ ပြောင်းလဲနိုင်ပါသည်။</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full self-start sm:self-auto">One-Click Redirect</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">✈️ Telegram Account URL</label>
+              <input id="admin-tg-acc" type="url" placeholder="https://t.me/username"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">📢 Telegram Channel URL</label>
+              <input id="admin-tg-channel" type="url" placeholder="https://t.me/channelname"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">🤖 Telegram Bot URL</label>
+              <input id="admin-tg-bot" type="url" placeholder="https://t.me/epostcardmmbot"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">🎵 TikTok Profile URL</label>
+              <input id="admin-tiktok" type="url" placeholder="https://www.tiktok.com/@username"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-slate-500">💡 Link များကို <code class="bg-slate-100 px-1.5 py-0.5 rounded">https://...</code> ဖြင့် ထည့်သွင်းပါက နှိပ်လိုက်သည်နှင့် သက်ဆိုင်ရာ App ထဲသို့ တန်းရောက်သွားပါမည်။</span>
+            <button type="button" onclick="saveAdminSocialInfo()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition shrink-0">
+              💾 Admin Info သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Upload New Editable HTML Template -->
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
@@ -246,13 +292,90 @@
 
         <!-- Manage Uploaded Templates -->
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-base font-bold text-slate-900">တင်ထားပြီးသော Template များ စီမံရန်</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">တင်ထားပြီးသော Template များ စီမံရန်</h3>
+            <span class="text-xs text-slate-500">အမည်၊ ဈေးနှုန်း၊ အကြောင်းအရာနှင့် HTML များကို ပြန်လည် Edit လုပ်နိုင်ပါသည်</span>
+          </div>
           <div id="owner-templates-list" class="divide-y divide-slate-100"></div>
         </div>
       </div>
     </section>
 
   </main>
+
+  <!-- FOOTER WITH ADMIN INFO & DIRECT SOCIAL LINKS -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="text-center md:text-left">
+        <div class="text-sm font-bold text-slate-900">TemplateStudio • Admin ဆက်သွယ်ရန် & Official Channels</div>
+        <div class="text-xs text-slate-500 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</div>
+      </div>
+
+      <div id="public-admin-links" class="flex flex-wrap items-center justify-center gap-2.5">
+        <!-- Rendered dynamically from adminSocialConfig -->
+      </div>
+    </div>
+  </footer>
+
+  <!-- EDIT TEMPLATE INFO MODAL (OWNER ONLY) -->
+  <div id="edit-template-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold">✏️ Template အချက်အလက် ပြင်ဆင်ရန်</h3>
+            <p class="text-xs text-slate-300 mt-0.5">တင်ပြီးသား Template ၏ Info နှင့် HTML ကို ပြန်လည်ပြင်ဆင်ပါ</p>
+          </div>
+          <button type="button" onclick="closeEditTemplateModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
+        </div>
+
+        <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="edit-tpl-id" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Template အမည်</label>
+              <input id="edit-tpl-title" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
+              <input id="edit-tpl-price" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-semibold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
+            <input id="edit-tpl-desc" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Demo Link (URL)</label>
+            <input id="edit-tpl-demo-url" type="url" placeholder="မထည့်ပါက Auto Demo Link ထွက်ပါမည်" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">HTML Source (ပြင်ဆင်လိုပါက ပြင်ပါ)</label>
+              <label class="cursor-pointer text-xs font-semibold text-indigo-600 hover:underline">
+                📂 HTML File အသစ်အစားထိုးမည်
+                <input type="file" accept=".html,.htm" class="hidden" onchange="handleEditTemplateFileUpload(event)" />
+              </label>
+            </div>
+            <textarea id="edit-tpl-code" rows="6" class="code-area w-full p-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div class="pt-2 flex items-center gap-2.5">
+            <button type="button" onclick="closeEditTemplateModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+              မလုပ်တော့ပါ
+            </button>
+            <button type="button" id="btn-save-edited-tpl" onclick="saveEditedOwnerTemplate()" class="flex-[2] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+              💾 ပြင်ဆင်မှုများ သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- PAYMENT & SCREENSHOT MODAL (FOR REGULAR USERS) -->
   <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
@@ -430,14 +553,25 @@
       appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
     };
 
+    const DEFAULT_ADMIN_SOCIAL = {
+      telegramAccount: "https://t.me/kyikhantkyaw",
+      telegramChannel: "https://t.me/epostcardmm",
+      telegramBot: "https://t.me/epostcardmmbot",
+      tiktok: "https://www.tiktok.com/@epostcardmm"
+    };
+
     let auth = null;
     let db = null;
     let fs = {};
     let firebaseReady = false;
 
     let currentUser = JSON.parse(localStorage.getItem("ts_user") || "null");
+    let adminSocialConfig = Object.assign(
+      {},
+      DEFAULT_ADMIN_SOCIAL,
+      JSON.parse(localStorage.getItem("ts_admin_social") || "{}")
+    );
 
-    // No original default templates; remove legacy default template if cached
     let cachedTemplates = JSON.parse(localStorage.getItem("ts_templates") || "null");
     let templates = Array.isArray(cachedTemplates)
       ? cachedTemplates.filter(t => t && t.id !== "tpl-bio-link")
@@ -450,6 +584,25 @@
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
+
+    function normalizeUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return "";
+      if (/^(https?:\/\/|tg:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+      if (trimmed.startsWith("@")) {
+        return "https://t.me/" + trimmed.slice(1);
+      }
+      return "https://" + trimmed;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, "")
+        .replace(/'/g, "'");
+    }
 
     function formatPriceMMK(price) {
       const num = Number(price || 0);
@@ -537,6 +690,7 @@
     function saveLocal() {
       localStorage.setItem("ts_templates", JSON.stringify(templates));
       localStorage.setItem("ts_requests", JSON.stringify(userRequests));
+      localStorage.setItem("ts_admin_social", JSON.stringify(adminSocialConfig));
       if (currentUser) localStorage.setItem("ts_user", JSON.stringify(currentUser));
       else localStorage.removeItem("ts_user");
     }
@@ -572,6 +726,140 @@
           setTimeout(() => { btnEl.textContent = orig; }, 2000);
         }
       });
+    }
+
+    // --- ADMIN SOCIAL INFO RENDER & SAVE ---
+    function renderAdminSocialLinks() {
+      const container = document.getElementById("public-admin-links");
+      if (container) {
+        const items = [
+          {
+            label: "Telegram Acc",
+            url: normalizeUrl(adminSocialConfig.telegramAccount),
+            style: "bg-sky-500 hover:bg-sky-600 text-white",
+            icon: `<svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>`
+          },
+          {
+            label: "Telegram Channel",
+            url: normalizeUrl(adminSocialConfig.telegramChannel),
+            style: "bg-blue-600 hover:bg-blue-700 text-white",
+            icon: `<svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.03-1.99 1.27-5.62 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.06-.49-.83-.27-1.49-.42-1.43-.88.03-.24.37-.49 1.02-.75 3.98-1.73 6.64-2.87 7.97-3.43 3.8-1.58 4.59-1.85 5.1-1.86.11 0 .37.03.54.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg>`
+          },
+          {
+            label: "Telegram Bot",
+            url: normalizeUrl(adminSocialConfig.telegramBot),
+            style: "bg-indigo-600 hover:bg-indigo-700 text-white",
+            icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 2v6M8 13h.01M16 13h.01M9 17h6"/></svg>`
+          },
+          {
+            label: "TikTok",
+            url: normalizeUrl(adminSocialConfig.tiktok),
+            style: "bg-slate-900 hover:bg-slate-800 text-white",
+            icon: `<svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
+          }
+        ].filter(i => i.url);
+
+        container.innerHTML = items.map(item => `
+          <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs transition ${item.style}">
+            ${item.icon}
+            <span>${item.label}</span>
+          </a>
+        `).join("");
+      }
+
+      const accEl = document.getElementById("admin-tg-acc");
+      const chEl = document.getElementById("admin-tg-channel");
+      const botEl = document.getElementById("admin-tg-bot");
+      const ttEl = document.getElementById("admin-tiktok");
+      if (accEl && document.activeElement !== accEl) accEl.value = adminSocialConfig.telegramAccount || "";
+      if (chEl && document.activeElement !== chEl) chEl.value = adminSocialConfig.telegramChannel || "";
+      if (botEl && document.activeElement !== botEl) botEl.value = adminSocialConfig.telegramBot || "";
+      if (ttEl && document.activeElement !== ttEl) ttEl.value = adminSocialConfig.tiktok || "";
+    }
+
+    async function saveAdminSocialInfo() {
+      if (!isOwnerUser()) return;
+      const updated = {
+        telegramAccount: normalizeUrl(document.getElementById("admin-tg-acc").value),
+        telegramChannel: normalizeUrl(document.getElementById("admin-tg-channel").value),
+        telegramBot: normalizeUrl(document.getElementById("admin-tg-bot").value),
+        tiktok: normalizeUrl(document.getElementById("admin-tiktok").value),
+        updatedAt: Date.now()
+      };
+
+      adminSocialConfig = updated;
+      saveLocal();
+      renderAdminSocialLinks();
+
+      if (firebaseReady) {
+        try {
+          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), updated, { merge: true });
+        } catch (err) {
+          alert("Cloud Save Error: " + err.message);
+          return;
+        }
+      }
+      showToast("✅ Admin Info နှင့် Social Link များကို သိမ်းဆည်းပြီးပါပြီ!");
+    }
+
+    // --- SOCIAL LINK PREVIEW META TAG INJECTOR ---
+    function injectSocialPreviewMeta(rawHtml, title, description, publicUrl) {
+      if (!rawHtml) return "";
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, "text/html");
+
+        const cleanTitle = (title || doc.title || "Custom Interactive Card").trim();
+        doc.title = cleanTitle;
+
+        let cleanDesc = (description || "").trim();
+        if (!cleanDesc) {
+          const pText = doc.body ? (doc.body.textContent || "").replace(/\s+/g, " ").trim() : "";
+          cleanDesc = pText ? pText.slice(0, 140) : "Interactive Custom Page created on TemplateStudio";
+        }
+
+        // Find first valid image inside the template for og:image preview card
+        let previewImage = "";
+        const imgs = doc.querySelectorAll("img");
+        for (const img of imgs) {
+          const src = (img.getAttribute("src") || "").trim();
+          if (src && /^https?:\/\//i.test(src)) {
+            previewImage = src;
+            break;
+          }
+        }
+        if (!previewImage) {
+          previewImage = "https://ui-avatars.com/api/?name=" + encodeURIComponent(cleanTitle) + "&background=4f46e5&color=fff&size=512&bold=true";
+        }
+
+        const setMeta = (attrName, attrValue, contentValue) => {
+          if (!contentValue) return;
+          let tag = doc.head.querySelector(`meta[${attrName}="${attrValue}"]`);
+          if (!tag) {
+            tag = doc.createElement("meta");
+            tag.setAttribute(attrName, attrValue);
+            doc.head.appendChild(tag);
+          }
+          tag.setAttribute("content", contentValue);
+        };
+
+        setMeta("name", "description", cleanDesc);
+        setMeta("property", "og:title", cleanTitle);
+        setMeta("property", "og:description", cleanDesc);
+        setMeta("property", "og:type", "website");
+        setMeta("property", "og:image", previewImage);
+        if (publicUrl) setMeta("property", "og:url", publicUrl);
+
+        setMeta("name", "twitter:card", "summary_large_image");
+        setMeta("name", "twitter:title", cleanTitle);
+        setMeta("name", "twitter:description", cleanDesc);
+        setMeta("name", "twitter:image", previewImage);
+
+        return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+      } catch (e) {
+        return rawHtml;
+      }
     }
 
     function switchTab(tabName) {
@@ -818,7 +1106,7 @@
       const titleBlock = document.createElement("div");
       titleBlock.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2";
       titleBlock.innerHTML = `
-        <label class="block text-xs font-bold text-slate-700">Browser Tab ခေါင်းစဉ်</label>
+        <label class="block text-xs font-bold text-slate-700">Browser Tab & Social Preview ခေါင်းစဉ်</label>
         <input type="text" value="${escapeAttr(workingDoc.title || "")}"
           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       `;
@@ -916,13 +1204,20 @@
       return String(str).replace(/"/g, "");
     }
 
-    function getCompiledHtml() {
+    function getCompiledHtml(publicUrlForMeta = "") {
       const frame = document.getElementById("live-preview");
+      let raw = "";
       if (frame && frame.contentWindow && typeof frame.contentWindow.getSelfEditedHTML === "function") {
-        return frame.contentWindow.getSelfEditedHTML();
+        raw = frame.contentWindow.getSelfEditedHTML();
+      } else if (!workingDoc) {
+        raw = activeTemplate ? activeTemplate.html : "";
+      } else {
+        raw = "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
       }
-      if (!workingDoc) return activeTemplate ? activeTemplate.html : "";
-      return "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
+
+      const pageTitle = document.getElementById("project-title")?.value.trim() || activeTemplate?.title || "";
+      const pageDesc = activeTemplate?.description || "";
+      return injectSocialPreviewMeta(raw, pageTitle, pageDesc, publicUrlForMeta);
     }
 
     function getCurrentDraftState() {
@@ -963,7 +1258,6 @@
       labelEl.textContent = "Template: " + tplName;
       labelEl.className = "text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md";
 
-      // If re-editing an existing generated link, keep the clean normal Template view with a Save button
       if (editingProjectId) {
         const existing = userRequests.find(r => r.id === editingProjectId);
         const editInfo = getEditWindowStatus(existing);
@@ -1076,7 +1370,8 @@
 
       try {
         const updatedTitle = document.getElementById("project-title").value.trim() || req.title || "Untitled Page";
-        const updatedHtml = getCompiledHtml();
+        const publicUrl = req.publicUrl || `${getBaseUrl()}${req.id}`;
+        const updatedHtml = getCompiledHtml(publicUrl);
         const updatedDraftState = getCurrentDraftState();
         const nowMs = Date.now();
         const nowFormatted = formatDateTime(nowMs);
@@ -1262,14 +1557,13 @@
 
       try {
         const title = document.getElementById("project-title").value.trim() || "Untitled Page";
-        const customHtml = getCompiledHtml();
-        const draftState = getCurrentDraftState();
-        const projectId = Math.random().toString(36).substring(2, 10);
+        const projectId = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const basePath = getBaseUrl();
 
-        // Clean Short Link without view.html?id=
         const publicUrl = `${basePath}${projectId}`;
         const previewUrl = `${basePath}${projectId}?preview=1`;
+        const customHtml = getCompiledHtml(publicUrl);
+        const draftState = getCurrentDraftState();
 
         const nowMs = Date.now();
         const nowFormatted = formatDateTime(nowMs);
@@ -1392,7 +1686,7 @@
 
     function copyLink(url) {
       copyTextSafe(url).then(() => {
-        showToast("Link ကို Copy ကူးပြီးပါပြီ!");
+        showToast("Link ကို Copy ကူးပြီးပါပြီ! Social Media တွင် Share နိုင်ပါပြီ။");
       });
     }
 
@@ -1418,12 +1712,14 @@
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
       const description = document.getElementById("tpl-desc").value.trim();
       const demoUrl = document.getElementById("tpl-demo-url").value.trim();
-      const html = document.getElementById("tpl-code").value.trim();
+      const rawHtml = document.getElementById("tpl-code").value.trim();
 
-      if (!title || !html) {
+      if (!title || !rawHtml) {
         alert("Template အမည်နှင့် HTML File ထည့်သွင်းပေးပါ။");
         return;
       }
+
+      const html = injectSocialPreviewMeta(rawHtml, title, description, demoUrl);
 
       const tplData = {
         title,
@@ -1459,26 +1755,95 @@
       }
     }
 
-    async function editOwnerTemplatePrice(tplId) {
+    // --- EDIT UPLOADED TEMPLATE INFO (OWNER ONLY) ---
+    function openEditTemplateModal(tplId) {
       if (!isOwnerUser()) return;
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
-      const input = prompt(`"${tpl.title}" အတွက် ဈေးနှုန်းအသစ် (MMK) ရိုက်ထည့်ပါ (0 = အခမဲ့):`, String(tpl.price || 0));
-      if (input === null) return;
-      const newPrice = Math.max(0, Number(input) || 0);
 
-      if (firebaseReady) {
-        await fs.updateDoc(fs.doc(db, "templates", tplId), { price: newPrice });
-      } else {
-        tpl.price = newPrice;
-        saveLocal();
+      document.getElementById("edit-tpl-id").value = tpl.id;
+      document.getElementById("edit-tpl-title").value = tpl.title || "";
+      document.getElementById("edit-tpl-price").value = String(tpl.price ?? 0);
+      document.getElementById("edit-tpl-desc").value = tpl.description || "";
+      document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
+      document.getElementById("edit-tpl-code").value = tpl.html || "";
+
+      document.getElementById("edit-template-modal").classList.remove("hidden");
+    }
+
+    function closeEditTemplateModal() {
+      document.getElementById("edit-template-modal").classList.add("hidden");
+    }
+
+    function handleEditTemplateFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById("edit-tpl-code").value = e.target.result;
+        showToast("HTML File အသစ်ကို ထည့်သွင်းပြီးပါပြီ!");
+      };
+      reader.readAsText(file);
+    }
+
+    async function saveEditedOwnerTemplate() {
+      if (!isOwnerUser()) return;
+      const tplId = document.getElementById("edit-tpl-id").value;
+      const title = document.getElementById("edit-tpl-title").value.trim();
+      const priceVal = document.getElementById("edit-tpl-price").value;
+      const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
+      const description = document.getElementById("edit-tpl-desc").value.trim();
+      const demoUrl = document.getElementById("edit-tpl-demo-url").value.trim();
+      const rawHtml = document.getElementById("edit-tpl-code").value.trim();
+
+      if (!title || !rawHtml) {
+        alert("Template အမည်နှင့် HTML Source မဖြစ်မနေ ပါရှိရပါမည်။");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-edited-tpl");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "သိမ်းဆည်းနေပါသည်...";
+      }
+
+      try {
+        const html = injectSocialPreviewMeta(rawHtml, title, description, demoUrl);
+        const updatedFields = {
+          title,
+          price,
+          description,
+          demoUrl,
+          html,
+          updatedAt: Date.now()
+        };
+
+        if (firebaseReady) {
+          await fs.updateDoc(fs.doc(db, "templates", tplId), updatedFields);
+        } else {
+          const idx = templates.findIndex(t => t.id === tplId);
+          if (idx !== -1) {
+            templates[idx] = { ...templates[idx], ...updatedFields };
+            saveLocal();
+          }
+        }
+
+        if (activeTemplate && activeTemplate.id === tplId) {
+          activeTemplate = { ...activeTemplate, ...updatedFields };
+          updateEditorHeaderInfo();
+        }
+
+        closeEditTemplateModal();
         renderAll();
+        showToast("✅ Template အချက်အလက်များကို ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!");
+      } catch (err) {
+        alert("Update Error: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "💾 ပြင်ဆင်မှုများ သိမ်းဆည်းမည်";
+        }
       }
-      if (activeTemplate && activeTemplate.id === tplId) {
-        activeTemplate.price = newPrice;
-        updateEditorHeaderInfo();
-      }
-      showToast("ဈေးနှုန်းကို " + formatPriceMMK(newPrice) + " သို့ ပြောင်းလဲပြီးပါပြီ");
     }
 
     async function deleteOwnerTemplate(tplId) {
@@ -1519,8 +1884,8 @@
       const rejectedTime = req.rejectedAtMs ? formatDateTime(req.rejectedAtMs) : (req.rejectedAt || "");
 
       document.getElementById("admin-slip-info").innerHTML = `
-        <div class="font-bold text-slate-900 text-sm">${req.title}</div>
-        <div>User: <strong>${req.userEmail}</strong></div>
+        <div class="font-bold text-slate-900 text-sm">${escapeHtml(req.title)}</div>
+        <div>User: <strong>${escapeHtml(req.userEmail)}</strong></div>
         <div>ကျသင့်ငွေ: <strong class="text-emerald-700">${formatPriceMMK(req.price)}</strong></div>
         <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong></div>
         ${approvedTime ? `<div class="text-emerald-700">✅ Approve လုပ်ချိန်: <strong>${approvedTime}</strong></div>` : ""}
@@ -1616,12 +1981,12 @@
             <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-bold text-slate-900 text-base">${tpl.title}</h3>
+                  <h3 class="font-bold text-slate-900 text-base">${escapeHtml(tpl.title)}</h3>
                 </div>
-                <p class="text-xs text-slate-500 mt-1">${tpl.description || "အသင့်သုံး Template"}</p>
+                <p class="text-xs text-slate-500 mt-1">${escapeHtml(tpl.description || "အသင့်သုံး Template")}</p>
               </div>
               <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                <a href="${demoHref}" target="_blank" onclick="openOriginalDemo(event, '${tpl.id}')"
+                <a href="${escapeAttr(demoHref)}" target="_blank" onclick="openOriginalDemo(event, '${tpl.id}')"
                   class="flex-1 text-center py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
                   Demo ကြည့်မည်
                 </a>
@@ -1673,10 +2038,7 @@
       listBox.innerHTML = mine.map(item => {
         const isApproved = item.status === "approved";
         const isRejected = item.status === "rejected";
-
-        // Clean Short Link without view.html?id=
         const linkUrl = `${basePath}${item.id}`;
-
         const priceBadge = item.isAdminFree ? "👑 Admin Free" : formatPriceMMK(item.price);
         const editInfo = getEditWindowStatus(item);
         const submittedStr = item.createdAtMs ? formatDateTime(item.createdAtMs) : (item.createdAt || "-");
@@ -1685,7 +2047,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-bold text-slate-900">${item.title}</h3>
+                <h3 class="font-bold text-slate-900">${escapeHtml(item.title)}</h3>
                 <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${item.isAdminFree ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${priceBadge}</span>
                 ${isApproved
                   ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">✅ Approved (အသုံးပြုနိုင်ပါပြီ)</span>`
@@ -1716,9 +2078,9 @@
               ` : ""}
 
               ${isApproved ? `
-                <input type="text" readonly value="${linkUrl}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-44 sm:w-56 text-slate-700" />
-                <button type="button" onclick="copyLink('${linkUrl}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
-                <a href="${linkUrl}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
+                <input type="text" readonly value="${escapeAttr(linkUrl)}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-44 sm:w-56 text-slate-700" />
+                <button type="button" onclick="copyLink('${escapeAttr(linkUrl)}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
+                <a href="${escapeAttr(linkUrl)}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
               ` : `
                 <span class="text-xs text-slate-400 italic">Admin မှ Payment စစ်ပြီး Approve ပေးပါမည်</span>
               `}
@@ -1742,19 +2104,20 @@
         return;
       }
       list.innerHTML = templates.map(tpl => `
-        <div class="py-3 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-slate-800">${tpl.title}</span>
+        <div class="py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-slate-800">${escapeHtml(tpl.title)}</span>
               <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${formatPriceMMK(tpl.price)}</span>
             </div>
-            <div class="text-xs text-slate-500 mt-0.5">${tpl.demoUrl || "Auto Demo Link"}</div>
+            <div class="text-xs text-slate-600">${escapeHtml(tpl.description || "အကြောင်းအရာ အကျဉ်း မထည့်ရသေးပါ")}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(tpl.demoUrl || "Auto Demo Link")}</div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="editOwnerTemplatePrice('${tpl.id}')" class="px-3 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 rounded-lg border border-indigo-200">
-              💰 ဈေးပြင်မည်
+            <button type="button" onclick="openEditTemplateModal('${tpl.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200">
+              ✏️ Info ပြင်မည်
             </button>
-            <button type="button" onclick="deleteOwnerTemplate('${tpl.id}')" class="px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
+            <button type="button" onclick="deleteOwnerTemplate('${tpl.id}')" class="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
               ဖျက်မည်
             </button>
           </div>
@@ -1781,7 +2144,7 @@
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-semibold text-slate-800">${req.title}</span>
+                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(req.title)}</span>
                   ${req.isAdminFree
                     ? `<span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-900">👑 Admin Free</span>`
                     : `<span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">💰 ${formatPriceMMK(req.price)}</span>`
@@ -1795,7 +2158,7 @@
                   }">${req.status}</span>
                 </div>
 
-                <div class="text-xs text-slate-600">User: <strong>${req.userEmail}</strong></div>
+                <div class="text-xs text-slate-600">User: <strong>${escapeHtml(req.userEmail)}</strong></div>
 
                 <div class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-md border border-slate-200 space-y-0.5">
                   <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong> ${submittedRel ? `<span class="text-slate-400">(${submittedRel})</span>` : ""}</div>
@@ -1848,6 +2211,7 @@
 
     function renderAll() {
       renderAuth();
+      renderAdminSocialLinks();
       renderTemplates();
       renderMyLinks();
       renderApprovalQueue();
@@ -1888,6 +2252,15 @@
 
         pill.textContent = "Live Cloud Mode";
         pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+
+        // Sync Admin Social Links from Firestore
+        fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
+          if (docSnap.exists()) {
+            adminSocialConfig = Object.assign({}, DEFAULT_ADMIN_SOCIAL, docSnap.data());
+            saveLocal();
+            renderAdminSocialLinks();
+          }
+        });
 
         const tplQuery = fs.query(fs.collection(db, "templates"), fs.orderBy("createdAt", "desc"));
         fs.onSnapshot(tplQuery, (snap) => {
