@@ -35,6 +35,23 @@
       background-size: 16px 16px;
       background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
+    .qr-inline-input {
+      background: transparent;
+      border: 1.5px dashed transparent;
+      border-radius: 6px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+      caret-color: currentColor;
+    }
+    .qr-inline-input:hover {
+      border-color: rgba(99, 102, 241, 0.55);
+      background-color: rgba(99, 102, 241, 0.06);
+    }
+    .qr-inline-input:focus {
+      border-color: #4f46e5;
+      background-color: rgba(255, 255, 255, 0.16);
+    }
     @media (min-width: 768px) {
       #desktop-nav { display: flex !important; }
       #mobile-nav { display: none !important; }
@@ -470,14 +487,14 @@
 
   </main>
 
-  <!-- HIGH-RES QR CODE STUDIO MODAL -->
+  <!-- HIGH-RES QR CODE STUDIO MODAL WITH DIRECT INLINE TEXT EDITING -->
   <div id="qr-studio-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
       <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
         <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
           <div>
             <h3 class="text-base font-bold">📱 QR Code Generator & Custom Design Studio</h3>
-            <p class="text-xs text-slate-300 mt-0.5">Photo Frame ၅ မျိုးနှင့် Classic QR ၅ မျိုး — အကြည်လင်ဆုံး HD Resolution ဖြင့် Save နိုင်ပါသည်</p>
+            <p class="text-xs text-slate-300 mt-0.5">QR ပေါ်က စာသားလေးတွေကို တိုက်ရိုက်နှိပ်ပြီး ဖျက်/ပြင်နိုင်ပါသည် • HD PNG Save</p>
           </div>
           <button type="button" onclick="closeQrStudioModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
         </div>
@@ -522,12 +539,12 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-700 mb-1">ခေါင်းစဉ်စာသား (Title)</label>
-                  <input id="qr-title-input" type="text" oninput="renderQrStudioCanvas()" placeholder="ဥပမာ - For You ✨"
+                  <input id="qr-title-input" type="text" oninput="syncQrTextFromSidebar('title', this.value)" placeholder="ဥပမာ - For You ✨"
                     class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-700 mb-1">အောက်ခြေစာသား (Scan Text)</label>
-                  <input id="qr-subtitle-input" type="text" oninput="renderQrStudioCanvas()" value="Scan here"
+                  <input id="qr-subtitle-input" type="text" oninput="syncQrTextFromSidebar('subtitle', this.value)" value="Scan here" placeholder="Scan here"
                     class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
               </div>
@@ -563,15 +580,27 @@
             </div>
           </div>
 
-          <!-- Right HD Live Preview & Save -->
-          <div class="lg:col-span-5 flex flex-col items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+          <!-- Right HD Live Preview & Save (With Direct Inline Editable Inputs Over Preview) -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
             <div class="w-full flex items-center justify-between text-xs">
               <span class="font-bold text-slate-700">HD Live Preview</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Ultra Clear PNG</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">✏️ စာသားပေါ်နှိပ်၍ ပြင်နိုင်သည်</span>
             </div>
 
             <div class="w-full flex-1 flex items-center justify-center checkerboard-bg rounded-xl p-3 border border-slate-200 overflow-hidden">
-              <canvas id="qr-studio-canvas" class="max-w-full max-h-[340px] w-auto h-auto rounded-lg shadow-md"></canvas>
+              <div id="qr-preview-stage" class="relative inline-block leading-none">
+                <canvas id="qr-studio-canvas" class="max-w-full max-h-[340px] w-auto h-auto rounded-lg shadow-md block"></canvas>
+
+                <!-- Inline Editable Title Input Positioned Directly Over Preview -->
+                <input id="qr-inline-title" type="text" placeholder="ခေါင်းစဉ်ရိုက်ပါ..."
+                  oninput="syncQrTextFromInline('title', this.value)"
+                  class="qr-inline-input hidden absolute left-1/2 -translate-x-1/2 font-extrabold" />
+
+                <!-- Inline Editable Subtitle / Scan Text Input Positioned Directly Over Preview -->
+                <input id="qr-inline-subtitle" type="text" placeholder="Scan here"
+                  oninput="syncQrTextFromInline('subtitle', this.value)"
+                  class="qr-inline-input hidden absolute left-1/2 -translate-x-1/2 font-bold" />
+              </div>
             </div>
 
             <button type="button" onclick="downloadQrStudioPng()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
@@ -907,6 +936,9 @@
       mode: "photo",
       designIdx: 0,
       photoImg: null,
+      titleText: "For You ✨",
+      subtitleText: "Scan here",
+      classicLabels: ["SCAN ME", "Scan here", "", "OPEN E-POSTCARD", ""],
       fgColor: "#1e1b4b",
       bgColor: "#ffffff",
       transparentBg: false
@@ -2407,7 +2439,6 @@
       copyTextSafe(url).then(() => showToast("Free Link ကို Copy ကူးပြီးပါပြီ!"));
     }
 
-    // FIXED: Properly instantiated Image() and safe JPEG/PNG compression
     function compressImageToDataUrl(file, maxSide = 900, quality = 0.78, mimeType = "image/jpeg") {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2614,14 +2645,17 @@
       });
     }
 
-    // --- HIGH-RES QR CODE GENERATOR & STUDIO ---
+    // --- HIGH-RES QR CODE GENERATOR & STUDIO WITH DIRECT INLINE TEXT EDITING ---
     function openQrStudioModal(linkUrl, titleText) {
       qrStudioState.url = linkUrl;
       qrStudioState.fileName = String(titleText || "epostcard-qr").trim() || "epostcard-qr";
+      qrStudioState.titleText = titleText || "For You ✨";
+      if (!qrStudioState.subtitleText) qrStudioState.subtitleText = "Scan here";
+
       const titleInput = document.getElementById("qr-title-input");
-      if (titleInput) titleInput.value = titleText || "For You ✨";
+      if (titleInput) titleInput.value = qrStudioState.titleText;
       const subInput = document.getElementById("qr-subtitle-input");
-      if (subInput && !subInput.value) subInput.value = "Scan here";
+      if (subInput) subInput.value = qrStudioState.subtitleText;
 
       renderQrDesignPresetsGrid();
       updateQrStudioModeUI();
@@ -2644,6 +2678,36 @@
     function selectQrDesignPreset(idx) {
       qrStudioState.designIdx = idx;
       renderQrDesignPresetsGrid();
+      renderQrStudioCanvas();
+    }
+
+    function syncQrTextFromSidebar(field, val) {
+      if (field === "title") {
+        qrStudioState.titleText = val;
+        const inlineTitle = document.getElementById("qr-inline-title");
+        if (inlineTitle && document.activeElement !== inlineTitle) inlineTitle.value = val;
+      } else {
+        qrStudioState.subtitleText = val;
+        const inlineSub = document.getElementById("qr-inline-subtitle");
+        if (inlineSub && document.activeElement !== inlineSub) inlineSub.value = val;
+      }
+      renderQrStudioCanvas();
+    }
+
+    function syncQrTextFromInline(field, val) {
+      if (qrStudioState.mode === "photo") {
+        if (field === "title") {
+          qrStudioState.titleText = val;
+          const sideTitle = document.getElementById("qr-title-input");
+          if (sideTitle && document.activeElement !== sideTitle) sideTitle.value = val;
+        } else {
+          qrStudioState.subtitleText = val;
+          const sideSub = document.getElementById("qr-subtitle-input");
+          if (sideSub && document.activeElement !== sideSub) sideSub.value = val;
+        }
+      } else {
+        qrStudioState.classicLabels[qrStudioState.designIdx] = val;
+      }
       renderQrStudioCanvas();
     }
 
@@ -2795,7 +2859,39 @@
       ctx.restore();
     }
 
-    function renderQrStudioCanvas() {
+    function updateInlineQrOverlayInputs(layout) {
+      const inlineTitle = document.getElementById("qr-inline-title");
+      const inlineSub = document.getElementById("qr-inline-subtitle");
+      if (!inlineTitle || !inlineSub) return;
+
+      if (layout.showTitle) {
+        inlineTitle.classList.remove("hidden");
+        inlineTitle.style.top = layout.titleTopPct + "%";
+        inlineTitle.style.width = layout.titleWidthPct + "%";
+        inlineTitle.style.fontSize = layout.titleFontPx + "px";
+        inlineTitle.style.color = layout.titleColor;
+        if (document.activeElement !== inlineTitle) {
+          inlineTitle.value = layout.titleValue;
+        }
+      } else {
+        inlineTitle.classList.add("hidden");
+      }
+
+      if (layout.showSub) {
+        inlineSub.classList.remove("hidden");
+        inlineSub.style.top = layout.subTopPct + "%";
+        inlineSub.style.width = layout.subWidthPct + "%";
+        inlineSub.style.fontSize = layout.subFontPx + "px";
+        inlineSub.style.color = layout.subColor;
+        if (document.activeElement !== inlineSub) {
+          inlineSub.value = layout.subValue;
+        }
+      } else {
+        inlineSub.classList.add("hidden");
+      }
+    }
+
+    function renderQrStudioCanvas(forExport = false) {
       const canvas = document.getElementById("qr-studio-canvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -2817,8 +2913,8 @@
         canvas.height = H;
         ctx.clearRect(0, 0, W, H);
 
-        const titleText = (document.getElementById("qr-title-input")?.value || "").trim();
-        const subText = (document.getElementById("qr-subtitle-input")?.value || "Scan here").trim();
+        const titleText = qrStudioState.titleText;
+        const subText = qrStudioState.subtitleText;
 
         if (!transparent) {
           ctx.fillStyle = bg;
@@ -2898,10 +2994,6 @@
         }
         ctx.restore();
 
-        if (titleText) {
-          drawFittedText(ctx, titleText, W / 2, titleY, W - 180, "800 56px Inter, 'Noto Sans Myanmar', sans-serif", fg);
-        }
-
         if (!transparent) {
           ctx.fillStyle = "#ffffff";
           drawRoundRectPath(ctx, qrBox.x - 24, qrBox.y - 24, qrBox.size + 48, qrBox.size + 48, 28);
@@ -2909,15 +3001,44 @@
         }
         drawQrCodeSharp(ctx, modules, qrBox.x, qrBox.y, qrBox.size, fg, idx === 4);
 
-        if (subText) {
-          if (idx === 3 || idx === 4) {
-            ctx.fillStyle = fg;
-            drawRoundRectPath(ctx, W / 2 - 220, subY - 36, 440, 72, 36);
-            ctx.fill();
-            drawFittedText(ctx, subText, W / 2, subY, 400, "700 36px Inter, 'Noto Sans Myanmar', sans-serif", transparent ? "#ffffff" : bg);
-          } else {
-            drawFittedText(ctx, subText, W / 2, subY, W - 200, "700 40px Inter, 'Noto Sans Myanmar', sans-serif", fg);
+        const isPillSub = idx === 3 || idx === 4;
+        if (isPillSub && (subText || !forExport)) {
+          ctx.fillStyle = fg;
+          drawRoundRectPath(ctx, W / 2 - 235, subY - 36, 470, 72, 36);
+          ctx.fill();
+        }
+
+        // Only draw canvas text when exporting PNG so live preview uses crisp inline editable inputs without double text
+        if (forExport) {
+          if (titleText.trim()) {
+            drawFittedText(ctx, titleText.trim(), W / 2, titleY, W - 180, "800 56px Inter, 'Noto Sans Myanmar', sans-serif", fg);
           }
+          if (subText.trim()) {
+            drawFittedText(
+              ctx,
+              subText.trim(),
+              W / 2,
+              subY,
+              isPillSub ? 420 : W - 200,
+              "700 38px Inter, 'Noto Sans Myanmar', sans-serif",
+              isPillSub ? (transparent ? "#ffffff" : bg) : fg
+            );
+          }
+        } else {
+          updateInlineQrOverlayInputs({
+            showTitle: true,
+            titleTopPct: ((titleY - 34) / H) * 100,
+            titleWidthPct: 82,
+            titleFontPx: 13,
+            titleColor: fg,
+            titleValue: titleText,
+            showSub: true,
+            subTopPct: ((subY - 26) / H) * 100,
+            subWidthPct: isPillSub ? 38 : 66,
+            subFontPx: 11,
+            subColor: isPillSub ? (transparent ? "#ffffff" : bg) : fg,
+            subValue: subText
+          });
         }
       } else {
         const W = 1200;
@@ -2932,20 +3053,27 @@
           ctx.fill();
         }
 
+        const classicText = qrStudioState.classicLabels[idx] ?? "";
+        let hasBottomLabel = false;
+        let labelY = 1060;
+        let isPillBadge = false;
+
         if (idx === 0) {
           ctx.strokeStyle = fg;
           ctx.lineWidth = 10;
           drawRoundRectPath(ctx, 50, 50, W - 100, H - 100, 56);
           ctx.stroke();
           drawQrCodeSharp(ctx, modules, 180, 140, 840, fg, false);
-          drawFittedText(ctx, "SCAN ME", W / 2, 1065, 800, "800 54px Inter, sans-serif", fg);
+          hasBottomLabel = true;
+          labelY = 1065;
         } else if (idx === 1) {
           ctx.strokeStyle = fg;
           ctx.lineWidth = 8;
           drawRoundRectPath(ctx, 60, 60, W - 120, H - 120, 110);
           ctx.stroke();
           drawQrCodeSharp(ctx, modules, 190, 150, 820, fg, true);
-          drawFittedText(ctx, "Scan here", W / 2, 1060, 800, "700 50px Inter, sans-serif", fg);
+          hasBottomLabel = true;
+          labelY = 1060;
         } else if (idx === 2) {
           const bLen = 140;
           const pad = 90;
@@ -2967,11 +3095,37 @@
           ctx.setLineDash([]);
           drawQrCodeSharp(ctx, modules, 210, 140, 780, fg, true);
           ctx.fillStyle = fg;
-          drawRoundRectPath(ctx, 340, 985, 520, 92, 46);
+          drawRoundRectPath(ctx, 320, 985, 560, 92, 46);
           ctx.fill();
-          drawFittedText(ctx, "OPEN E-POSTCARD", W / 2, 1031, 460, "800 40px Inter, sans-serif", transparent ? "#ffffff" : bg);
+          hasBottomLabel = true;
+          labelY = 1031;
+          isPillBadge = true;
         } else {
           drawQrCodeSharp(ctx, modules, 120, 120, 960, fg, false);
+        }
+
+        if (forExport) {
+          if (hasBottomLabel && classicText.trim()) {
+            drawFittedText(
+              ctx,
+              classicText.trim(),
+              W / 2,
+              labelY,
+              isPillBadge ? 500 : 840,
+              isPillBadge ? "800 40px Inter, 'Noto Sans Myanmar', sans-serif" : "800 52px Inter, 'Noto Sans Myanmar', sans-serif",
+              isPillBadge ? (transparent ? "#ffffff" : bg) : fg
+            );
+          }
+        } else {
+          updateInlineQrOverlayInputs({
+            showTitle: false,
+            showSub: hasBottomLabel,
+            subTopPct: ((labelY - 34) / H) * 100,
+            subWidthPct: isPillBadge ? 44 : 72,
+            subFontPx: 13,
+            subColor: isPillBadge ? (transparent ? "#ffffff" : bg) : fg,
+            subValue: classicText
+          });
         }
       }
     }
@@ -2979,10 +3133,15 @@
     function downloadQrStudioPng() {
       const canvas = document.getElementById("qr-studio-canvas");
       if (!canvas) return;
+
+      renderQrStudioCanvas(true);
+      const dataUrl = canvas.toDataURL("image/png", 1.0);
+      renderQrStudioCanvas(false);
+
       const safeName = qrStudioState.fileName.replace(/[\\/:*?"<>|]/g, "_") || "epostcard-qr";
       const link = document.createElement("a");
       link.download = `${safeName}.png`;
-      link.href = canvas.toDataURL("image/png", 1.0);
+      link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
