@@ -140,9 +140,7 @@
             <span class="px-2 py-0.5 text-[11px] font-medium bg-emerald-100 text-emerald-700 rounded-full">Easy Edit</span>
           </div>
 
-          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]">
-            <!-- Dynamic Form Fields injected here -->
-          </div>
+          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]"></div>
         </div>
 
         <!-- Live Preview / Direct Interactive Editor -->
@@ -227,7 +225,7 @@
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="border-b border-slate-100 pb-3">
               <h2 class="text-lg font-bold text-slate-900">Owner: Editable Template အသစ်တင်ရန်</h2>
-              <p class="text-xs text-slate-500 mt-0.5">HTML File Upload တင်လိုက်ရုံဖြင့် User များ Code မမြင်ရဘဲ Form ဖြင့် Edit နိုင်ပါမည်။</p>
+              <p class="text-xs text-slate-500 mt-0.5">File Size ကြီးသော HTML များကိုလည်း Auto-Compress & Chunking စနစ်ဖြင့် တင်နိုင်ပါသည်။</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -261,18 +259,13 @@
                 class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
             </div>
 
-            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1">
-              <div class="font-semibold text-slate-700">💡 Owner အတွက် အကြံပြုချက်:</div>
-              <p>ဈေးနှုန်းနေရာတွင် <code class="bg-slate-200 px-1 rounded">0</code> ထည့်ပါက အခမဲ့ (Free) အဖြစ် ပြသပါမည်။ HTML tag တွင် <code class="bg-slate-200 px-1 rounded">data-editable="ခေါင်းစဉ်"</code> ထည့်ထားပါက ထိုခေါင်းစဉ်အတိုင်း Form တွင် ပေါ်ပါမည်။</p>
-            </div>
-
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">HTML Source (Owner သာ မြင်ရပါမည်)</label>
               <textarea id="tpl-code" rows="4" placeholder="<!DOCTYPE html><html>...</html>"
                 class="code-area w-full p-3 text-xs border border-slate-300 rounded-lg"></textarea>
             </div>
 
-            <button type="button" onclick="uploadOwnerTemplate()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-lg transition">
+            <button type="button" id="btn-upload-tpl" onclick="uploadOwnerTemplate()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-lg transition">
               Template ကို Upload တင်မည်
             </button>
           </div>
@@ -312,9 +305,7 @@
         <div class="text-xs text-slate-500 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</div>
       </div>
 
-      <div id="public-admin-links" class="flex flex-wrap items-center justify-center gap-2.5">
-        <!-- Rendered dynamically from adminSocialConfig -->
-      </div>
+      <div id="public-admin-links" class="flex flex-wrap items-center justify-center gap-2.5"></div>
     </div>
   </footer>
 
@@ -546,6 +537,8 @@
     const GOOGLE_CLIENT_ID = "433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const SELF_EDIT_STORAGE_KEY = "liquid_glass_social_card_v1";
+    const SAFE_CHUNK_CHARS = 280000; // Safe UTF-8 chunk size (< 1MB Firestore limit)
+
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
@@ -587,7 +580,178 @@
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
 
-    // Generate clean 8-character short link ID without "proj_" prefix
+    // --- AUTO IMAGE COMPRESSION FOR EMBEDDED BASE64 IMAGES ---
+    function compressSingleDataUrl(dataUrl, maxSide = 1280, quality = 0.82) {
+      return new Promise((resolve) => {
+        if (!dataUrl || dataUrl.length < 100000) {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // WebP preserves transparency while compressing heavily
+            let compressed = canvas.toDataURL("image/webp", quality);
+            if (!compressed.startsWith("data:image/webp")) {
+              compressed = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function compressAllEmbeddedImages(text) {
+      if (!text || text.indexOf("data:image/") === -1) return text;
+      const regex = /data:image\/(?:png|jpeg|jpg|webp|bmp);base64,[A-Za-z0-9+/=]+/g;
+      const matches = text.match(regex);
+      if (!matches || matches.length === 0) return text;
+
+      const uniqueLarge = [...new Set(matches)].filter(m => m.length > 100000);
+      if (uniqueLarge.length === 0) return text;
+
+      let result = text;
+      for (const originalDataUrl of uniqueLarge) {
+        const compressed = await compressSingleDataUrl(originalDataUrl, 1280, 0.82);
+        if (compressed !== originalDataUrl) {
+          result = result.split(originalDataUrl).join(compressed);
+        }
+      }
+      return result;
+    }
+
+    // --- FIRESTORE CHUNKING HELPERS (SUPPORTS 10MB+ FILES ON FREE PLAN) ---
+    function splitStringIntoChunks(str, chunkSize = SAFE_CHUNK_CHARS) {
+      if (!str) return [];
+      const chunks = [];
+      for (let i = 0; i < str.length; i += chunkSize) {
+        chunks.push(str.slice(i, i + chunkSize));
+      }
+      return chunks;
+    }
+
+    async function saveDocWithChunks(collectionName, docId, baseFields, htmlStr, draftStr = "") {
+      const htmlChunks = splitStringIntoChunks(htmlStr, SAFE_CHUNK_CHARS);
+      const draftChunks = splitStringIntoChunks(draftStr, SAFE_CHUNK_CHARS);
+      const needsChunking = htmlChunks.length > 1 || draftChunks.length > 1;
+
+      const docRef = fs.doc(db, collectionName, docId);
+      const chunksColRef = fs.collection(db, collectionName, docId, "chunks");
+
+      // Clean up any old chunks first
+      try {
+        const oldChunksSnap = await fs.getDocs(chunksColRef);
+        if (!oldChunksSnap.empty) {
+          const delBatch = fs.writeBatch(db);
+          oldChunksSnap.forEach(d => delBatch.delete(d.ref));
+          await delBatch.commit();
+        }
+      } catch (e) {}
+
+      if (!needsChunking) {
+        await fs.setDoc(docRef, {
+          ...baseFields,
+          html: htmlStr || "",
+          draftState: draftStr || "",
+          isChunked: false,
+          chunkCount: 0,
+          draftChunkCount: 0
+        }, { merge: true });
+        return;
+      }
+
+      // Save chunked parts in batches of 400 writes
+      const allChunkDocs = [];
+      htmlChunks.forEach((part, idx) => {
+        allChunkDocs.push({ id: `html_${idx}`, data: { type: "html", index: idx, content: part } });
+      });
+      draftChunks.forEach((part, idx) => {
+        allChunkDocs.push({ id: `draft_${idx}`, data: { type: "draft", index: idx, content: part } });
+      });
+
+      for (let i = 0; i < allChunkDocs.length; i += 400) {
+        const batch = fs.writeBatch(db);
+        const slice = allChunkDocs.slice(i, i + 400);
+        slice.forEach(item => {
+          batch.set(fs.doc(chunksColRef, item.id), item.data);
+        });
+        await batch.commit();
+      }
+
+      await fs.setDoc(docRef, {
+        ...baseFields,
+        html: "",
+        draftState: "",
+        isChunked: true,
+        chunkCount: htmlChunks.length,
+        draftChunkCount: draftChunks.length
+      }, { merge: true });
+    }
+
+    async function loadFullHtmlForItem(collectionName, item) {
+      if (!item) return "";
+      if (item.html) return item.html;
+      if (!item.isChunked || !firebaseReady) return "";
+
+      try {
+        const chunksSnap = await fs.getDocs(fs.collection(db, collectionName, item.id, "chunks"));
+        const htmlParts = [];
+        const draftParts = [];
+        chunksSnap.forEach(d => {
+          const data = d.data();
+          if (data.type === "html" || d.id.startsWith("html_")) {
+            htmlParts.push({ index: Number(data.index ?? d.id.replace("html_", "")), content: data.content || "" });
+          } else if (data.type === "draft" || d.id.startsWith("draft_")) {
+            draftParts.push({ index: Number(data.index ?? d.id.replace("draft_", "")), content: data.content || "" });
+          }
+        });
+        htmlParts.sort((a, b) => a.index - b.index);
+        draftParts.sort((a, b) => a.index - b.index);
+
+        item.html = htmlParts.map(p => p.content).join("");
+        if (draftParts.length > 0) {
+          item.draftState = draftParts.map(p => p.content).join("");
+        }
+        return item.html;
+      } catch (err) {
+        console.error("Failed to load chunks:", err);
+        return "";
+      }
+    }
+
+    async function deleteDocAndChunks(collectionName, docId) {
+      try {
+        const chunksSnap = await fs.getDocs(fs.collection(db, collectionName, docId, "chunks"));
+        if (!chunksSnap.empty) {
+          const batch = fs.writeBatch(db);
+          chunksSnap.forEach(d => batch.delete(d.ref));
+          await batch.commit();
+        }
+      } catch (e) {}
+      await fs.deleteDoc(fs.doc(db, collectionName, docId));
+    }
+
     function generateShortLinkId(length = 8) {
       const chars = "abcdefghjkmnpqrstuvwxyz23456789";
       let id = "";
@@ -609,9 +773,7 @@
       const trimmed = String(url || "").trim();
       if (!trimmed) return "";
       if (/^(https?:\/\/|tg:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
-      if (trimmed.startsWith("@")) {
-        return "https://t.me/" + trimmed.slice(1);
-      }
+      if (trimmed.startsWith("@")) return "https://t.me/" + trimmed.slice(1);
       return "https://" + trimmed;
     }
 
@@ -620,7 +782,7 @@
         .replace(/&/g, "&")
         .replace(/</g, "<")
         .replace(/>/g, ">")
-        .replace(/"/g, "")
+        .replace(/"/g, """)
         .replace(/'/g, "'");
     }
 
@@ -675,12 +837,7 @@
       const deadlineText = formatDateTime(deadlineMs);
 
       if (remainingMs <= 0) {
-        return {
-          canEdit: false,
-          remainingMs: 0,
-          remainingText: "24 နာရီပြည့်ပြီး",
-          deadlineText
-        };
+        return { canEdit: false, remainingMs: 0, remainingText: "24 နာရီပြည့်ပြီး", deadlineText };
       }
 
       const totalMinutes = Math.floor(remainingMs / 60000);
@@ -690,12 +847,7 @@
         ? `${hours} နာရီ ${minutes} မိနစ် ကျန်သေးသည်`
         : `${Math.max(1, minutes)} မိနစ် ကျန်သေးသည်`;
 
-      return {
-        canEdit: true,
-        remainingMs,
-        remainingText,
-        deadlineText
-      };
+      return { canEdit: true, remainingMs, remainingText, deadlineText };
     }
 
     function getBaseUrl() {
@@ -708,11 +860,25 @@
     }
 
     function saveLocal() {
-      localStorage.setItem("ts_templates", JSON.stringify(templates));
-      localStorage.setItem("ts_requests", JSON.stringify(userRequests));
-      localStorage.setItem("ts_admin_social", JSON.stringify(adminSocialConfig));
-      if (currentUser) localStorage.setItem("ts_user", JSON.stringify(currentUser));
-      else localStorage.removeItem("ts_user");
+      try {
+        // Avoid storing huge >200KB HTML payloads in localStorage to prevent QuotaExceededError
+        const lightTemplates = templates.map(t => ({
+          ...t,
+          html: (t.html && t.html.length <= 200000) ? t.html : ""
+        }));
+        const lightRequests = userRequests.map(r => ({
+          ...r,
+          html: (r.html && r.html.length <= 200000) ? r.html : "",
+          draftState: ""
+        }));
+        localStorage.setItem("ts_templates", JSON.stringify(lightTemplates));
+        localStorage.setItem("ts_requests", JSON.stringify(lightRequests));
+        localStorage.setItem("ts_admin_social", JSON.stringify(adminSocialConfig));
+        if (currentUser) localStorage.setItem("ts_user", JSON.stringify(currentUser));
+        else localStorage.removeItem("ts_user");
+      } catch (e) {
+        console.warn("Local cache skipped (large payload):", e.message);
+      }
     }
 
     function showToast(msg) {
@@ -748,7 +914,6 @@
       });
     }
 
-    // --- ADMIN SOCIAL INFO RENDER & SAVE ---
     function renderAdminSocialLinks() {
       const container = document.getElementById("public-admin-links");
       if (container) {
@@ -823,7 +988,6 @@
       showToast("✅ Admin Info နှင့် Social Link များကို သိမ်းဆည်းပြီးပါပြီ!");
     }
 
-    // --- SOCIAL LINK PREVIEW META TAG INJECTOR ---
     function injectSocialPreviewMeta(rawHtml, title, description, publicUrl) {
       if (!rawHtml) return "";
       try {
@@ -882,12 +1046,8 @@
     }
 
     function switchTab(tabName) {
-      if (tabName === "owner" && !isOwnerUser()) {
-        tabName = "gallery";
-      }
-      if (tabName !== "editor") {
-        editingProjectId = null;
-      }
+      if (tabName === "owner" && !isOwnerUser()) tabName = "gallery";
+      if (tabName !== "editor") editingProjectId = null;
       currentTab = tabName;
 
       ["gallery", "editor", "mylinks", "owner"].forEach(id => {
@@ -972,39 +1132,32 @@
         photo: "https://ui-avatars.com/api/?background=4f46e5&color=fff&name=" + encodeURIComponent(demoEmail[0])
       };
       saveLocal();
-      if (!isOwnerUser() && currentTab === "owner") {
-        switchTab("gallery");
-      } else {
-        renderAll();
-      }
+      if (!isOwnerUser() && currentTab === "owner") switchTab("gallery");
+      else renderAll();
       showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
     }
 
     async function logoutUser() {
-      if (firebaseReady) {
-        await fs.signOut(auth);
-      }
+      if (firebaseReady) await fs.signOut(auth);
       if (window.google && window.google.accounts && window.google.accounts.id) {
         window.google.accounts.id.disableAutoSelect();
       }
       currentUser = null;
       editingProjectId = null;
       saveLocal();
-      if (currentTab === "owner") {
-        switchTab("gallery");
-      } else {
-        renderAll();
-      }
+      if (currentTab === "owner") switchTab("gallery");
+      else renderAll();
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
 
-    function openOriginalDemo(e, tplId) {
+    async function openOriginalDemo(e, tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
       if (!tpl.demoUrl) {
         e.preventDefault();
+        const fullHtml = await loadFullHtmlForItem("templates", tpl);
         const win = window.open("", "_blank");
-        win.document.write(tpl.html);
+        win.document.write(fullHtml);
         win.document.close();
       }
     }
@@ -1070,9 +1223,7 @@
           previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
           previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
         }
-        if (previewLabel) {
-          previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
-        }
+        if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
         container.innerHTML = `
           <div class="p-6 text-center space-y-3">
             <div class="text-3xl">🎨</div>
@@ -1104,17 +1255,13 @@
         syncWorkingDocToPreview();
         return;
       } else {
-        if (savedHtmlForSync) {
-          applySavedValuesToTemplateDoc(workingDoc, savedHtmlForSync);
-        }
+        if (savedHtmlForSync) applySavedValuesToTemplateDoc(workingDoc, savedHtmlForSync);
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
           previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
           previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
         }
-        if (previewLabel) {
-          previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
-        }
+        if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
       }
 
       const editableItems = [];
@@ -1122,10 +1269,7 @@
 
       if (explicitNodes.length > 0) {
         explicitNodes.forEach((el, idx) => {
-          editableItems.push({
-            el,
-            label: el.getAttribute("data-editable") || `အပိုင်း (${idx + 1})`
-          });
+          editableItems.push({ el, label: el.getAttribute("data-editable") || `အပိုင်း (${idx + 1})` });
         });
       } else {
         const candidates = workingDoc.body.querySelectorAll("h1, h2, h3, h4, p, a, button, img, span, li");
@@ -1191,21 +1335,18 @@
 
           const fileLabel = document.createElement("label");
           fileLabel.className = "inline-block cursor-pointer text-xs font-medium text-indigo-600 hover:underline";
-          fileLabel.textContent = "📷 ဖုန်း/ကွန်ပျူတာထဲမှ ပုံရွေးမည်";
+          fileLabel.textContent = "📷 ဖုန်း/ကွန်ပျူတာထဲမှ ပုံရွေးမည် (Auto Compress)";
           const fileInput = document.createElement("input");
           fileInput.type = "file";
           fileInput.accept = "image/*";
           fileInput.className = "hidden";
-          fileInput.addEventListener("change", (ev) => {
+          fileInput.addEventListener("change", async (ev) => {
             const f = ev.target.files[0];
             if (!f) return;
-            const reader = new FileReader();
-            reader.onload = (r) => {
-              el.setAttribute("src", r.target.result);
-              imgInput.value = "(Uploaded Image)";
-              syncWorkingDocToPreview();
-            };
-            reader.readAsDataURL(f);
+            const compressed = await compressImageToDataUrl(f, 1280, 0.82);
+            el.setAttribute("src", compressed);
+            imgInput.value = "(Compressed Image Ready)";
+            syncWorkingDocToPreview();
           });
           fileLabel.appendChild(fileInput);
           block.appendChild(fileLabel);
@@ -1249,10 +1390,10 @@
     }
 
     function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "");
+      return String(str || "").replace(/"/g, """);
     }
 
-    function getCompiledHtml(publicUrlForMeta = "") {
+    async function getCompiledHtml(publicUrlForMeta = "") {
       const frame = document.getElementById("live-preview");
       let raw = "";
       if (frame && frame.contentWindow && typeof frame.contentWindow.getSelfEditedHTML === "function") {
@@ -1263,14 +1404,19 @@
         raw = "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
       }
 
+      // Automatically compress any embedded Base64 images so file size shrinks drastically
+      raw = await compressAllEmbeddedImages(raw);
+
       const pageTitle = document.getElementById("project-title")?.value.trim() || activeTemplate?.title || "";
       const pageDesc = activeTemplate?.description || "";
       return injectSocialPreviewMeta(raw, pageTitle, pageDesc, publicUrlForMeta);
     }
 
-    function getCurrentDraftState() {
+    async function getCurrentDraftState() {
       try {
-        return localStorage.getItem(SELF_EDIT_STORAGE_KEY) || "";
+        const rawDraft = localStorage.getItem(SELF_EDIT_STORAGE_KEY) || "";
+        if (!rawDraft) return "";
+        return await compressAllEmbeddedImages(rawDraft);
       } catch (e) {
         return "";
       }
@@ -1329,20 +1475,22 @@
       }
     }
 
-    function useTemplate(tplId) {
+    async function useTemplate(tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
+      showToast("Template ကို ပြင်ဆင်နေပါသည်...");
+      const fullHtml = await loadFullHtmlForItem("templates", tpl);
       editingProjectId = null;
-      activeTemplate = tpl;
+      activeTemplate = { ...tpl, html: fullHtml };
       localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
       document.getElementById("project-title").value = tpl.title;
       updateEditorHeaderInfo();
-      buildVisualEditor(tpl.html);
+      buildVisualEditor(fullHtml);
       switchTab("editor");
       showToast("စာသားနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ");
     }
 
-    function reopenSavedProjectInEditor(projectId) {
+    async function reopenSavedProjectInEditor(projectId) {
       const req = userRequests.find(r => r.id === projectId);
       if (!req) return;
 
@@ -1353,8 +1501,11 @@
         return;
       }
 
+      showToast("သိမ်းထားသော Page ကို ပြန်ဖွင့်နေပါသည်...");
+      const savedFullHtml = await loadFullHtmlForItem("user_projects", req);
+
       if (req.draftState) {
-        localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState);
+        try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState); } catch (e) {}
       } else {
         localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
       }
@@ -1364,12 +1515,19 @@
         (req.templateTitle && t.title === req.templateTitle)
       );
 
-      activeTemplate = matchedTpl || {
-        id: req.templateId || "",
-        title: req.templateTitle || req.title || "Template",
-        price: req.price || 0,
-        html: req.html || ""
-      };
+      let tplHtml = "";
+      if (matchedTpl) {
+        tplHtml = await loadFullHtmlForItem("templates", matchedTpl);
+      }
+
+      activeTemplate = matchedTpl
+        ? { ...matchedTpl, html: tplHtml }
+        : {
+            id: req.templateId || "",
+            title: req.templateTitle || req.title || "Template",
+            price: req.price || 0,
+            html: savedFullHtml || ""
+          };
 
       switchTab("editor");
       editingProjectId = req.id;
@@ -1377,10 +1535,10 @@
       document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
       updateEditorHeaderInfo();
 
-      if (matchedTpl && matchedTpl.html) {
-        buildVisualEditor(matchedTpl.html, req.html || "");
+      if (tplHtml) {
+        buildVisualEditor(tplHtml, savedFullHtml || "");
       } else {
-        buildVisualEditor(req.html || "");
+        buildVisualEditor(savedFullHtml || "");
       }
 
       showToast("Template ထဲသို့ ပြန်ရောက်ပါပြီ — ပြင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ");
@@ -1413,25 +1571,23 @@
       const mainBtn = document.getElementById("btn-request-link");
       if (mainBtn) {
         mainBtn.disabled = true;
-        mainBtn.textContent = "Saving...";
+        mainBtn.textContent = "ပုံများချုံ့၍ Save နေပါသည်...";
       }
 
       try {
         const updatedTitle = document.getElementById("project-title").value.trim() || req.title || "Untitled Page";
         const publicUrl = req.publicUrl || `${getBaseUrl()}${req.id}`;
-        const updatedHtml = getCompiledHtml(publicUrl);
-        const updatedDraftState = getCurrentDraftState();
+        const updatedHtml = await getCompiledHtml(publicUrl);
+        const updatedDraftState = await getCurrentDraftState();
         const nowMs = Date.now();
         const nowFormatted = formatDateTime(nowMs);
 
         if (firebaseReady) {
-          await fs.updateDoc(fs.doc(db, "user_projects", editingProjectId), {
+          await saveDocWithChunks("user_projects", editingProjectId, {
             title: updatedTitle,
-            html: updatedHtml,
-            draftState: updatedDraftState,
             updatedAt: nowFormatted,
             updatedAtMs: nowMs
-          });
+          }, updatedHtml, updatedDraftState);
         } else {
           const idx = userRequests.findIndex(r => r.id === editingProjectId);
           if (idx !== -1) {
@@ -1464,8 +1620,8 @@
       showToast("မူလ Template အတိုင်း ပြန်လည်ထားရှိပြီးပါပြီ");
     }
 
-    function openPreviewNewTab() {
-      const html = getCompiledHtml();
+    async function openPreviewNewTab() {
+      const html = await getCompiledHtml();
       if (!html) {
         showToast("Template တစ်ခုကို အရင်ရွေးချယ်ပါ");
         return;
@@ -1475,7 +1631,6 @@
       win.document.close();
     }
 
-    // --- PAYMENT MODAL & INSTANT ADMIN FREE LINK ---
     async function openPaymentModal() {
       if (!activeTemplate) {
         showToast("Template တစ်ခုကို အရင်ရွေးချယ်ပါ");
@@ -1530,9 +1685,7 @@
 
     function copyInstantLink() {
       const url = document.getElementById("instant-link-url").value;
-      copyTextSafe(url).then(() => {
-        showToast("Free Link ကို Copy ကူးပြီးပါပြီ!");
-      });
+      copyTextSafe(url).then(() => showToast("Free Link ကို Copy ကူးပြီးပါပြီ!"));
     }
 
     function compressImageToDataUrl(file, maxSide = 900, quality = 0.78) {
@@ -1596,11 +1749,11 @@
       const mainBtn = document.getElementById("btn-request-link");
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Admin ဆီပို့နေပါသည်...";
+        submitBtn.textContent = "ပုံများချုံ့၍ Link ထုတ်နေပါသည်...";
       }
       if (mainBtn) {
         mainBtn.disabled = true;
-        mainBtn.textContent = isAdminFree ? "Free Link ထုတ်ပေးနေပါသည်..." : "တောင်းဆိုမှု ပို့နေပါသည်...";
+        mainBtn.textContent = isAdminFree ? "ပုံများချုံ့၍ Link ထုတ်နေပါသည်..." : "တောင်းဆိုမှု ပို့နေပါသည်...";
       }
 
       try {
@@ -1610,13 +1763,13 @@
 
         const publicUrl = `${basePath}${projectId}`;
         const previewUrl = `${basePath}${projectId}?preview=1`;
-        const customHtml = getCompiledHtml(publicUrl);
-        const draftState = getCurrentDraftState();
+        const customHtml = await getCompiledHtml(publicUrl);
+        const draftState = await getCurrentDraftState();
 
         const nowMs = Date.now();
         const nowFormatted = formatDateTime(nowMs);
 
-        const newReq = {
+        const baseReq = {
           id: projectId,
           title,
           templateId: activeTemplate?.id || "",
@@ -1624,8 +1777,6 @@
           price: isAdminFree ? 0 : Number(price || 0),
           paymentScreenshot: isAdminFree ? "" : (paymentScreenshot || ""),
           isAdminFree: Boolean(isAdminFree),
-          html: customHtml,
-          draftState,
           userEmail: currentUser.email,
           userName: currentUser.name,
           userUid: currentUser.uid,
@@ -1638,9 +1789,9 @@
         };
 
         if (firebaseReady) {
-          await fs.setDoc(fs.doc(db, "user_projects", projectId), newReq);
+          await saveDocWithChunks("user_projects", projectId, baseReq, customHtml, draftState);
         } else {
-          userRequests.unshift(newReq);
+          userRequests.unshift({ ...baseReq, html: customHtml, draftState });
           saveLocal();
         }
 
@@ -1673,7 +1824,7 @@
           showToast("Payment Screenshot နှင့် Link တောင်းဆိုမှုကို Admin ဆီပို့ပြီးပါပြီ!");
         }
       } catch (err) {
-        alert("Error: " + err.message);
+        alert("Link ထုတ်ရာတွင် Error ဖြစ်နေပါသည်: " + err.message);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1723,7 +1874,7 @@
       if (!isOwnerUser()) return;
       if (!confirm("ဤ Link ကို ဖျက်ရန် သေချာပါသလား?")) return;
       if (firebaseReady) {
-        await fs.deleteDoc(fs.doc(db, "user_projects", projectId));
+        await deleteDocAndChunks("user_projects", projectId);
       } else {
         userRequests = userRequests.filter(r => r.id !== projectId);
         saveLocal();
@@ -1748,7 +1899,8 @@
         if (!document.getElementById("tpl-title").value) {
           document.getElementById("tpl-title").value = file.name.replace(/\.html?$/i, "");
         }
-        showToast("HTML File ဖတ်ပြီးပါပြီ! Upload နှိပ်၍ တင်နိုင်ပါပြီ။");
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        showToast(`HTML File (${sizeMB} MB) ဖတ်ပြီးပါပြီ! Upload နှိပ်၍ တင်နိုင်ပါပြီ။`);
       };
       reader.readAsText(file);
     }
@@ -1760,29 +1912,36 @@
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
       const description = document.getElementById("tpl-desc").value.trim();
       const demoUrl = document.getElementById("tpl-demo-url").value.trim();
-      const rawHtml = document.getElementById("tpl-code").value.trim();
+      let rawHtml = document.getElementById("tpl-code").value.trim();
 
       if (!title || !rawHtml) {
         alert("Template အမည်နှင့် HTML File ထည့်သွင်းပေးပါ။");
         return;
       }
 
-      const html = injectSocialPreviewMeta(rawHtml, title, description, demoUrl);
-
-      const tplData = {
-        title,
-        price,
-        description,
-        demoUrl: demoUrl || "",
-        html,
-        createdAt: Date.now()
-      };
+      const btn = document.getElementById("btn-upload-tpl");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "ပုံများချုံ့၍ Upload တင်နေပါသည်...";
+      }
 
       try {
+        rawHtml = await compressAllEmbeddedImages(rawHtml);
+        const html = injectSocialPreviewMeta(rawHtml, title, description, demoUrl);
+        const tplId = "tpl-" + Date.now().toString(36);
+
+        const baseTpl = {
+          title,
+          price,
+          description,
+          demoUrl: demoUrl || "",
+          createdAt: Date.now()
+        };
+
         if (firebaseReady) {
-          await fs.addDoc(fs.collection(db, "templates"), tplData);
+          await saveDocWithChunks("templates", tplId, baseTpl, html, "");
         } else {
-          const newTpl = { id: "tpl-" + Date.now().toString(36), ...tplData };
+          const newTpl = { id: tplId, ...baseTpl, html };
           templates.unshift(newTpl);
           if (!activeTemplate) {
             activeTemplate = newTpl;
@@ -1800,21 +1959,28 @@
         showToast("Owner Template အသစ်ကို Upload တင်ပြီးပါပြီ!");
       } catch (err) {
         alert("Upload Error: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Template ကို Upload တင်မည်";
+        }
       }
     }
 
-    // --- EDIT UPLOADED TEMPLATE INFO (OWNER ONLY) ---
-    function openEditTemplateModal(tplId) {
+    async function openEditTemplateModal(tplId) {
       if (!isOwnerUser()) return;
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
+
+      showToast("Template Data ကို ဖွင့်နေပါသည်...");
+      const fullHtml = await loadFullHtmlForItem("templates", tpl);
 
       document.getElementById("edit-tpl-id").value = tpl.id;
       document.getElementById("edit-tpl-title").value = tpl.title || "";
       document.getElementById("edit-tpl-price").value = String(tpl.price ?? 0);
       document.getElementById("edit-tpl-desc").value = tpl.description || "";
       document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
-      document.getElementById("edit-tpl-code").value = tpl.html || "";
+      document.getElementById("edit-tpl-code").value = fullHtml || "";
 
       document.getElementById("edit-template-modal").classList.remove("hidden");
     }
@@ -1842,7 +2008,7 @@
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
       const description = document.getElementById("edit-tpl-desc").value.trim();
       const demoUrl = document.getElementById("edit-tpl-demo-url").value.trim();
-      const rawHtml = document.getElementById("edit-tpl-code").value.trim();
+      let rawHtml = document.getElementById("edit-tpl-code").value.trim();
 
       if (!title || !rawHtml) {
         alert("Template အမည်နှင့် HTML Source မဖြစ်မနေ ပါရှိရပါမည်။");
@@ -1856,28 +2022,28 @@
       }
 
       try {
+        rawHtml = await compressAllEmbeddedImages(rawHtml);
         const html = injectSocialPreviewMeta(rawHtml, title, description, demoUrl);
         const updatedFields = {
           title,
           price,
           description,
           demoUrl,
-          html,
           updatedAt: Date.now()
         };
 
         if (firebaseReady) {
-          await fs.updateDoc(fs.doc(db, "templates", tplId), updatedFields);
+          await saveDocWithChunks("templates", tplId, updatedFields, html, "");
         } else {
           const idx = templates.findIndex(t => t.id === tplId);
           if (idx !== -1) {
-            templates[idx] = { ...templates[idx], ...updatedFields };
+            templates[idx] = { ...templates[idx], ...updatedFields, html };
             saveLocal();
           }
         }
 
         if (activeTemplate && activeTemplate.id === tplId) {
-          activeTemplate = { ...activeTemplate, ...updatedFields };
+          activeTemplate = { ...activeTemplate, ...updatedFields, html };
           updateEditorHeaderInfo();
         }
 
@@ -1898,7 +2064,7 @@
       if (!isOwnerUser()) return;
       if (!confirm("ဤ Template ကို ဖျက်ရန် သေချာပါသလား?")) return;
       if (firebaseReady) {
-        await fs.deleteDoc(fs.doc(db, "templates", tplId));
+        await deleteDocAndChunks("templates", tplId);
       } else {
         templates = templates.filter(t => t.id !== tplId);
         if (activeTemplate && activeTemplate.id === tplId) {
@@ -1911,12 +2077,13 @@
       showToast("Template ကို ဖျက်လိုက်ပါပြီ");
     }
 
-    function previewSubmittedHtml(projectId) {
+    async function previewSubmittedHtml(projectId) {
       if (!isOwnerUser()) return;
       const req = userRequests.find(r => r.id === projectId);
       if (!req) return;
+      const fullHtml = await loadFullHtmlForItem("user_projects", req);
       const win = window.open("", "_blank");
-      win.document.write(req.html);
+      win.document.write(fullHtml);
       win.document.close();
     }
 
@@ -2020,7 +2187,7 @@
         const isFree = adminMode || Number(tpl.price || 0) <= 0;
         return `
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
+            <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden flex items-center justify-center">
               <iframe id="tpl-frame-${idx}" class="w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none" style="pointer-events:none;"></iframe>
               <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${priceText}
@@ -2048,9 +2215,12 @@
         `;
       }).join("");
 
-      templates.forEach((tpl, idx) => {
+      templates.forEach(async (tpl, idx) => {
         const frame = document.getElementById("tpl-frame-" + idx);
-        if (frame) frame.srcdoc = tpl.html;
+        if (frame) {
+          const fullHtml = await loadFullHtmlForItem("templates", tpl);
+          frame.srcdoc = fullHtml;
+        }
       });
     }
 
@@ -2157,6 +2327,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-bold text-slate-800">${escapeHtml(tpl.title)}</span>
               <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${formatPriceMMK(tpl.price)}</span>
+              ${tpl.isChunked ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-indigo-50 text-indigo-700">📦 Large File (${tpl.chunkCount} chunks)</span>` : ""}
             </div>
             <div class="text-xs text-slate-600">${escapeHtml(tpl.description || "အကြောင်းအရာ အကျဉ်း မထည့်ရသေးပါ")}</div>
             <div class="text-[11px] text-slate-400">${escapeHtml(tpl.demoUrl || "Auto Demo Link")}</div>
@@ -2301,7 +2472,6 @@
         pill.textContent = "Live Cloud Mode";
         pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
 
-        // Sync Admin Social Links from Firestore
         fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
           if (docSnap.exists()) {
             adminSocialConfig = Object.assign({}, DEFAULT_ADMIN_SOCIAL, docSnap.data());
@@ -2311,14 +2481,15 @@
         });
 
         const tplQuery = fs.query(fs.collection(db, "templates"), fs.orderBy("createdAt", "desc"));
-        fs.onSnapshot(tplQuery, (snap) => {
+        fs.onSnapshot(tplQuery, async (snap) => {
           const list = snap.docs
             .map(d => ({ id: d.id, ...d.data() }))
             .filter(t => t.id !== "tpl-bio-link");
           templates = list;
           if (!activeTemplate && templates.length && !editingProjectId) {
-            activeTemplate = templates[0];
-            buildVisualEditor(activeTemplate.html);
+            const firstHtml = await loadFullHtmlForItem("templates", templates[0]);
+            activeTemplate = { ...templates[0], html: firstHtml };
+            buildVisualEditor(firstHtml);
           } else if (templates.length === 0 && !editingProjectId) {
             activeTemplate = null;
             buildVisualEditor("");
@@ -2343,11 +2514,8 @@
             editingProjectId = null;
             if (unsubscribeProjects) unsubscribeProjects();
           }
-          if (!isOwnerUser() && currentTab === "owner") {
-            switchTab("gallery");
-          } else {
-            renderAll();
-          }
+          if (!isOwnerUser() && currentTab === "owner") switchTab("gallery");
+          else renderAll();
         });
       } catch (err) {
         console.error("Firebase init failed:", err);
