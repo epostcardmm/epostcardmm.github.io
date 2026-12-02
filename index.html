@@ -9,6 +9,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
@@ -542,6 +543,7 @@
 
   <script>
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
+    const GOOGLE_CLIENT_ID = "433574571676-PASTE_YOUR_CLIENT_ID_HERE.apps.googleusercontent.com";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const SELF_EDIT_STORAGE_KEY = "liquid_glass_social_card_v1";
     const FIREBASE_CONFIG = {
@@ -925,10 +927,41 @@
 
     async function loginWithGoogle() {
       if (firebaseReady) {
+        if (GOOGLE_CLIENT_ID.includes("PASTE_YOUR_CLIENT_ID_HERE")) {
+          alert("index.html ထဲရှိ GOOGLE_CLIENT_ID နေရာတွင် Google Cloud Console မှ Web Client ID ကို အရင်ထည့်သွင်းပေးပါ။");
+          return;
+        }
+
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          showToast("Google Login စနစ်ကို ခေတ္တစောင့်ဆိုင်းပြီး ထပ်နှိပ်ပေးပါ...");
+          return;
+        }
+
         try {
-          const provider = new fs.GoogleAuthProvider();
-          await fs.signInWithPopup(auth, provider);
-          showToast("Gmail အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ!");
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: "openid email profile",
+            callback: async (tokenResponse) => {
+              if (!tokenResponse || tokenResponse.error) {
+                alert("Gmail Login Error: " + (tokenResponse?.error_description || tokenResponse?.error || "Unknown error"));
+                return;
+              }
+              try {
+                const credential = fs.GoogleAuthProvider.credential(null, tokenResponse.access_token);
+                await fs.signInWithCredential(auth, credential);
+                showToast("Gmail အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ!");
+              } catch (err) {
+                alert("Firebase Auth Error: " + err.message);
+              }
+            },
+            error_callback: (err) => {
+              if (err && err.type !== "popup_closed") {
+                alert("Popup Error: " + (err.message || err.type));
+              }
+            }
+          });
+
+          tokenClient.requestAccessToken({ prompt: "select_account" });
         } catch (err) {
           alert("Gmail Login Error: " + err.message);
         }
@@ -955,6 +988,9 @@
     async function logoutUser() {
       if (firebaseReady) {
         await fs.signOut(auth);
+      }
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.disableAutoSelect();
       }
       currentUser = null;
       editingProjectId = null;
@@ -1218,7 +1254,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/"/g, "");
+      return String(str || "").replace(/"/g, "");
     }
 
     function getCompiledHtml(publicUrlForMeta = "") {
@@ -1455,7 +1491,7 @@
       if (!currentUser) {
         showToast("Link ထုတ်ရန် Gmail အကောင့်ဖြင့် အရင် Login ဝင်ပေးပါ");
         await loginWithGoogle();
-        if (!currentUser) return;
+        return;
       }
 
       if (isOwnerUser()) {
@@ -1574,7 +1610,6 @@
 
       try {
         const title = document.getElementById("project-title").value.trim() || "Untitled Page";
-        // Clean short ID without "proj_"
         const projectId = generateShortLinkId(8);
         const basePath = getBaseUrl();
 
@@ -2259,13 +2294,13 @@
       const pill = document.getElementById("mode-pill");
       try {
         const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-        const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+        const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
         const firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
         const app = initializeApp(FIREBASE_CONFIG);
         auth = getAuth(app);
         db = firestoreMod.getFirestore(app);
-        fs = { ...firestoreMod, GoogleAuthProvider, signInWithPopup, signOut };
+        fs = { ...firestoreMod, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut };
         firebaseReady = true;
 
         pill.textContent = "Live Cloud Mode";
