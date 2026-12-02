@@ -10,7 +10,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
@@ -23,6 +24,16 @@
     }
     .paper-lines-text {
       line-height: 32px;
+    }
+    .checkerboard-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
     @media (min-width: 768px) {
       #desktop-nav { display: flex !important; }
@@ -40,7 +51,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div onclick="switchTab('gallery')" class="flex items-center gap-3 shrink-0 cursor-pointer">
-        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">E</div>
+        <div id="navbar-brand-logo" class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg overflow-hidden shrink-0">E</div>
         <div>
           <h1 class="font-bold text-slate-900 leading-tight">Epostcard MM</h1>
           <p class="hidden xl:block text-xs text-slate-500">Visual Template Customizer & Hosted Links</p>
@@ -109,7 +120,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- TAB 1: TEMPLATE GALLERY -->
-    <section id="tab-gallery" class="space-y-6">
+    <section id="tab-gallery" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div>
           <h2 class="text-lg font-bold text-slate-900">အသင့်သုံး Template များ</h2>
@@ -119,6 +130,9 @@
           + Owner Template တင်ရန်
         </button>
       </div>
+
+      <!-- Category Tabs Bar -->
+      <div id="gallery-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
       <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
@@ -171,13 +185,29 @@
       </div>
     </section>
 
-    <!-- TAB 3: USER SAVED LINKS -->
-    <section id="tab-mylinks" class="hidden space-y-6">
+    <!-- TAB 3: USER SAVED LINKS (SPLIT INTO APPROVED / PENDING / REJECTED) -->
+    <section id="tab-mylinks" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
         <p id="mylinks-subtitle" class="text-sm text-slate-500 mt-1">
           Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
         </p>
+      </div>
+
+      <!-- Status Filter Tabs for User My Links -->
+      <div id="mylinks-status-tabs" class="flex flex-wrap items-center gap-2">
+        <button type="button" id="mylinks-subtab-approved" onclick="setMyLinksSubTab('approved')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5">
+          <span>✅ Approved</span>
+          <span id="mylinks-count-approved" class="px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white">0</span>
+        </button>
+        <button type="button" id="mylinks-subtab-pending" onclick="setMyLinksSubTab('pending')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+          <span>⏳ Pending</span>
+          <span id="mylinks-count-pending" class="px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button type="button" id="mylinks-subtab-rejected" onclick="setMyLinksSubTab('rejected')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+          <span>❌ Rejected</span>
+          <span id="mylinks-count-rejected" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700">0</span>
+        </button>
       </div>
 
       <div id="mylinks-requires-login" class="hidden bg-white p-10 rounded-xl border border-slate-200 text-center space-y-4">
@@ -192,16 +222,73 @@
       <div id="mylinks-list" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS + ADMIN INFO EDIT (OWNER) -->
+    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS (ADMIN NOTE & ANNOUNCEMENT PLACED AT TOP) -->
     <section id="tab-admininfo" class="hidden space-y-6">
-      <!-- OWNER ONLY: EDIT ADMIN SOCIAL LINKS RIGHT INSIDE ADMIN INFO TAB -->
-      <div id="admin-social-editor-card" class="hidden bg-white p-6 rounded-xl border-2 border-indigo-200 shadow-sm space-y-4">
+      <!-- TOP PRIORITY: ADMIN PAPER NOTE & ANNOUNCEMENT -->
+      <div id="admin-paper-wrapper" class="max-w-4xl mx-auto">
+        <div class="paper-sheet rounded-2xl border border-amber-200/90 overflow-hidden relative">
+          <div class="px-5 sm:px-8 py-3.5 bg-amber-100/60 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">📌</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Admin Note & Announcement</span>
+            </div>
+            <span id="admin-note-updated-label" class="text-[11px] text-amber-800/80 font-medium"></span>
+          </div>
+
+          <!-- Editable Paper View (Owner Only) -->
+          <div id="admin-paper-editor-view" class="hidden pl-14 pr-5 sm:pr-8 py-5 space-y-3">
+            <div>
+              <input id="admin-note-title-input" type="text" placeholder="ခေါင်းစဉ်ရေးရန် (ဥပမာ - အသိပေးကြေညာချက်)"
+                class="w-full bg-transparent border-b border-dashed border-amber-300 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-900 py-1.5 placeholder:text-slate-400" />
+            </div>
+            <div>
+              <textarea id="admin-note-content-input" rows="6" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စာ ရေးသားနိုင်ပါသည်..."
+                class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-3 border-t border-amber-200/60">
+              <span class="text-[11px] text-amber-800">💡 ရေးပြီးပါက Save နှိပ်လိုက်လျှင် User များအားလုံး ဤစာရွက်ကို ဖတ်ရှုနိုင်ပါမည်။</span>
+              <button type="button" onclick="saveAdminNote()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-xs transition shrink-0">
+                💾 စာရွက်သိမ်းမည်
+              </button>
+            </div>
+          </div>
+
+          <!-- Read-Only Paper View (Regular Users) -->
+          <div id="admin-paper-reader-view" class="pl-14 pr-5 sm:pr-8 py-6">
+            <h3 id="admin-note-title-display" class="text-base font-bold text-slate-900 mb-2"></h3>
+            <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OWNER ONLY: EDIT BRAND LOGO & ADMIN SOCIAL LINKS -->
+      <div id="admin-social-editor-card" class="hidden bg-white p-6 rounded-xl border-2 border-indigo-200 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">👑 Admin Info & Social Links ပြင်ဆင်ရန်</h2>
-            <p class="text-xs text-slate-500 mt-0.5">ဤနေရာတွင် ပြင်ဆင်သိမ်းဆည်းလိုက်သည်နှင့် အောက်ပါ Official Channels Card များတွင် ချက်ချင်းပြောင်းလဲသွားပါမည်။</p>
+            <h2 class="text-lg font-bold text-slate-900">👑 Brand Logo & Admin Social Links ပြင်ဆင်ရန်</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Website ထိပ်ဆုံးမှ E Logo နေရာတွင် ကိုယ်ပိုင် Logo ပုံ Upload တင်နိုင်ပြီး Social Link များကို ပြင်ဆင်နိုင်ပါသည်။</p>
           </div>
           <span class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full self-start sm:self-auto">Admin Edit Mode</span>
+        </div>
+
+        <!-- Brand Logo Upload Row -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="admin-logo-settings-preview" class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-slate-200 shrink-0">E</div>
+            <div>
+              <div class="text-sm font-bold text-slate-800">Website Brand Logo (E Logo နေရာ)</div>
+              <div class="text-xs text-slate-500">စတုရန်းပုံ (Square PNG/JPG) တင်ပါက အလှဆုံးဖြစ်ပါမည်</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              📷 Logo ပုံ Upload တင်မည်
+              <input type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
+            </label>
+            <button type="button" id="btn-reset-brand-logo" onclick="resetBrandLogo()" class="hidden px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+              မူလ E ပြန်ထားမည်
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -239,7 +326,7 @@
       <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shrink-0">E</div>
+            <div id="admininfo-card-logo" class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl overflow-hidden shrink-0">E</div>
             <div>
               <h2 class="text-lg font-bold text-slate-900">Epostcard MM • Admin Info & Official Channels</h2>
               <p class="text-sm text-slate-500 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok Channel များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</p>
@@ -252,46 +339,9 @@
 
         <div id="public-admin-links" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
-
-      <!-- ADMIN PAPER NOTE SHEET -->
-      <div id="admin-paper-wrapper" class="max-w-3xl mx-auto">
-        <div class="paper-sheet rounded-2xl border border-amber-200/90 overflow-hidden relative">
-          <div class="px-5 sm:px-8 py-3.5 bg-amber-100/60 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">📌</span>
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Admin Note & Announcement</span>
-            </div>
-            <span id="admin-note-updated-label" class="text-[11px] text-amber-800/80 font-medium"></span>
-          </div>
-
-          <!-- Editable Paper View (Owner Only) -->
-          <div id="admin-paper-editor-view" class="hidden pl-14 pr-5 sm:pr-8 py-5 space-y-3">
-            <div>
-              <input id="admin-note-title-input" type="text" placeholder="ခေါင်းစဉ်ရေးရန် (ဥပမာ - အသိပေးကြေညာချက်)"
-                class="w-full bg-transparent border-b border-dashed border-amber-300 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-900 py-1.5 placeholder:text-slate-400" />
-            </div>
-            <div>
-              <textarea id="admin-note-content-input" rows="7" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စွာ ရေးသားနိုင်ပါသည်..."
-                class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
-            </div>
-            <div class="pt-2 flex items-center justify-between gap-3 border-t border-amber-200/60">
-              <span class="text-[11px] text-amber-800">💡 ရေးပြီးပါက Save နှိပ်လိုက်လျှင် User များအားလုံး ဤစာရွက်ကို ဖတ်ရှုနိုင်ပါမည်။</span>
-              <button type="button" onclick="saveAdminNote()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-xs transition shrink-0">
-                💾 စာရွက်သိမ်းမည်
-              </button>
-            </div>
-          </div>
-
-          <!-- Read-Only Paper View (Regular Users) -->
-          <div id="admin-paper-reader-view" class="pl-14 pr-5 sm:pr-8 py-6">
-            <h3 id="admin-note-title-display" class="text-base font-bold text-slate-900 mb-2"></h3>
-            <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY) -->
+    <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY — SPLIT INTO PENDING / APPROVED / REJECTED) -->
     <section id="tab-approve" class="hidden space-y-6">
       <div id="approve-workspace" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
@@ -306,6 +356,22 @@
             </div>
           </div>
 
+          <!-- Admin Approve Sub-Tabs: Pending / Approved / Rejected -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="approve-subtab-pending" onclick="setAdminApproveSubTab('pending')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition flex items-center gap-1.5">
+              <span>⏳ Pending</span>
+              <span id="approve-count-pending" class="px-1.5 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950">0</span>
+            </button>
+            <button type="button" id="approve-subtab-approved" onclick="setAdminApproveSubTab('approved')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5">
+              <span>✅ Approved</span>
+              <span id="approve-count-approved" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800">0</span>
+            </button>
+            <button type="button" id="approve-subtab-rejected" onclick="setAdminApproveSubTab('rejected')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5">
+              <span>❌ Rejected</span>
+              <span id="approve-count-rejected" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700">0</span>
+            </button>
+          </div>
+
           <div id="approval-queue-list" class="space-y-3"></div>
         </div>
       </div>
@@ -314,6 +380,24 @@
     <!-- TAB 6: TEMPLATE UPLOAD & EDIT MANAGEMENT (OWNER ONLY) -->
     <section id="tab-manage-templates" class="hidden space-y-6">
       <div id="manage-templates-workspace" class="hidden space-y-6">
+        <!-- Category Tabs Management Card -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">🏷️ Template Category Tab များ စီမံရန်</h3>
+              <p class="text-xs text-slate-500">Templates စာမျက်နှာတွင် ပြသမည့် Category Tab အသစ်များ ထည့်သွင်းနိုင်ပါသည်။</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="new-category-input" type="text" placeholder="Tab အမည်သစ် (ဥပမာ - Anniversary, Birthday)"
+                class="w-60 sm:w-64 px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="addTemplateCategory()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shrink-0 transition">
+                + Tab ထည့်မည်
+              </button>
+            </div>
+          </div>
+          <div id="owner-categories-list" class="flex flex-wrap items-center gap-2 pt-1"></div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Upload New Editable HTML Template -->
           <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 self-start">
@@ -333,6 +417,11 @@
                 <input id="tpl-price" type="number" min="0" step="500" placeholder="ဥပမာ - 3000" value="3000"
                   class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-semibold text-emerald-700" />
               </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
+              <select id="tpl-category-select" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             </div>
 
             <div>
@@ -369,7 +458,7 @@
             <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">✏️ တင်ထားပြီးသော Template များ Edit / စီမံရန်</h2>
-                <p class="text-xs text-slate-500 mt-0.5">အမည်၊ ဈေးနှုန်း၊ Demo Link၊ အကြောင်းအရာနှင့် HTML Source များကို ပြန်လည် Edit လုပ်နိုင်ပါသည်</p>
+                <p class="text-xs text-slate-500 mt-0.5">အမည်၊ Category Tab၊ ဈေးနှုန်း၊ Demo Link နှင့် HTML Source များကို ပြန်လည် Edit လုပ်နိုင်ပါသည်</p>
               </div>
               <span id="owner-templates-count" class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full self-start sm:self-auto">0 Templates</span>
             </div>
@@ -380,6 +469,119 @@
     </section>
 
   </main>
+
+  <!-- HIGH-RES QR CODE STUDIO MODAL -->
+  <div id="qr-studio-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold">📱 QR Code Generator & Custom Design Studio</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Photo Frame ၅ မျိုးနှင့် Classic QR ၅ မျိုး — အကြည်လင်ဆုံး HD Resolution ဖြင့် Save နိုင်ပါသည်</p>
+          </div>
+          <button type="button" onclick="closeQrStudioModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 max-h-[85vh] overflow-y-auto">
+          <!-- Left Controls -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Mode Switcher: Photo + QR (5) vs Classic QR (5) -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+              <button type="button" id="qr-mode-photo-btn" onclick="setQrStudioMode('photo')" class="py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
+                🖼️ Photo + QR (၅ မျိုး)
+              </button>
+              <button type="button" id="qr-mode-classic-btn" onclick="setQrStudioMode('classic')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                ⬛ ရိုးရိုး QR Design (၅ မျိုး)
+              </button>
+            </div>
+
+            <!-- 5 Design Presets Selector -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Design ပုံစံ ရွေးချယ်ပါ (၅ မျိုး)</label>
+              <div id="qr-design-presets-grid" class="grid grid-cols-5 gap-2"></div>
+            </div>
+
+            <!-- Photo Mode Extra Inputs -->
+            <div id="qr-photo-controls" class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-indigo-950">📸 ကြိုက်နှစ်သက်ရာ ပုံထည့်ရန်</div>
+                  <div class="text-[11px] text-indigo-700">ပုံ၏ မူလအချိုးအစား (Aspect Ratio) မပျက်ဘဲ အလှဆုံး ချိန်ညှိပေးပါမည်</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                    ပုံရွေးမည်
+                    <input type="file" id="qr-photo-input" accept="image/*" class="hidden" onchange="handleQrPhotoUpload(event)" />
+                  </label>
+                  <button type="button" id="btn-clear-qr-photo" onclick="clearQrPhoto()" class="hidden px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                    ဖယ်မည်
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ခေါင်းစဉ်စာသား (Title)</label>
+                  <input id="qr-title-input" type="text" oninput="renderQrStudioCanvas()" placeholder="ဥပမာ - For You ✨"
+                    class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">အောက်ခြေစာသား (Scan Text)</label>
+                  <input id="qr-subtitle-input" type="text" oninput="renderQrStudioCanvas()" value="Scan here"
+                    class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Colors & Transparent Background -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-bold text-slate-800">🎨 အရောင်နှင့် Background စိတ်ကြိုက်ရွေးရန်</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-center">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">QR & စာသား အရောင်</label>
+                  <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
+                    <input id="qr-fg-color" type="color" value="#1e1b4b" oninput="handleQrColorChange()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
+                    <span id="qr-fg-hex" class="text-xs font-mono text-slate-700">#1E1B4B</span>
+                  </div>
+                </div>
+
+                <div id="qr-bg-color-wrap">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Background အရောင်</label>
+                  <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
+                    <input id="qr-bg-color" type="color" value="#ffffff" oninput="handleQrColorChange()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
+                    <span id="qr-bg-hex" class="text-xs font-mono text-slate-700">#FFFFFF</span>
+                  </div>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1 pt-1 sm:pt-4">
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input id="qr-transparent-bg" type="checkbox" onchange="renderQrStudioCanvas()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+                    <span class="text-xs font-bold text-slate-800">Transparent BG (အကြည်)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right HD Live Preview & Save -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+            <div class="w-full flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">HD Live Preview</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Ultra Clear PNG</span>
+            </div>
+
+            <div class="w-full flex-1 flex items-center justify-center checkerboard-bg rounded-xl p-3 border border-slate-200 overflow-hidden">
+              <canvas id="qr-studio-canvas" class="max-w-full max-h-[340px] w-auto h-auto rounded-lg shadow-md"></canvas>
+            </div>
+
+            <button type="button" onclick="downloadQrStudioPng()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+              <span>💾 HD QR ပုံကို Save လုပ်မည် (PNG)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- PROTECTED DEMO VIEWER MODAL (NO URL EXPOSED / NO LINK COPY) -->
   <div id="demo-viewer-modal" oncontextmenu="return false;" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs select-none">
@@ -430,6 +632,11 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
               <input id="edit-tpl-price" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-semibold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
+            <select id="edit-tpl-category" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
 
           <div>
@@ -626,6 +833,9 @@
     </div>
   </div>
 
+  <!-- Hidden QR Matrix Generator Container -->
+  <div id="qr-hidden-matrix" class="hidden"></div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50 max-w-sm"></div>
 
@@ -635,11 +845,6 @@
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const SELF_EDIT_STORAGE_KEY = "liquid_glass_social_card_v1";
     const SAFE_CHUNK_CHARS = 280000;
-
-    // TELEGRAM NOTIFICATION CONFIG
-    const TG_BOT_TOKEN = ["8883736685", "AAHdx38iNODRIgHtO5EdbyUZTEwOB-4JWEg"].join(":");
-    const TG_ADMIN_CHAT_ID = "8113541021";
-    const TG_WORKER_URL = "https://epostcard-tg-bot.itshigh027.workers.dev";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
@@ -655,6 +860,8 @@
       telegramChannel: "https://t.me/epostcardmm",
       telegramBot: "https://t.me/epostcardmmbot",
       tiktok: "https://www.tiktok.com/@epostcardmm",
+      brandLogoUrl: "",
+      templateCategories: ["Love & Romantic", "Birthday", "Business & Bio"],
       adminNoteTitle: "Epostcard MM မှ ကြိုဆိုပါတယ် ✨",
       adminNoteContent: "Template များကို စိတ်ကြိုက်ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။\nငွေလွှဲပြီးပါက Payment Screenshot တင်ပေးလျှင် Admin မှ အမြန်ဆုံး Approve ပေးပါမည်။",
       adminNoteUpdatedAt: ""
@@ -671,6 +878,9 @@
       DEFAULT_ADMIN_SOCIAL,
       JSON.parse(localStorage.getItem("ts_admin_social") || "{}")
     );
+    if (!Array.isArray(adminSocialConfig.templateCategories)) {
+      adminSocialConfig.templateCategories = [...DEFAULT_ADMIN_SOCIAL.templateCategories];
+    }
 
     let cachedTemplates = JSON.parse(localStorage.getItem("ts_templates") || "null");
     let templates = Array.isArray(cachedTemplates)
@@ -680,92 +890,43 @@
     let userRequests = JSON.parse(localStorage.getItem("ts_requests") || "[]");
     let activeTemplate = templates[0] || null;
     let editingProjectId = null;
-    let workingDoc = null;
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
 
-    // SEND TELEGRAM NOTIFICATION TO OWNER WHEN NEW APPROVAL ARRIVES
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(",");
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
-      const binary = atob(parts[1]);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return new Blob([bytes], { type: mime });
-    }
+    // Filter Sub-Tabs State
+    let selectedGalleryCategory = "ALL";
+    let myLinksSubTab = "approved";
+    let adminApproveSubTab = "pending";
 
-    async function notifyTelegramAdmin(payload) {
-      const caption = [
-        "🔔 Admin Approve တောင်းဆိုမှုအသစ်!",
-        "",
-        `📌 Page: ${payload.title}`,
-        `🎨 Template: ${payload.templateTitle || "-"}`,
-        `👤 User: ${payload.userName} (${payload.userEmail})`,
-        `💰 ကျသင့်ငွေ: ${formatPriceMMK(payload.price)}`,
-        `🕒 အချိန်: ${payload.createdAt}`,
-        `🔗 Link: ${payload.publicUrl}`,
-        `🆔 ID: ${payload.id}`
-      ].join("\n");
+    // QR Studio State
+    let qrStudioState = {
+      url: "",
+      fileName: "epostcard-qr",
+      mode: "photo", // "photo" | "classic"
+      designIdx: 0,  // 0..4
+      photoImg: null,
+      fgColor: "#1e1b4b",
+      bgColor: "#ffffff",
+      transparentBg: false
+    };
 
-      const endpoints = [
-        `${TG_WORKER_URL}/bot${TG_BOT_TOKEN}`,
-        `https://api.telegram.org/bot${TG_BOT_TOKEN}`
-      ];
+    const QR_PHOTO_DESIGNS = [
+      { id: "polaroid", name: "Polaroid", icon: "🖼️" },
+      { id: "arch", name: "Arch Card", icon: "🏛️" },
+      { id: "badge", name: "Royal Badge", icon: "🏅" },
+      { id: "split", name: "Split Modern", icon: "🌗" },
+      { id: "glass", name: "Soft Pill", icon: "🫧" }
+    ];
 
-      // 1. Try sending custom notification via Worker endpoint if configured
-      try {
-        const customRes = await fetch(`${TG_WORKER_URL}/notify`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...payload,
-            chatId: TG_ADMIN_CHAT_ID,
-            caption
-          })
-        });
-        if (customRes.ok) return true;
-      } catch (e) {}
+    const QR_CLASSIC_DESIGNS = [
+      { id: "classic", name: "Classic Frame", icon: "⬛" },
+      { id: "rounded", name: "Soft Dots", icon: "🔘" },
+      { id: "cyber", name: "Corner Tech", icon: "💠" },
+      { id: "ticket", name: "Gift Pass", icon: "🎟️" },
+      { id: "minimal", name: "Pure QR", icon: "✨" }
+    ];
 
-      // 2. Send directly via Telegram Bot API (Worker proxy first, direct api.telegram.org fallback)
-      for (const apiBase of endpoints) {
-        try {
-          if (payload.paymentScreenshot && payload.paymentScreenshot.startsWith("data:image/")) {
-            const formData = new FormData();
-            formData.append("chat_id", TG_ADMIN_CHAT_ID);
-            formData.append("photo", dataUrlToBlob(payload.paymentScreenshot), `slip_${payload.id}.jpg`);
-            formData.append("caption", caption);
-
-            const res = await fetch(`${apiBase}/sendPhoto`, {
-              method: "POST",
-              body: formData
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.ok) return true;
-          }
-
-          const msgRes = await fetch(`${apiBase}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: TG_ADMIN_CHAT_ID,
-              text: caption
-            })
-          });
-          const msgData = await msgRes.json().catch(() => ({}));
-          if (msgRes.ok && msgData.ok) return true;
-        } catch (err) {
-          console.warn("Telegram attempt failed:", apiBase, err);
-        }
-      }
-      return false;
-    }
-
-    // Block copy/view-source shortcuts while Demo Viewer Modal is open
     document.addEventListener("keydown", (e) => {
       const demoModal = document.getElementById("demo-viewer-modal");
       if (demoModal && !demoModal.classList.contains("hidden")) {
@@ -777,6 +938,212 @@
         }
       }
     });
+
+    // --- BRAND LOGO RENDERING & UPLOAD ---
+    function renderBrandLogo() {
+      const logoUrl = (adminSocialConfig.brandLogoUrl || "").trim();
+      const targets = [
+        document.getElementById("navbar-brand-logo"),
+        document.getElementById("admininfo-card-logo"),
+        document.getElementById("admin-logo-settings-preview")
+      ];
+      targets.forEach(el => {
+        if (!el) return;
+        if (logoUrl) {
+          el.innerHTML = `<img src="${escapeAttr(logoUrl)}" alt="Logo" class="w-full h-full object-cover" />`;
+          el.classList.remove("bg-indigo-600", "text-white");
+          el.classList.add("bg-white");
+        } else {
+          el.textContent = "E";
+          el.classList.add("bg-indigo-600", "text-white");
+          el.classList.remove("bg-white");
+        }
+      });
+
+      const resetBtn = document.getElementById("btn-reset-brand-logo");
+      if (resetBtn) {
+        resetBtn.classList.toggle("hidden", !logoUrl);
+      }
+    }
+
+    async function handleBrandLogoUpload(event) {
+      if (!isOwnerUser()) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const compressedLogo = await compressImageToDataUrl(file, 256, 0.9);
+        adminSocialConfig.brandLogoUrl = compressedLogo;
+        saveLocal();
+        renderBrandLogo();
+        if (firebaseReady) {
+          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+            brandLogoUrl: compressedLogo,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+        showToast("✅ Brand Logo အသစ်ကို ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ!");
+      } catch (err) {
+        alert("Logo Upload Error: " + err.message);
+      }
+    }
+
+    async function resetBrandLogo() {
+      if (!isOwnerUser()) return;
+      adminSocialConfig.brandLogoUrl = "";
+      saveLocal();
+      renderBrandLogo();
+      if (firebaseReady) {
+        await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+          brandLogoUrl: "",
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      showToast("မူလ E Logo အတိုင်း ပြန်ထားပြီးပါပြီ");
+    }
+
+    // --- TEMPLATE CATEGORY TABS MANAGEMENT ---
+    function getTemplateCategories() {
+      const configured = Array.isArray(adminSocialConfig.templateCategories)
+        ? adminSocialConfig.templateCategories.map(c => String(c || "").trim()).filter(Boolean)
+        : [];
+      const fromTemplates = templates.map(t => String(t.category || "").trim()).filter(Boolean);
+      return [...new Set([...configured, ...fromTemplates])];
+    }
+
+    function renderCategoryControls() {
+      const categories = getTemplateCategories();
+
+      // 1. Gallery Category Tabs
+      const galleryTabsEl = document.getElementById("gallery-category-tabs");
+      if (galleryTabsEl) {
+        if (selectedGalleryCategory !== "ALL" && !categories.includes(selectedGalleryCategory)) {
+          selectedGalleryCategory = "ALL";
+        }
+        const allCount = templates.length;
+        let tabsHtml = `
+          <button type="button" onclick="selectGalleryCategory('ALL')"
+            class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+              selectedGalleryCategory === "ALL"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            }">
+            <span>All Templates</span>
+            <span class="px-1.5 py-0.5 text-[11px] rounded-full ${
+              selectedGalleryCategory === "ALL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+            }">${allCount}</span>
+          </button>
+        `;
+
+        categories.forEach(cat => {
+          const count = templates.filter(t => (t.category || "").trim() === cat).length;
+          const active = selectedGalleryCategory === cat;
+          tabsHtml += `
+            <button type="button" onclick="selectGalleryCategory('${escapeAttr(cat)}')"
+              class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                active
+                  ? "bg-indigo-600 text-white shadow-xs"
+                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+              }">
+              <span>${escapeHtml(cat)}</span>
+              <span class="px-1.5 py-0.5 text-[11px] rounded-full ${
+                active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+              }">${count}</span>
+            </button>
+          `;
+        });
+        galleryTabsEl.innerHTML = tabsHtml;
+      }
+
+      // 2. Owner Category Chips List
+      const ownerCatList = document.getElementById("owner-categories-list");
+      if (ownerCatList) {
+        if (categories.length === 0) {
+          ownerCatList.innerHTML = `<span class="text-xs text-slate-400">Category Tab မရှိသေးပါ။ အပေါ်မှ အသစ်ထည့်နိုင်ပါသည်။</span>`;
+        } else {
+          ownerCatList.innerHTML = categories.map(cat => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
+              <span>${escapeHtml(cat)}</span>
+              <button type="button" onclick="removeTemplateCategory('${escapeAttr(cat)}')" class="text-indigo-400 hover:text-red-600 font-bold ml-1" title="ဖျက်မည်">✕</button>
+            </span>
+          `).join("");
+        }
+      }
+
+      // 3. Populate Upload & Edit Select Dropdowns
+      const uploadSelect = document.getElementById("tpl-category-select");
+      const editSelect = document.getElementById("edit-tpl-category");
+      [uploadSelect, editSelect].forEach(sel => {
+        if (!sel) return;
+        const currentVal = sel.value;
+        sel.innerHTML = `<option value="">-- Category မရွေးပါ (General) --</option>` +
+          categories.map(cat => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`).join("");
+        if (currentVal && categories.includes(currentVal)) {
+          sel.value = currentVal;
+        }
+      });
+    }
+
+    function selectGalleryCategory(cat) {
+      selectedGalleryCategory = cat;
+      renderCategoryControls();
+      renderTemplates();
+    }
+
+    async function addTemplateCategory() {
+      if (!isOwnerUser()) return;
+      const input = document.getElementById("new-category-input");
+      const newCat = input.value.trim();
+      if (!newCat) {
+        alert("Category Tab အမည် ရိုက်ထည့်ပေးပါ။");
+        return;
+      }
+      const existing = getTemplateCategories();
+      if (existing.some(c => c.toLowerCase() === newCat.toLowerCase())) {
+        alert("ဤ Category Tab အမည် ရှိပြီးသားဖြစ်ပါသည်။");
+        return;
+      }
+      const updatedCats = [...existing, newCat];
+      adminSocialConfig.templateCategories = updatedCats;
+      saveLocal();
+      input.value = "";
+      renderCategoryControls();
+
+      if (firebaseReady) {
+        await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+          templateCategories: updatedCats,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      showToast(`✅ Category Tab "${newCat}" ကို ထည့်သွင်းပြီးပါပြီ!`);
+    }
+
+    async function removeTemplateCategory(catName) {
+      if (!isOwnerUser()) return;
+      if (!confirm(`Category Tab "${catName}" ကို ဖျက်ရန် သေချာပါသလား?`)) return;
+      const updatedCats = getTemplateCategories().filter(c => c !== catName);
+      adminSocialConfig.templateCategories = updatedCats;
+      saveLocal();
+      renderCategoryControls();
+
+      if (firebaseReady) {
+        await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+          templateCategories: updatedCats,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      showToast(`Category Tab "${catName}" ကို ဖျက်လိုက်ပါပြီ`);
+    }
+
+    // --- MY LINKS & ADMIN APPROVE SUB-TABS ---
+    function setMyLinksSubTab(tab) {
+      myLinksSubTab = tab;
+      renderMyLinks();
+    }
+
+    function setAdminApproveSubTab(tab) {
+      adminApproveSubTab = tab;
+      renderApprovalQueue();
+    }
 
     // --- AUTO IMAGE COMPRESSION FOR EMBEDDED BASE64 IMAGES ---
     function compressSingleDataUrl(dataUrl, maxSide = 1280, quality = 0.82) {
@@ -1014,7 +1381,6 @@
       return `${diffDay} ရက်အကြာက`;
     }
 
-    // 24-HOUR EDIT COUNTDOWN STARTS STRICTLY AFTER APPROVAL
     function getEditWindowStatus(item) {
       if (!item || item.status === "rejected") {
         return { canEdit: false, isPending: false, remainingMs: 0, remainingText: "Edit ပိတ်ထားပါသည်", deadlineText: "" };
@@ -1196,7 +1562,7 @@
       if (botEl && document.activeElement !== botEl) botEl.value = adminSocialConfig.telegramBot || "";
       if (ttEl && document.activeElement !== ttEl) ttEl.value = adminSocialConfig.tiktok || "";
 
-      // Render Admin Paper Note Sheet
+      // Render Admin Paper Note Sheet (AT TOP)
       const paperWrap = document.getElementById("admin-paper-wrapper");
       const editorView = document.getElementById("admin-paper-editor-view");
       const readerView = document.getElementById("admin-paper-reader-view");
@@ -1480,7 +1846,6 @@
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
 
-    // PROTECTED DEMO MODAL (NO LINK URL EXPOSED TO COPY)
     async function openDemoModal(tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
@@ -1958,6 +2323,7 @@
         }
 
         editingProjectId = null;
+        myLinksSubTab = "approved";
         switchTab("mylinks");
         showToast("✅ Save လုပ်ပြီးပါပြီ! လက်ရှိ Link ထဲတွင် ပြင်ပြီးသားအတိုင်း ပြောင်းလဲသွားပါပြီ။");
       } catch (err) {
@@ -2067,7 +2433,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            resolve(canvas.toDataURL("image/png", quality));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -2153,22 +2519,25 @@
         }
 
         if (!isAdminFree) {
-          await notifyTelegramAdmin({
-            id: projectId,
-            title,
-            templateTitle: activeTemplate?.title || "",
-            price: Number(price || 0),
-            paymentScreenshot: paymentScreenshot || "",
-            userEmail: currentUser.email,
-            userName: currentUser.name,
-            publicUrl,
-            previewUrl,
-            createdAt: nowFormatted
-          });
+          await fetch("/api/request-approval", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: projectId,
+              title,
+              price: Number(price || 0),
+              paymentScreenshot: paymentScreenshot || "",
+              userEmail: currentUser.email,
+              userName: currentUser.name,
+              publicUrl,
+              previewUrl
+            })
+          }).catch(() => {});
         }
 
         closePaymentModal();
         selectedPaymentScreenshot = "";
+        myLinksSubTab = isAdminFree ? "approved" : "pending";
         switchTab("mylinks");
 
         if (isAdminFree) {
@@ -2244,6 +2613,407 @@
       });
     }
 
+    // --- HIGH-RES QR CODE GENERATOR & STUDIO ---
+    function openQrStudioModal(linkUrl, titleText) {
+      qrStudioState.url = linkUrl;
+      qrStudioState.fileName = String(titleText || "epostcard-qr").trim() || "epostcard-qr";
+      const titleInput = document.getElementById("qr-title-input");
+      if (titleInput) titleInput.value = titleText || "For You ✨";
+      const subInput = document.getElementById("qr-subtitle-input");
+      if (subInput && !subInput.value) subInput.value = "Scan here";
+
+      renderQrDesignPresetsGrid();
+      updateQrStudioModeUI();
+      document.getElementById("qr-studio-modal").classList.remove("hidden");
+      setTimeout(() => renderQrStudioCanvas(), 30);
+    }
+
+    function closeQrStudioModal() {
+      document.getElementById("qr-studio-modal").classList.add("hidden");
+    }
+
+    function setQrStudioMode(mode) {
+      qrStudioState.mode = mode;
+      qrStudioState.designIdx = 0;
+      renderQrDesignPresetsGrid();
+      updateQrStudioModeUI();
+      renderQrStudioCanvas();
+    }
+
+    function selectQrDesignPreset(idx) {
+      qrStudioState.designIdx = idx;
+      renderQrDesignPresetsGrid();
+      renderQrStudioCanvas();
+    }
+
+    function updateQrStudioModeUI() {
+      const photoBtn = document.getElementById("qr-mode-photo-btn");
+      const classicBtn = document.getElementById("qr-mode-classic-btn");
+      const photoControls = document.getElementById("qr-photo-controls");
+      const isPhoto = qrStudioState.mode === "photo";
+
+      if (isPhoto) {
+        photoBtn.className = "py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
+        classicBtn.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        photoControls.classList.remove("hidden");
+      } else {
+        classicBtn.className = "py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
+        photoBtn.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        photoControls.classList.add("hidden");
+      }
+    }
+
+    function renderQrDesignPresetsGrid() {
+      const grid = document.getElementById("qr-design-presets-grid");
+      if (!grid) return;
+      const list = qrStudioState.mode === "photo" ? QR_PHOTO_DESIGNS : QR_CLASSIC_DESIGNS;
+      grid.innerHTML = list.map((d, idx) => {
+        const active = qrStudioState.designIdx === idx;
+        return `
+          <button type="button" onclick="selectQrDesignPreset(${idx})"
+            class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${
+              active
+                ? "border-indigo-600 bg-indigo-50 text-indigo-800 font-bold shadow-xs"
+                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium"
+            }">
+            <span class="text-base">${d.icon}</span>
+            <span class="text-[10px] leading-tight">${d.name}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function handleQrPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          qrStudioState.photoImg = img;
+          document.getElementById("btn-clear-qr-photo").classList.remove("hidden");
+          renderQrStudioCanvas();
+          showToast("📸 ပုံထည့်သွင်းပြီးပါပြီ!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearQrPhoto() {
+      qrStudioState.photoImg = null;
+      document.getElementById("qr-photo-input").value = "";
+      document.getElementById("btn-clear-qr-photo").classList.add("hidden");
+      renderQrStudioCanvas();
+    }
+
+    function handleQrColorChange() {
+      const fg = document.getElementById("qr-fg-color").value;
+      const bg = document.getElementById("qr-bg-color").value;
+      qrStudioState.fgColor = fg;
+      qrStudioState.bgColor = bg;
+      document.getElementById("qr-fg-hex").textContent = fg.toUpperCase();
+      document.getElementById("qr-bg-hex").textContent = bg.toUpperCase();
+      renderQrStudioCanvas();
+    }
+
+    function generateQrMatrixModules(text) {
+      const container = document.getElementById("qr-hidden-matrix");
+      container.innerHTML = "";
+      const qr = new QRCode(container, {
+        text: text || "https://epost.cards",
+        width: 256,
+        height: 256,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      if (qr && qr._oQRCode && qr._oQRCode.modules) {
+        return qr._oQRCode.modules;
+      }
+      return null;
+    }
+
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    // Aspect-ratio safe cover draw (prevents squashing/stretching)
+    function drawImageAspectCover(ctx, img, dx, dy, dWidth, dHeight) {
+      if (!img) return;
+      const imgRatio = img.width / img.height;
+      const boxRatio = dWidth / dHeight;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > boxRatio) {
+        sw = img.height * boxRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / boxRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dWidth, dHeight);
+    }
+
+    function drawQrCodeSharp(ctx, modules, x, y, size, fgColor, roundedModules = false) {
+      if (!modules) return;
+      const count = modules.length;
+      const cell = size / count;
+      ctx.fillStyle = fgColor;
+
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (!modules[r][c]) continue;
+          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
+          const px = x + c * cell;
+          const py = y + r * cell;
+          if (roundedModules && !isFinder) {
+            ctx.beginPath();
+            ctx.arc(px + cell / 2, py + cell / 2, cell * 0.43, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(Math.floor(px), Math.floor(py), Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+    }
+
+    function drawFittedText(ctx, text, centerX, baselineY, maxWidth, fontSpec, color) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = fontSpec;
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, centerX, baselineY, maxWidth);
+      ctx.restore();
+    }
+
+    function renderQrStudioCanvas() {
+      const canvas = document.getElementById("qr-studio-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const fg = document.getElementById("qr-fg-color").value || "#1e1b4b";
+      const bg = document.getElementById("qr-bg-color").value || "#ffffff";
+      const transparent = document.getElementById("qr-transparent-bg").checked;
+      const bgWrap = document.getElementById("qr-bg-color-wrap");
+      if (bgWrap) bgWrap.style.opacity = transparent ? "0.45" : "1";
+
+      const modules = generateQrMatrixModules(qrStudioState.url);
+      const isPhotoMode = qrStudioState.mode === "photo";
+      const idx = qrStudioState.designIdx;
+
+      if (isPhotoMode) {
+        // Ultra HD 1200 x 1560 canvas for Photo + QR cards
+        const W = 1200;
+        const H = 1560;
+        canvas.width = W;
+        canvas.height = H;
+        ctx.clearRect(0, 0, W, H);
+
+        const titleText = (document.getElementById("qr-title-input")?.value || "").trim();
+        const subText = (document.getElementById("qr-subtitle-input")?.value || "Scan here").trim();
+
+        // Card Base Background
+        if (!transparent) {
+          ctx.fillStyle = bg;
+          drawRoundRectPath(ctx, 30, 30, W - 60, H - 60, 64);
+          ctx.fill();
+        }
+
+        // Border / Frame Accent
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = idx === 2 ? 12 : 6;
+        drawRoundRectPath(ctx, 30, 30, W - 60, H - 60, 64);
+        ctx.stroke();
+
+        // Photo Box Coordinates (Fixed proportional box so image & text never overlap)
+        let photoBox = { x: 140, y: 120, w: 920, h: 660, radius: 36, isArch: false, isCircle: false };
+        let titleY = 850;
+        let qrBox = { x: 410, y: 920, size: 380 };
+        let subY = 1380;
+
+        if (idx === 1) {
+          // Arch Card
+          photoBox = { x: 240, y: 110, w: 720, h: 680, radius: 360, isArch: true, isCircle: false };
+        } else if (idx === 2) {
+          // Royal Circle Badge
+          photoBox = { x: 310, y: 110, w: 580, h: 580, radius: 290, isArch: false, isCircle: true };
+          titleY = 775;
+          qrBox = { x: 400, y: 855, size: 400 };
+          subY = 1345;
+        } else if (idx === 3) {
+          // Split Modern
+          photoBox = { x: 110, y: 110, w: 980, h: 650, radius: 28, isArch: false, isCircle: false };
+        } else if (idx === 4) {
+          // Soft Pill Frame
+          photoBox = { x: 170, y: 120, w: 860, h: 640, radius: 120, isArch: false, isCircle: false };
+        }
+
+        // Draw Photo Container
+        ctx.save();
+        if (photoBox.isCircle) {
+          ctx.beginPath();
+          ctx.arc(photoBox.x + photoBox.w / 2, photoBox.y + photoBox.h / 2, photoBox.w / 2, 0, Math.PI * 2);
+          ctx.closePath();
+        } else if (photoBox.isArch) {
+          const r = photoBox.w / 2;
+          ctx.beginPath();
+          ctx.moveTo(photoBox.x, photoBox.y + photoBox.h);
+          ctx.lineTo(photoBox.x, photoBox.y + r);
+          ctx.arc(photoBox.x + r, photoBox.y + r, r, Math.PI, 0, false);
+          ctx.lineTo(photoBox.x + photoBox.w, photoBox.y + photoBox.h);
+          ctx.closePath();
+        } else {
+          drawRoundRectPath(ctx, photoBox.x, photoBox.y, photoBox.w, photoBox.h, photoBox.radius);
+        }
+        ctx.clip();
+
+        if (qrStudioState.photoImg) {
+          drawImageAspectCover(ctx, qrStudioState.photoImg, photoBox.x, photoBox.y, photoBox.w, photoBox.h);
+        } else {
+          ctx.fillStyle = transparent ? "rgba(99,102,241,0.12)" : "#eef2ff";
+          ctx.fillRect(photoBox.x, photoBox.y, photoBox.w, photoBox.h);
+          drawFittedText(ctx, "📸 Your Photo Here", photoBox.x + photoBox.w / 2, photoBox.y + photoBox.h / 2, photoBox.w - 60, "700 44px Inter, 'Noto Sans Myanmar', sans-serif", fg);
+        }
+        ctx.restore();
+
+        // Photo Frame Outline
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 5;
+        if (photoBox.isCircle) {
+          ctx.beginPath();
+          ctx.arc(photoBox.x + photoBox.w / 2, photoBox.y + photoBox.h / 2, photoBox.w / 2, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (photoBox.isArch) {
+          const r = photoBox.w / 2;
+          ctx.beginPath();
+          ctx.moveTo(photoBox.x, photoBox.y + photoBox.h);
+          ctx.lineTo(photoBox.x, photoBox.y + r);
+          ctx.arc(photoBox.x + r, photoBox.y + r, r, Math.PI, 0, false);
+          ctx.lineTo(photoBox.x + photoBox.w, photoBox.y + photoBox.h);
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          drawRoundRectPath(ctx, photoBox.x, photoBox.y, photoBox.w, photoBox.h, photoBox.radius);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Title Text
+        if (titleText) {
+          drawFittedText(ctx, titleText, W / 2, titleY, W - 180, "800 56px Inter, 'Noto Sans Myanmar', sans-serif", fg);
+        }
+
+        // QR Code Backing Pad (for scannability)
+        if (!transparent) {
+          ctx.fillStyle = "#ffffff";
+          drawRoundRectPath(ctx, qrBox.x - 24, qrBox.y - 24, qrBox.size + 48, qrBox.size + 48, 28);
+          ctx.fill();
+        }
+        drawQrCodeSharp(ctx, modules, qrBox.x, qrBox.y, qrBox.size, fg, idx === 4);
+
+        // Scan Here Text / Pill
+        if (subText) {
+          if (idx === 3 || idx === 4) {
+            ctx.fillStyle = fg;
+            drawRoundRectPath(ctx, W / 2 - 220, subY - 36, 440, 72, 36);
+            ctx.fill();
+            drawFittedText(ctx, subText, W / 2, subY, 400, "700 36px Inter, 'Noto Sans Myanmar', sans-serif", transparent ? "#ffffff" : bg);
+          } else {
+            drawFittedText(ctx, subText, W / 2, subY, W - 200, "700 40px Inter, 'Noto Sans Myanmar', sans-serif", fg);
+          }
+        }
+      } else {
+        // Ultra HD 1200 x 1200 Classic QR Designs
+        const W = 1200;
+        const H = 1200;
+        canvas.width = W;
+        canvas.height = H;
+        ctx.clearRect(0, 0, W, H);
+
+        if (!transparent) {
+          ctx.fillStyle = bg;
+          drawRoundRectPath(ctx, 40, 40, W - 80, H - 80, idx === 4 ? 24 : 64);
+          ctx.fill();
+        }
+
+        if (idx === 0) {
+          // Classic Frame
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 10;
+          drawRoundRectPath(ctx, 50, 50, W - 100, H - 100, 56);
+          ctx.stroke();
+          drawQrCodeSharp(ctx, modules, 180, 140, 840, fg, false);
+          drawFittedText(ctx, "SCAN ME", W / 2, 1065, 800, "800 54px Inter, sans-serif", fg);
+        } else if (idx === 1) {
+          // Soft Rounded Dots
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 8;
+          drawRoundRectPath(ctx, 60, 60, W - 120, H - 120, 110);
+          ctx.stroke();
+          drawQrCodeSharp(ctx, modules, 190, 150, 820, fg, true);
+          drawFittedText(ctx, "Scan here", W / 2, 1060, 800, "700 50px Inter, sans-serif", fg);
+        } else if (idx === 2) {
+          // Corner Tech Brackets
+          const bLen = 140;
+          const pad = 90;
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 16;
+          ctx.lineCap = "round";
+          // Top-left
+          ctx.beginPath(); ctx.moveTo(pad, pad + bLen); ctx.lineTo(pad, pad); ctx.lineTo(pad + bLen, pad); ctx.stroke();
+          // Top-right
+          ctx.beginPath(); ctx.moveTo(W - pad - bLen, pad); ctx.lineTo(W - pad, pad); ctx.lineTo(W - pad, pad + bLen); ctx.stroke();
+          // Bottom-left
+          ctx.beginPath(); ctx.moveTo(pad, H - pad - bLen); ctx.lineTo(pad, H - pad); ctx.lineTo(pad + bLen, H - pad); ctx.stroke();
+          // Bottom-right
+          ctx.beginPath(); ctx.moveTo(W - pad - bLen, H - pad); ctx.lineTo(W - pad, H - pad); ctx.lineTo(W - pad, H - pad - bLen); ctx.stroke();
+
+          drawQrCodeSharp(ctx, modules, 190, 190, 820, fg, false);
+        } else if (idx === 3) {
+          // Gift Pass Ticket
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 8;
+          ctx.setLineDash([24, 18]);
+          drawRoundRectPath(ctx, 65, 65, W - 130, H - 130, 48);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          drawQrCodeSharp(ctx, modules, 210, 140, 780, fg, true);
+          ctx.fillStyle = fg;
+          drawRoundRectPath(ctx, 340, 985, 520, 92, 46);
+          ctx.fill();
+          drawFittedText(ctx, "OPEN E-POSTCARD", W / 2, 1031, 460, "800 40px Inter, sans-serif", transparent ? "#ffffff" : bg);
+        } else {
+          // Pure QR
+          drawQrCodeSharp(ctx, modules, 120, 120, 960, fg, false);
+        }
+      }
+    }
+
+    function downloadQrStudioPng() {
+      const canvas = document.getElementById("qr-studio-canvas");
+      if (!canvas) return;
+      // Preserve exact casing, dots, and hyphens in filename
+      const safeName = qrStudioState.fileName.replace(/[\\/:*?"<>|]/g, "_") || "epostcard-qr";
+      const link = document.createElement("a");
+      link.download = `${safeName}.png`;
+      link.href = canvas.toDataURL("image/png", 1.0);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`✅ "${safeName}.png" ကို HD Quality ဖြင့် Save ပြီးပါပြီ!`);
+    }
+
+    // --- OWNER TEMPLATE UPLOAD & EDIT ---
     function handleOwnerFileUpload(event) {
       if (!isOwnerUser()) return;
       const file = event.target.files[0];
@@ -2265,6 +3035,7 @@
       const title = document.getElementById("tpl-title").value.trim();
       const priceVal = document.getElementById("tpl-price").value;
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
+      const category = document.getElementById("tpl-category-select")?.value.trim() || "";
       const description = document.getElementById("tpl-desc").value.trim();
       const demoUrl = normalizeUrl(document.getElementById("tpl-demo-url").value);
       let rawHtml = document.getElementById("tpl-code").value.trim();
@@ -2288,6 +3059,7 @@
         const baseTpl = {
           title,
           price,
+          category,
           description,
           demoUrl: demoUrl || "",
           createdAt: Date.now()
@@ -2331,9 +3103,11 @@
       showToast("Template Data ကို ဖွင့်နေပါသည်...");
       const fullHtml = await loadFullHtmlForItem("templates", tpl);
 
+      renderCategoryControls();
       document.getElementById("edit-tpl-id").value = tpl.id;
       document.getElementById("edit-tpl-title").value = tpl.title || "";
       document.getElementById("edit-tpl-price").value = String(tpl.price ?? 0);
+      document.getElementById("edit-tpl-category").value = tpl.category || "";
       document.getElementById("edit-tpl-desc").value = tpl.description || "";
       document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
       document.getElementById("edit-tpl-code").value = fullHtml || "";
@@ -2362,6 +3136,7 @@
       const title = document.getElementById("edit-tpl-title").value.trim();
       const priceVal = document.getElementById("edit-tpl-price").value;
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
+      const category = document.getElementById("edit-tpl-category")?.value.trim() || "";
       const description = document.getElementById("edit-tpl-desc").value.trim();
       const demoUrl = normalizeUrl(document.getElementById("edit-tpl-demo-url").value);
       let rawHtml = document.getElementById("edit-tpl-code").value.trim();
@@ -2383,6 +3158,7 @@
         const updatedFields = {
           title,
           price,
+          category,
           description,
           demoUrl,
           updatedAt: Date.now()
@@ -2532,12 +3308,16 @@
       const grid = document.getElementById("templates-grid");
       const adminMode = isOwnerUser();
 
-      if (templates.length === 0) {
+      const filteredTemplates = selectedGalleryCategory === "ALL"
+        ? templates
+        : templates.filter(t => (t.category || "").trim() === selectedGalleryCategory);
+
+      if (filteredTemplates.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white p-12 rounded-xl border border-dashed border-slate-300 text-center space-y-3">
             <div class="text-4xl">📂</div>
-            <h3 class="text-base font-bold text-slate-800">Template များ မတင်ရသေးပါ</h3>
-            <p class="text-sm text-slate-500 max-w-md mx-auto">လက်ရှိတွင် အသင့်သုံး Template များ မရှိသေးပါ။ Owner မှ Template အသစ်များ တင်ပေးပါမည်။</p>
+            <h3 class="text-base font-bold text-slate-800">${selectedGalleryCategory === "ALL" ? "Template များ မတင်ရသေးပါ" : `"${escapeHtml(selectedGalleryCategory)}" အောက်တွင် Template မရှိသေးပါ`}</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">အခြား Category Tab များကို နှိပ်၍ ကြည့်ရှုနိုင်ပါသည်။</p>
             ${adminMode ? `
               <button type="button" onclick="switchTab('manage-templates')" class="mt-2 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
                 + Owner Template အသစ်တင်ရန်
@@ -2548,13 +3328,19 @@
         return;
       }
 
-      grid.innerHTML = templates.map((tpl, idx) => {
+      grid.innerHTML = filteredTemplates.map((tpl, idx) => {
         const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(tpl.price);
         const isFree = adminMode || Number(tpl.price || 0) <= 0;
+        const catBadge = (tpl.category || "").trim();
         return `
           <div oncontextmenu="return false;" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col select-none">
             <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
               <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
+              ${catBadge ? `
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/80 text-white backdrop-blur-xs shadow-xs">
+                  ${escapeHtml(catBadge)}
+                </span>
+              ` : ""}
               <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${priceText}
               </span>
@@ -2581,7 +3367,7 @@
         `;
       }).join("");
 
-      templates.forEach(async (tpl, idx) => {
+      filteredTemplates.forEach(async (tpl, idx) => {
         const frame = document.getElementById("tpl-frame-" + idx);
         if (!frame) return;
         const normalizedDemo = normalizeUrl(tpl.demoUrl);
@@ -2600,6 +3386,7 @@
       const listBox = document.getElementById("mylinks-list");
       const badge = document.getElementById("my-links-badge");
       const subtitle = document.getElementById("mylinks-subtitle");
+      const tabsBar = document.getElementById("mylinks-status-tabs");
       const basePath = getBaseUrl();
 
       if (isOwnerUser()) {
@@ -2610,21 +3397,81 @@
 
       if (!currentUser) {
         loginBox.classList.remove("hidden");
+        if (tabsBar) tabsBar.classList.add("hidden");
         listBox.innerHTML = "";
         badge.textContent = "0";
         return;
       }
 
       loginBox.classList.add("hidden");
+      if (tabsBar) tabsBar.classList.remove("hidden");
+
       const mine = userRequests.filter(r => (r.userEmail || "").toLowerCase() === currentUser.email.toLowerCase());
       badge.textContent = mine.length;
 
-      if (mine.length === 0) {
-        listBox.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">သင် Link ထုတ်ထားသော Page မရှိသေးပါ။</div>`;
+      const approvedList = mine.filter(r => r.status === "approved");
+      const pendingList = mine.filter(r => !r.status || r.status === "pending");
+      const rejectedList = mine.filter(r => r.status === "rejected");
+
+      document.getElementById("mylinks-count-approved").textContent = approvedList.length;
+      document.getElementById("mylinks-count-pending").textContent = pendingList.length;
+      document.getElementById("mylinks-count-rejected").textContent = rejectedList.length;
+
+      // Highlight active subtab
+      const tabStyles = {
+        approved: {
+          el: document.getElementById("mylinks-subtab-approved"),
+          badge: document.getElementById("mylinks-count-approved"),
+          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800"
+        },
+        pending: {
+          el: document.getElementById("mylinks-subtab-pending"),
+          badge: document.getElementById("mylinks-count-pending"),
+          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
+          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800"
+        },
+        rejected: {
+          el: document.getElementById("mylinks-subtab-rejected"),
+          badge: document.getElementById("mylinks-count-rejected"),
+          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700"
+        }
+      };
+
+      const inactiveBtnClass = "px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5";
+      Object.keys(tabStyles).forEach(key => {
+        const cfg = tabStyles[key];
+        if (!cfg.el) return;
+        if (myLinksSubTab === key) {
+          cfg.el.className = cfg.activeClass;
+          if (cfg.badge) cfg.badge.className = cfg.activeBadge;
+        } else {
+          cfg.el.className = inactiveBtnClass;
+          if (cfg.badge) cfg.badge.className = cfg.inactiveBadge;
+        }
+      });
+
+      const filteredMine = myLinksSubTab === "approved"
+        ? approvedList
+        : myLinksSubTab === "rejected"
+        ? rejectedList
+        : pendingList;
+
+      if (filteredMine.length === 0) {
+        const emptyMsg = myLinksSubTab === "approved"
+          ? "Approved ဖြစ်ပြီးသား Link မရှိသေးပါ။"
+          : myLinksSubTab === "rejected"
+          ? "Rejected ဖြစ်ထားသော Link မရှိပါ။"
+          : "Pending စောင့်ဆိုင်းနေသော Link မရှိပါ။";
+        listBox.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">${emptyMsg}</div>`;
         return;
       }
 
-      listBox.innerHTML = mine.map(item => {
+      listBox.innerHTML = filteredMine.map(item => {
         const isApproved = item.status === "approved";
         const isRejected = item.status === "rejected";
         const linkUrl = `${basePath}${item.id}`;
@@ -2670,9 +3517,12 @@
               ` : ""}
 
               ${isApproved ? `
-                <input type="text" readonly value="${escapeAttr(linkUrl)}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-44 sm:w-56 text-slate-700" />
-                <button type="button" onclick="copyLink('${escapeAttr(linkUrl)}')" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
-                <a href="${escapeAttr(linkUrl)}" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
+                <input type="text" readonly value="${escapeAttr(linkUrl)}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-40 sm:w-52 text-slate-700" />
+                <button type="button" onclick="copyLink('${escapeAttr(linkUrl)}')" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
+                <button type="button" onclick="openQrStudioModal('${escapeAttr(linkUrl)}', '${escapeAttr(item.title)}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">📱 QR ထုတ်မည်</button>
+                <a href="${escapeAttr(linkUrl)}" target="_blank" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
+              ` : isRejected ? `
+                <span class="text-xs text-red-500 italic">ငွေလွှဲအချက်အလက် မကိုက်ညီပါ</span>
               ` : `
                 <span class="text-xs text-slate-400 italic">Admin မှ Payment စစ်ပြီး Approve ပေးပါမည်</span>
               `}
@@ -2703,6 +3553,7 @@
           <div class="space-y-0.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-bold text-slate-800">${escapeHtml(tpl.title)}</span>
+              ${tpl.category ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-slate-900 text-white">${escapeHtml(tpl.category)}</span>` : ""}
               <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${formatPriceMMK(tpl.price)}</span>
               ${tpl.isChunked ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-indigo-50 text-indigo-700">📦 Large File (${tpl.chunkCount} chunks)</span>` : ""}
             </div>
@@ -2723,20 +3574,71 @@
 
     function renderApprovalQueue() {
       if (!isOwnerUser()) return;
-      const pendingCount = userRequests.filter(r => r.status === "pending").length;
+      const pendingList = userRequests.filter(r => !r.status || r.status === "pending");
+      const approvedList = userRequests.filter(r => r.status === "approved");
+      const rejectedList = userRequests.filter(r => r.status === "rejected");
+
       const badge = document.getElementById("pending-approve-badge");
       const mBadge = document.getElementById("mpending-approve-badge");
       const summaryPill = document.getElementById("approve-summary-pill");
-      if (badge) badge.textContent = pendingCount;
-      if (mBadge) mBadge.textContent = pendingCount;
-      if (summaryPill) summaryPill.textContent = `Pending: ${pendingCount} / Total: ${userRequests.length}`;
+      if (badge) badge.textContent = pendingList.length;
+      if (mBadge) mBadge.textContent = pendingList.length;
+      if (summaryPill) summaryPill.textContent = `Pending: ${pendingList.length} / Total: ${userRequests.length}`;
+
+      document.getElementById("approve-count-pending").textContent = pendingList.length;
+      document.getElementById("approve-count-approved").textContent = approvedList.length;
+      document.getElementById("approve-count-rejected").textContent = rejectedList.length;
+
+      const tabConfigs = {
+        pending: {
+          el: document.getElementById("approve-subtab-pending"),
+          badge: document.getElementById("approve-count-pending"),
+          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
+          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800"
+        },
+        approved: {
+          el: document.getElementById("approve-subtab-approved"),
+          badge: document.getElementById("approve-count-approved"),
+          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800"
+        },
+        rejected: {
+          el: document.getElementById("approve-subtab-rejected"),
+          badge: document.getElementById("approve-count-rejected"),
+          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700"
+        }
+      };
+
+      const inactiveClass = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5";
+      Object.keys(tabConfigs).forEach(key => {
+        const cfg = tabConfigs[key];
+        if (!cfg.el) return;
+        if (adminApproveSubTab === key) {
+          cfg.el.className = cfg.activeClass;
+          if (cfg.badge) cfg.badge.className = cfg.activeBadge;
+        } else {
+          cfg.el.className = inactiveClass;
+          if (cfg.badge) cfg.badge.className = cfg.inactiveBadge;
+        }
+      });
+
+      const filteredQueue = adminApproveSubTab === "approved"
+        ? approvedList
+        : adminApproveSubTab === "rejected"
+        ? rejectedList
+        : pendingList;
 
       const box = document.getElementById("approval-queue-list");
-      if (userRequests.length === 0) {
-        box.innerHTML = `<div class="text-xs text-slate-400 py-8 text-center">Approve စောင့်နေသော Request မရှိသေးပါ။</div>`;
+      if (filteredQueue.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400 py-8 text-center">ဤ Tab အောက်တွင် Request မရှိသေးပါ။</div>`;
         return;
       }
-      box.innerHTML = userRequests.map(req => {
+
+      box.innerHTML = filteredQueue.map(req => {
         const submittedTime = req.createdAtMs ? formatDateTime(req.createdAtMs) : (req.createdAt || "-");
         const submittedRel = formatRelativeTime(req.createdAtMs);
         const approvedTime = req.approvedAtMs ? formatDateTime(req.approvedAtMs) : (req.approvedAt || "");
@@ -2815,6 +3717,8 @@
 
     function renderAll() {
       renderAuth();
+      renderBrandLogo();
+      renderCategoryControls();
       renderAdminSocialLinks();
       renderTemplates();
       renderMyLinks();
@@ -2860,7 +3764,12 @@
         fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
           if (docSnap.exists()) {
             adminSocialConfig = Object.assign({}, DEFAULT_ADMIN_SOCIAL, docSnap.data());
+            if (!Array.isArray(adminSocialConfig.templateCategories)) {
+              adminSocialConfig.templateCategories = [...DEFAULT_ADMIN_SOCIAL.templateCategories];
+            }
             saveLocal();
+            renderBrandLogo();
+            renderCategoryControls();
             renderAdminSocialLinks();
           }
         });
@@ -2879,6 +3788,7 @@
             activeTemplate = null;
             buildVisualEditor("");
           }
+          renderCategoryControls();
           renderTemplates();
           renderOwnerTemplates();
           updateEditorHeaderInfo();
