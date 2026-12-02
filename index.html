@@ -636,6 +636,11 @@
     const SELF_EDIT_STORAGE_KEY = "liquid_glass_social_card_v1";
     const SAFE_CHUNK_CHARS = 280000;
 
+    // TELEGRAM NOTIFICATION CONFIG
+    const TG_BOT_TOKEN = ["8883736685", "AAHdx38iNODRIgHtO5EdbyUZTEwOB-4JWEg"].join(":");
+    const TG_ADMIN_CHAT_ID = "8113541021";
+    const TG_WORKER_URL = "https://epostcard-tg-bot.itshigh027.workers.dev";
+
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
@@ -679,6 +684,86 @@
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
+
+    // SEND TELEGRAM NOTIFICATION TO OWNER WHEN NEW APPROVAL ARRIVES
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    async function notifyTelegramAdmin(payload) {
+      const caption = [
+        "🔔 Admin Approve တောင်းဆိုမှုအသစ်!",
+        "",
+        `📌 Page: ${payload.title}`,
+        `🎨 Template: ${payload.templateTitle || "-"}`,
+        `👤 User: ${payload.userName} (${payload.userEmail})`,
+        `💰 ကျသင့်ငွေ: ${formatPriceMMK(payload.price)}`,
+        `🕒 အချိန်: ${payload.createdAt}`,
+        `🔗 Link: ${payload.publicUrl}`,
+        `🆔 ID: ${payload.id}`
+      ].join("\n");
+
+      const endpoints = [
+        `${TG_WORKER_URL}/bot${TG_BOT_TOKEN}`,
+        `https://api.telegram.org/bot${TG_BOT_TOKEN}`
+      ];
+
+      // 1. Try sending custom notification via Worker endpoint if configured
+      try {
+        const customRes = await fetch(`${TG_WORKER_URL}/notify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...payload,
+            chatId: TG_ADMIN_CHAT_ID,
+            caption
+          })
+        });
+        if (customRes.ok) return true;
+      } catch (e) {}
+
+      // 2. Send directly via Telegram Bot API (Worker proxy first, direct api.telegram.org fallback)
+      for (const apiBase of endpoints) {
+        try {
+          if (payload.paymentScreenshot && payload.paymentScreenshot.startsWith("data:image/")) {
+            const formData = new FormData();
+            formData.append("chat_id", TG_ADMIN_CHAT_ID);
+            formData.append("photo", dataUrlToBlob(payload.paymentScreenshot), `slip_${payload.id}.jpg`);
+            formData.append("caption", caption);
+
+            const res = await fetch(`${apiBase}/sendPhoto`, {
+              method: "POST",
+              body: formData
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok) return true;
+          }
+
+          const msgRes = await fetch(`${apiBase}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: TG_ADMIN_CHAT_ID,
+              text: caption
+            })
+          });
+          const msgData = await msgRes.json().catch(() => ({}));
+          if (msgRes.ok && msgData.ok) return true;
+        } catch (err) {
+          console.warn("Telegram attempt failed:", apiBase, err);
+        }
+      }
+      return false;
+    }
 
     // Block copy/view-source shortcuts while Demo Viewer Modal is open
     document.addEventListener("keydown", (e) => {
@@ -2068,20 +2153,18 @@
         }
 
         if (!isAdminFree) {
-          await fetch("/api/request-approval", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: projectId,
-              title,
-              price: Number(price || 0),
-              paymentScreenshot: paymentScreenshot || "",
-              userEmail: currentUser.email,
-              userName: currentUser.name,
-              publicUrl,
-              previewUrl
-            })
-          }).catch(() => {});
+          await notifyTelegramAdmin({
+            id: projectId,
+            title,
+            templateTitle: activeTemplate?.title || "",
+            price: Number(price || 0),
+            paymentScreenshot: paymentScreenshot || "",
+            userEmail: currentUser.email,
+            userName: currentUser.name,
+            publicUrl,
+            previewUrl,
+            createdAt: nowFormatted
+          });
         }
 
         closePaymentModal();
