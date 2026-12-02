@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/tg-bot",
+      "destination": "https://epostcard-tg-bot.itshigh027.workers.dev/"
+    },
+    {
       "source": "/tg-bot/:path*",
       "destination": "https://epostcard-tg-bot.itshigh027.workers.dev/:path*"
     },
