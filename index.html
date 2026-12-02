@@ -927,7 +927,7 @@
 
     async function loginWithGoogle() {
       if (firebaseReady) {
-        if (GOOGLE_CLIENT_ID.includes("433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com")) {
+        const GOOGLE_CLIENT_ID = "433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com";
           alert("index.html ထဲရှိ GOOGLE_CLIENT_ID နေရာတွင် Google Cloud Console မှ Web Client ID ကို အရင်ထည့်သွင်းပေးပါ။");
           return;
         }
