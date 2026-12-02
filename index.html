@@ -242,7 +242,7 @@
                 class="w-full bg-transparent border-b border-dashed border-amber-300 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-900 py-1.5 placeholder:text-slate-400" />
             </div>
             <div>
-              <textarea id="admin-note-content-input" rows="6" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စာ ရေးသားနိုင်ပါသည်..."
+              <textarea id="admin-note-content-input" rows="6" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စွာ ရေးသားနိုင်ပါသည်..."
                 class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
             </div>
             <div class="pt-2 flex items-center justify-between gap-3 border-t border-amber-200/60">
@@ -890,6 +890,7 @@
     let userRequests = JSON.parse(localStorage.getItem("ts_requests") || "[]");
     let activeTemplate = templates[0] || null;
     let editingProjectId = null;
+    let workingDoc = null;
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
@@ -903,8 +904,8 @@
     let qrStudioState = {
       url: "",
       fileName: "epostcard-qr",
-      mode: "photo", // "photo" | "classic"
-      designIdx: 0,  // 0..4
+      mode: "photo",
+      designIdx: 0,
       photoImg: null,
       fgColor: "#1e1b4b",
       bgColor: "#ffffff",
@@ -971,7 +972,7 @@
       const file = event.target.files[0];
       if (!file) return;
       try {
-        const compressedLogo = await compressImageToDataUrl(file, 256, 0.9);
+        const compressedLogo = await compressImageToDataUrl(file, 256, 0.85, "image/png");
         adminSocialConfig.brandLogoUrl = compressedLogo;
         saveLocal();
         renderBrandLogo();
@@ -1013,7 +1014,6 @@
     function renderCategoryControls() {
       const categories = getTemplateCategories();
 
-      // 1. Gallery Category Tabs
       const galleryTabsEl = document.getElementById("gallery-category-tabs");
       if (galleryTabsEl) {
         if (selectedGalleryCategory !== "ALL" && !categories.includes(selectedGalleryCategory)) {
@@ -1054,7 +1054,6 @@
         galleryTabsEl.innerHTML = tabsHtml;
       }
 
-      // 2. Owner Category Chips List
       const ownerCatList = document.getElementById("owner-categories-list");
       if (ownerCatList) {
         if (categories.length === 0) {
@@ -1069,7 +1068,6 @@
         }
       }
 
-      // 3. Populate Upload & Edit Select Dropdowns
       const uploadSelect = document.getElementById("tpl-category-select");
       const editSelect = document.getElementById("edit-tpl-category");
       [uploadSelect, editSelect].forEach(sel => {
@@ -1134,7 +1132,6 @@
       showToast(`Category Tab "${catName}" ကို ဖျက်လိုက်ပါပြီ`);
     }
 
-    // --- MY LINKS & ADMIN APPROVE SUB-TABS ---
     function setMyLinksSubTab(tab) {
       myLinksSubTab = tab;
       renderMyLinks();
@@ -1562,7 +1559,6 @@
       if (botEl && document.activeElement !== botEl) botEl.value = adminSocialConfig.telegramBot || "";
       if (ttEl && document.activeElement !== ttEl) ttEl.value = adminSocialConfig.tiktok || "";
 
-      // Render Admin Paper Note Sheet (AT TOP)
       const paperWrap = document.getElementById("admin-paper-wrapper");
       const editorView = document.getElementById("admin-paper-editor-view");
       const readerView = document.getElementById("admin-paper-reader-view");
@@ -2411,34 +2407,39 @@
       copyTextSafe(url).then(() => showToast("Free Link ကို Copy ကူးပြီးပါပြီ!"));
     }
 
-    function compressImageToDataUrl(file, maxSide = 900, quality = 0.78) {
+    // FIXED: Properly instantiated Image() and safe JPEG/PNG compression
+    function compressImageToDataUrl(file, maxSide = 900, quality = 0.78, mimeType = "image/jpeg") {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxSide || h > maxSide) {
-              if (w > h) {
-                h = Math.round((h * maxSide) / w);
-                w = maxSide;
-              } else {
-                w = Math.round((w * maxSide) / h);
-                h = maxSide;
+            try {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
               }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL(mimeType, quality));
+            } catch (err) {
+              reject(err);
             }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/png", quality));
           };
-          img.onerror = reject;
+          img.onerror = () => reject(new Error("ပုံဖိုင် ဖွင့်၍မရပါ"));
           img.src = e.target.result;
         };
-        img.onerror = reject;
+        reader.onerror = () => reject(new Error("ဖိုင်ဖတ်၍မရပါ"));
         reader.readAsDataURL(file);
       });
     }
@@ -2447,7 +2448,7 @@
       const file = event.target.files[0];
       if (!file) return;
       try {
-        const compressedDataUrl = await compressImageToDataUrl(file, 900, 0.78);
+        const compressedDataUrl = await compressImageToDataUrl(file, 900, 0.78, "image/jpeg");
         selectedPaymentScreenshot = compressedDataUrl;
         document.getElementById("payment-preview-img").src = compressedDataUrl;
         document.getElementById("payment-upload-placeholder").classList.add("hidden");
@@ -2745,7 +2746,6 @@
       ctx.closePath();
     }
 
-    // Aspect-ratio safe cover draw (prevents squashing/stretching)
     function drawImageAspectCover(ctx, img, dx, dy, dWidth, dHeight) {
       if (!img) return;
       const imgRatio = img.width / img.height;
@@ -2811,7 +2811,6 @@
       const idx = qrStudioState.designIdx;
 
       if (isPhotoMode) {
-        // Ultra HD 1200 x 1560 canvas for Photo + QR cards
         const W = 1200;
         const H = 1560;
         canvas.width = W;
@@ -2821,43 +2820,35 @@
         const titleText = (document.getElementById("qr-title-input")?.value || "").trim();
         const subText = (document.getElementById("qr-subtitle-input")?.value || "Scan here").trim();
 
-        // Card Base Background
         if (!transparent) {
           ctx.fillStyle = bg;
           drawRoundRectPath(ctx, 30, 30, W - 60, H - 60, 64);
           ctx.fill();
         }
 
-        // Border / Frame Accent
         ctx.strokeStyle = fg;
         ctx.lineWidth = idx === 2 ? 12 : 6;
         drawRoundRectPath(ctx, 30, 30, W - 60, H - 60, 64);
         ctx.stroke();
 
-        // Photo Box Coordinates (Fixed proportional box so image & text never overlap)
         let photoBox = { x: 140, y: 120, w: 920, h: 660, radius: 36, isArch: false, isCircle: false };
         let titleY = 850;
         let qrBox = { x: 410, y: 920, size: 380 };
         let subY = 1380;
 
         if (idx === 1) {
-          // Arch Card
           photoBox = { x: 240, y: 110, w: 720, h: 680, radius: 360, isArch: true, isCircle: false };
         } else if (idx === 2) {
-          // Royal Circle Badge
           photoBox = { x: 310, y: 110, w: 580, h: 580, radius: 290, isArch: false, isCircle: true };
           titleY = 775;
           qrBox = { x: 400, y: 855, size: 400 };
           subY = 1345;
         } else if (idx === 3) {
-          // Split Modern
           photoBox = { x: 110, y: 110, w: 980, h: 650, radius: 28, isArch: false, isCircle: false };
         } else if (idx === 4) {
-          // Soft Pill Frame
           photoBox = { x: 170, y: 120, w: 860, h: 640, radius: 120, isArch: false, isCircle: false };
         }
 
-        // Draw Photo Container
         ctx.save();
         if (photoBox.isCircle) {
           ctx.beginPath();
@@ -2885,7 +2876,6 @@
         }
         ctx.restore();
 
-        // Photo Frame Outline
         ctx.save();
         ctx.strokeStyle = fg;
         ctx.lineWidth = 5;
@@ -2908,12 +2898,10 @@
         }
         ctx.restore();
 
-        // Title Text
         if (titleText) {
           drawFittedText(ctx, titleText, W / 2, titleY, W - 180, "800 56px Inter, 'Noto Sans Myanmar', sans-serif", fg);
         }
 
-        // QR Code Backing Pad (for scannability)
         if (!transparent) {
           ctx.fillStyle = "#ffffff";
           drawRoundRectPath(ctx, qrBox.x - 24, qrBox.y - 24, qrBox.size + 48, qrBox.size + 48, 28);
@@ -2921,7 +2909,6 @@
         }
         drawQrCodeSharp(ctx, modules, qrBox.x, qrBox.y, qrBox.size, fg, idx === 4);
 
-        // Scan Here Text / Pill
         if (subText) {
           if (idx === 3 || idx === 4) {
             ctx.fillStyle = fg;
@@ -2933,7 +2920,6 @@
           }
         }
       } else {
-        // Ultra HD 1200 x 1200 Classic QR Designs
         const W = 1200;
         const H = 1200;
         canvas.width = W;
@@ -2947,7 +2933,6 @@
         }
 
         if (idx === 0) {
-          // Classic Frame
           ctx.strokeStyle = fg;
           ctx.lineWidth = 10;
           drawRoundRectPath(ctx, 50, 50, W - 100, H - 100, 56);
@@ -2955,7 +2940,6 @@
           drawQrCodeSharp(ctx, modules, 180, 140, 840, fg, false);
           drawFittedText(ctx, "SCAN ME", W / 2, 1065, 800, "800 54px Inter, sans-serif", fg);
         } else if (idx === 1) {
-          // Soft Rounded Dots
           ctx.strokeStyle = fg;
           ctx.lineWidth = 8;
           drawRoundRectPath(ctx, 60, 60, W - 120, H - 120, 110);
@@ -2963,24 +2947,18 @@
           drawQrCodeSharp(ctx, modules, 190, 150, 820, fg, true);
           drawFittedText(ctx, "Scan here", W / 2, 1060, 800, "700 50px Inter, sans-serif", fg);
         } else if (idx === 2) {
-          // Corner Tech Brackets
           const bLen = 140;
           const pad = 90;
           ctx.strokeStyle = fg;
           ctx.lineWidth = 16;
           ctx.lineCap = "round";
-          // Top-left
           ctx.beginPath(); ctx.moveTo(pad, pad + bLen); ctx.lineTo(pad, pad); ctx.lineTo(pad + bLen, pad); ctx.stroke();
-          // Top-right
           ctx.beginPath(); ctx.moveTo(W - pad - bLen, pad); ctx.lineTo(W - pad, pad); ctx.lineTo(W - pad, pad + bLen); ctx.stroke();
-          // Bottom-left
           ctx.beginPath(); ctx.moveTo(pad, H - pad - bLen); ctx.lineTo(pad, H - pad); ctx.lineTo(pad + bLen, H - pad); ctx.stroke();
-          // Bottom-right
           ctx.beginPath(); ctx.moveTo(W - pad - bLen, H - pad); ctx.lineTo(W - pad, H - pad); ctx.lineTo(W - pad, H - pad - bLen); ctx.stroke();
 
           drawQrCodeSharp(ctx, modules, 190, 190, 820, fg, false);
         } else if (idx === 3) {
-          // Gift Pass Ticket
           ctx.strokeStyle = fg;
           ctx.lineWidth = 8;
           ctx.setLineDash([24, 18]);
@@ -2993,7 +2971,6 @@
           ctx.fill();
           drawFittedText(ctx, "OPEN E-POSTCARD", W / 2, 1031, 460, "800 40px Inter, sans-serif", transparent ? "#ffffff" : bg);
         } else {
-          // Pure QR
           drawQrCodeSharp(ctx, modules, 120, 120, 960, fg, false);
         }
       }
@@ -3002,7 +2979,6 @@
     function downloadQrStudioPng() {
       const canvas = document.getElementById("qr-studio-canvas");
       if (!canvas) return;
-      // Preserve exact casing, dots, and hyphens in filename
       const safeName = qrStudioState.fileName.replace(/[\\/:*?"<>|]/g, "_") || "epostcard-qr";
       const link = document.createElement("a");
       link.download = `${safeName}.png`;
@@ -3417,7 +3393,6 @@
       document.getElementById("mylinks-count-pending").textContent = pendingList.length;
       document.getElementById("mylinks-count-rejected").textContent = rejectedList.length;
 
-      // Highlight active subtab
       const tabStyles = {
         approved: {
           el: document.getElementById("mylinks-subtab-approved"),
