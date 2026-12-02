@@ -619,7 +619,7 @@
         .replace(/&/g, "&")
         .replace(/</g, "<")
         .replace(/>/g, ">")
-        .replace(/"/g, """)
+        .replace(/"/g, "")
         .replace(/'/g, "'");
     }
 
@@ -1233,7 +1233,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/"/g, """);
+      return String(str).replace(/"/g, "");
     }
 
     function getCompiledHtml(publicUrlForMeta = "") {
