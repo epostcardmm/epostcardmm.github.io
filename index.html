@@ -2187,9 +2187,8 @@
         const isFree = adminMode || Number(tpl.price || 0) <= 0;
         return `
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden flex items-center justify-center">
-              <iframe id="tpl-frame-${idx}" class="w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none" style="pointer-events:none;"></iframe>
-              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
+<div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
+              <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;"></iframe>              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${priceText}
               </span>
             </div>
