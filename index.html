@@ -13,28 +13,117 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
+    :root {
+      --sky-bg: #e3f1fc;
+      --sky-surface: #e7f3fd;
+      --sky-dark-shadow: #bdd6eb;
+      --sky-light-shadow: #ffffff;
+      --sky-accent: #0284c7;
+      --sky-accent-deep: #0369a1;
+      --sky-ink: #0f2942;
+      --sky-muted: #4c6c8a;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      background-color: var(--sky-bg);
+      color: var(--sky-ink);
+    }
+
+    /* Neumorphism Core Surfaces */
+    .neu-surface {
+      background: linear-gradient(145deg, #ebf5fe, #dcebfa);
+      box-shadow: 7px 7px 16px var(--sky-dark-shadow), -7px -7px 16px var(--sky-light-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+    .neu-card {
+      background: linear-gradient(145deg, #ecf6fe, #dcedfb);
+      box-shadow: 8px 8px 18px var(--sky-dark-shadow), -8px -8px 18px var(--sky-light-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+    }
+    .neu-inset {
+      background: #deedf9;
+      box-shadow: inset 4px 4px 9px #bed6ea, inset -4px -4px 9px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+    .neu-btn {
+      background: linear-gradient(145deg, #edf6fe, #d9eaf9);
+      box-shadow: 4px 4px 10px var(--sky-dark-shadow), -4px -4px 10px var(--sky-light-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      color: var(--sky-ink);
+      transition: all 0.18s ease;
+    }
+    .neu-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 6px 6px 13px var(--sky-dark-shadow), -6px -6px 13px var(--sky-light-shadow);
+    }
+    .neu-btn:active {
+      transform: translateY(0);
+      box-shadow: inset 3px 3px 7px var(--sky-dark-shadow), inset -3px -3px 7px var(--sky-light-shadow);
+    }
+    .neu-btn-sky {
+      background: linear-gradient(145deg, #0ea5e9, #0284c7);
+      box-shadow: 4px 4px 11px #b2cde4, -3px -3px 9px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      transition: all 0.18s ease;
+    }
+    .neu-btn-sky:hover {
+      background: linear-gradient(145deg, #38bdf8, #0369a1);
+      transform: translateY(-1px);
+    }
+    .neu-btn-sky:active {
+      box-shadow: inset 3px 3px 7px #035382, inset -2px -2px 6px #38bdf8;
+    }
+    .neu-tab-active {
+      background: #d9eaf9;
+      box-shadow: inset 4px 4px 8px #bad2e7, inset -4px -4px 8px #ffffff;
+      color: #0369a1;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+    .neu-input {
+      background: #dfeef9;
+      box-shadow: inset 3px 3px 7px #bdd5e9, inset -3px -3px 7px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: var(--sky-ink);
+      transition: box-shadow 0.18s ease;
+    }
+    .neu-input:focus {
+      outline: none;
+      box-shadow: inset 4px 4px 8px #b4cfe6, inset -4px -4px 8px #ffffff, 0 0 0 2px rgba(14, 165, 233, 0.38);
+    }
+    .neu-pill {
+      background: #e5f2fc;
+      box-shadow: 3px 3px 7px #c3daed, -3px -3px 7px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
     .paper-sheet {
-      background-color: #fffdf7;
+      background-color: #f6fbff;
       background-image:
-        linear-gradient(90deg, transparent 39px, rgba(244, 63, 94, 0.22) 39px, rgba(244, 63, 94, 0.22) 41px, transparent 41px),
-        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(148, 163, 184, 0.24) 32px);
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+        linear-gradient(90deg, transparent 39px, rgba(14, 165, 233, 0.28) 39px, rgba(14, 165, 233, 0.28) 41px, transparent 41px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(125, 175, 214, 0.28) 32px);
+      box-shadow: 9px 9px 20px #bcd5ea, -9px -9px 20px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
     .paper-lines-text {
       line-height: 32px;
     }
+
     .checkerboard-bg {
-      background-color: #f8fafc;
+      background-color: #e6f2fc;
       background-image:
-        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
-        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
-        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+        linear-gradient(45deg, #d0e4f5 25%, transparent 25%),
+        linear-gradient(-45deg, #d0e4f5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d0e4f5 75%),
+        linear-gradient(-45deg, transparent 75%, #d0e4f5 75%);
       background-size: 16px 16px;
       background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
+
     .qr-inline-input {
       background: transparent;
       border: 1.5px dashed transparent;
@@ -45,13 +134,14 @@
       caret-color: currentColor;
     }
     .qr-inline-input:hover {
-      border-color: rgba(99, 102, 241, 0.55);
-      background-color: rgba(99, 102, 241, 0.06);
+      border-color: rgba(2, 132, 199, 0.65);
+      background-color: rgba(14, 165, 233, 0.08);
     }
     .qr-inline-input:focus {
-      border-color: #4f46e5;
-      background-color: rgba(255, 255, 255, 0.16);
+      border-color: #0284c7;
+      background-color: rgba(255, 255, 255, 0.22);
     }
+
     @media (min-width: 768px) {
       #desktop-nav { display: flex !important; }
       #mobile-nav { display: none !important; }
@@ -62,140 +152,145 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-950">
 
-  <!-- Top Navbar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <!-- Top Navbar (Skyblue Neumorphism) -->
+  <header class="sticky top-0 z-30 bg-[#e3f1fc]/90 backdrop-blur-md border-b border-white/70 shadow-[0_6px_16px_rgba(180,208,232,0.55)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div onclick="switchTab('gallery')" class="flex items-center gap-3 shrink-0 cursor-pointer">
-        <div id="navbar-brand-logo" class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg overflow-hidden shrink-0">E</div>
+      <div onclick="switchTab('gallery')" class="flex items-center gap-3 shrink-0 cursor-pointer group">
+        <div id="navbar-brand-logo" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-lg overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff] border border-white/60 transition group-hover:scale-105">E</div>
         <div>
-          <h1 class="font-bold text-slate-900 leading-tight">Epostcard MM</h1>
-          <p class="hidden xl:block text-xs text-slate-500">Visual Template Customizer & Hosted Links</p>
+          <h1 class="font-extrabold text-slate-900 leading-tight tracking-tight">Epostcard MM</h1>
+          <p class="hidden xl:block text-[11px] text-sky-800/80 font-medium">Skyblue Neumorphism • Custom E-Postcards</p>
         </div>
       </div>
 
       <!-- Desktop Navigation Bar (PC) -->
-      <nav id="desktop-nav" class="hidden md:flex items-center gap-1.5 lg:gap-2">
-        <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700 transition">
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-2">
+        <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium neu-tab-active transition">
           Templates များ
         </button>
-        <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
+        <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
+          ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
         </button>
-        <button type="button" onclick="switchTab('admininfo')" id="nav-admininfo" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <button type="button" onclick="switchTab('admininfo')" id="nav-admininfo" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           Admin Info
         </button>
-        <button type="button" onclick="switchTab('approve')" id="nav-approve" class="hidden whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          Admin Approve <span id="pending-approve-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">0</span>
+        <button type="button" onclick="switchTab('approve')" id="nav-approve" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
+          Admin Approve <span id="pending-approve-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-200/90 text-amber-950 font-bold">0</span>
         </button>
-        <button type="button" onclick="switchTab('manage-templates')" id="nav-manage-templates" class="hidden whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <button type="button" onclick="switchTab('manage-templates')" id="nav-manage-templates" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           Templates စီမံရန်
         </button>
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
-        <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+        <span id="owner-role-pill" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white">
           👑 Admin
         </span>
 
-        <span id="mode-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+        <span id="mode-pill" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold neu-pill text-sky-800">
           Connecting...
         </span>
 
         <div id="auth-logged-out">
-          <button type="button" onclick="loginWithGoogle()" class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm px-3.5 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
+          <button type="button" onclick="loginWithGoogle()" class="neu-btn inline-flex items-center gap-2 text-slate-800 font-semibold text-sm px-4 py-2 rounded-xl whitespace-nowrap">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
             Gmail ဖြင့်ဝင်မည်
           </button>
         </div>
 
         <div id="auth-logged-in" class="hidden">
-          <div class="flex items-center gap-2.5">
-            <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full border border-slate-200" />
+          <div class="flex items-center gap-2.5 px-2.5 py-1 rounded-2xl neu-pill">
+            <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full border-2 border-white shadow-xs" />
             <div class="hidden lg:block text-left">
-              <div id="user-name" class="text-xs font-semibold text-slate-800"></div>
-              <div id="user-email" class="text-[11px] text-slate-500"></div>
+              <div id="user-name" class="text-xs font-bold text-slate-800"></div>
+              <div id="user-email" class="text-[11px] text-sky-800/80"></div>
             </div>
-            <button type="button" onclick="logoutUser()" class="text-xs text-slate-500 hover:text-red-600 px-2 py-1 whitespace-nowrap">ထွက်မည်</button>
+            <button type="button" onclick="logoutUser()" class="text-xs font-semibold text-slate-600 hover:text-rose-600 px-2 py-1 whitespace-nowrap">ထွက်မည်</button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Mobile Nav -->
-    <div id="mobile-nav" class="md:hidden flex border-t border-slate-100 bg-white px-2 py-1.5 gap-1 overflow-x-auto">
-      <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2 rounded bg-indigo-50 text-indigo-700 font-medium">Templates</button>
-      <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2 rounded text-slate-600 font-medium">My Links</button>
-      <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Admin Info</button>
-      <button type="button" id="mnav-approve" onclick="switchTab('approve')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Approve (<span id="mpending-approve-badge">0</span>)</button>
-      <button type="button" id="mnav-manage-templates" onclick="switchTab('manage-templates')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Upload/Edit</button>
+    <div id="mobile-nav" class="md:hidden flex border-t border-white/60 bg-[#e3f1fc] px-2 py-2 gap-1.5 overflow-x-auto">
+      <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl neu-tab-active">Templates</button>
+      <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">My Links</button>
+      <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Admin Info</button>
+      <button type="button" id="mnav-approve" onclick="switchTab('approve')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Approve (<span id="mpending-approve-badge">0</span>)</button>
+      <button type="button" id="mnav-manage-templates" onclick="switchTab('manage-templates')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Upload/Edit</button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
 
     <!-- TAB 1: TEMPLATE GALLERY -->
-    <section id="tab-gallery" class="space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">အသင့်သုံး Template များ</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
+    <section id="tab-gallery" class="space-y-6">
+      <div class="neu-card p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-sky-800 neu-inset mb-1">
+            <span>☁️ Skyblue Edition</span>
+            <span>•</span>
+            <span>No-Code Customizer</span>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900">အသင့်သုံး Template များ</h2>
+          <p class="text-sm text-slate-600">Code ရေးစရာမလိုဘဲ စာသား၊ ဓာတ်ပုံနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
         </div>
-        <button type="button" id="btn-gallery-owner" onclick="switchTab('manage-templates')" class="hidden self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        <button type="button" id="btn-gallery-owner" onclick="switchTab('manage-templates')" class="hidden self-start sm:self-auto neu-btn-sky text-sm font-bold px-5 py-2.5 rounded-2xl">
           + Owner Template တင်ရန်
         </button>
       </div>
 
       <!-- Category Tabs Bar -->
-      <div id="gallery-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      <div id="gallery-category-tabs" class="flex items-center gap-2.5 overflow-x-auto py-1 px-0.5"></div>
 
-      <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
     </section>
 
     <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
-    <section id="tab-editor" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <section id="tab-editor" class="hidden space-y-5">
+      <div class="neu-card p-4 sm:p-5 rounded-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 flex-1">
-          <button type="button" onclick="goBackFromEditor()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition shrink-0">
+          <button type="button" onclick="goBackFromEditor()" class="neu-btn inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-slate-800 rounded-xl shrink-0">
             ← Back
           </button>
-          <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - My Shop Bio Link)"
-            class="w-full sm:w-64 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <span id="editing-template-label" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Template မရွေးရသေးပါ</span>
-          <span id="editing-template-price" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">-</span>
+          <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
+            class="neu-input w-full sm:w-64 px-4 py-2 text-sm rounded-xl" />
+          <span id="editing-template-label" class="text-xs font-bold text-sky-800 neu-pill px-3 py-1.5 rounded-xl">Template မရွေးရသေးပါ</span>
+          <span id="editing-template-price" class="text-xs font-extrabold text-emerald-700 neu-pill px-3 py-1.5 rounded-xl">-</span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="resetToOriginal()" class="px-3.5 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="resetToOriginal()" class="neu-btn px-4 py-2 text-sm font-semibold text-slate-700 rounded-xl">
             မူလအတိုင်း ပြန်ထားမည်
           </button>
-          <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
+          <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="neu-btn-sky px-5 py-2 text-sm font-bold rounded-xl">
             🔗 Link ထုတ်မည်
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[70vh]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[70vh]">
         <!-- Visual Form Editor -->
-        <div id="editor-sidebar" class="lg:col-span-5 bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm">
-          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div id="editor-sidebar" class="lg:col-span-5 neu-card rounded-3xl overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-white/70 flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-bold text-slate-800">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
-              <p class="text-[11px] text-slate-500">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
+              <h3 class="text-sm font-extrabold text-slate-900">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
+              <p class="text-[11px] text-slate-600">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
             </div>
-            <span class="px-2 py-0.5 text-[11px] font-medium bg-emerald-100 text-emerald-700 rounded-full">Easy Edit</span>
+            <span class="px-2.5 py-1 text-[11px] font-bold text-sky-800 neu-pill rounded-full">Easy Edit</span>
           </div>
 
           <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]"></div>
         </div>
 
         <!-- Live Preview / Direct Interactive Editor -->
-        <div id="editor-preview-col" class="lg:col-span-7 bg-white rounded-xl overflow-hidden flex flex-col border border-slate-200 shadow-sm min-h-[500px]">
-          <div class="px-4 py-3 bg-slate-100 text-slate-600 text-xs font-medium flex items-center justify-between border-b border-slate-200">
+        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[500px]">
+          <div class="px-5 py-3.5 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70">
             <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
-            <button type="button" onclick="openPreviewNewTab()" class="text-indigo-600 hover:underline font-medium">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
+            <button type="button" onclick="openPreviewNewTab()" class="text-sky-700 hover:underline font-bold">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
           </div>
           <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
         </div>
@@ -203,35 +298,35 @@
     </section>
 
     <!-- TAB 3: USER SAVED LINKS (SPLIT INTO APPROVED / PENDING / REJECTED) -->
-    <section id="tab-mylinks" class="hidden space-y-5">
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
-        <p id="mylinks-subtitle" class="text-sm text-slate-500 mt-1">
-          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
+    <section id="tab-mylinks" class="hidden space-y-6">
+      <div class="neu-card p-6 rounded-3xl">
+        <h2 class="text-lg font-extrabold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
+        <p id="mylinks-subtitle" class="text-sm text-slate-600 mt-1">
+          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-bold text-emerald-700">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
         </p>
       </div>
 
       <!-- Status Filter Tabs for User My Links -->
-      <div id="mylinks-status-tabs" class="flex flex-wrap items-center gap-2">
-        <button type="button" id="mylinks-subtab-approved" onclick="setMyLinksSubTab('approved')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5">
+      <div id="mylinks-status-tabs" class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="mylinks-subtab-approved" onclick="setMyLinksSubTab('approved')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn-sky transition flex items-center gap-1.5">
           <span>✅ Approved</span>
-          <span id="mylinks-count-approved" class="px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white">0</span>
+          <span id="mylinks-count-approved" class="px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white">0</span>
         </button>
-        <button type="button" id="mylinks-subtab-pending" onclick="setMyLinksSubTab('pending')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+        <button type="button" id="mylinks-subtab-pending" onclick="setMyLinksSubTab('pending')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
           <span>⏳ Pending</span>
-          <span id="mylinks-count-pending" class="px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800">0</span>
+          <span id="mylinks-count-pending" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900">0</span>
         </button>
-        <button type="button" id="mylinks-subtab-rejected" onclick="setMyLinksSubTab('rejected')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+        <button type="button" id="mylinks-subtab-rejected" onclick="setMyLinksSubTab('rejected')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
           <span>❌ Rejected</span>
-          <span id="mylinks-count-rejected" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700">0</span>
+          <span id="mylinks-count-rejected" class="px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800">0</span>
         </button>
       </div>
 
-      <div id="mylinks-requires-login" class="hidden bg-white p-10 rounded-xl border border-slate-200 text-center space-y-4">
+      <div id="mylinks-requires-login" class="hidden neu-card p-10 rounded-3xl text-center space-y-4">
         <div class="text-3xl">🔐</div>
-        <h3 class="text-base font-bold text-slate-800">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
-        <p class="text-sm text-slate-500 max-w-md mx-auto">ကိုယ်တိုင် Edit ထားသော Link များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ရယူရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
-        <button type="button" onclick="loginWithGoogle()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg">
+        <h3 class="text-base font-extrabold text-slate-900">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
+        <p class="text-sm text-slate-600 max-w-md mx-auto">ကိုယ်တိုင် Edit ထားသော Link များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ရယူရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
+        <button type="button" onclick="loginWithGoogle()" class="neu-btn-sky text-sm font-bold px-6 py-2.5 rounded-2xl">
           Gmail ဖြင့် Login ဝင်မည်
         </button>
       </div>
@@ -239,32 +334,32 @@
       <div id="mylinks-list" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS (ADMIN NOTE & ANNOUNCEMENT PLACED AT TOP) -->
+    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS -->
     <section id="tab-admininfo" class="hidden space-y-6">
       <!-- TOP PRIORITY: ADMIN PAPER NOTE & ANNOUNCEMENT -->
       <div id="admin-paper-wrapper" class="max-w-4xl mx-auto">
-        <div class="paper-sheet rounded-2xl border border-amber-200/90 overflow-hidden relative">
-          <div class="px-5 sm:px-8 py-3.5 bg-amber-100/60 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="paper-sheet rounded-3xl overflow-hidden relative">
+          <div class="px-5 sm:px-8 py-3.5 bg-sky-100/80 border-b border-sky-200/80 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-base">📌</span>
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Admin Note & Announcement</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Admin Note & Announcement</span>
             </div>
-            <span id="admin-note-updated-label" class="text-[11px] text-amber-800/80 font-medium"></span>
+            <span id="admin-note-updated-label" class="text-[11px] text-sky-800 font-semibold"></span>
           </div>
 
           <!-- Editable Paper View (Owner Only) -->
           <div id="admin-paper-editor-view" class="hidden pl-14 pr-5 sm:pr-8 py-5 space-y-3">
             <div>
               <input id="admin-note-title-input" type="text" placeholder="ခေါင်းစဉ်ရေးရန် (ဥပမာ - အသိပေးကြေညာချက်)"
-                class="w-full bg-transparent border-b border-dashed border-amber-300 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-900 py-1.5 placeholder:text-slate-400" />
+                class="w-full bg-transparent border-b border-dashed border-sky-300 focus:border-sky-600 focus:outline-none text-base font-extrabold text-slate-900 py-1.5 placeholder:text-slate-400" />
             </div>
             <div>
               <textarea id="admin-note-content-input" rows="6" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စွာ ရေးသားနိုင်ပါသည်..."
                 class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
             </div>
-            <div class="pt-2 flex items-center justify-between gap-3 border-t border-amber-200/60">
-              <span class="text-[11px] text-amber-800">💡 ရေးပြီးပါက Save နှိပ်လိုက်လျှင် User များအားလုံး ဤစာရွက်ကို ဖတ်ရှုနိုင်ပါမည်။</span>
-              <button type="button" onclick="saveAdminNote()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-xs transition shrink-0">
+            <div class="pt-2 flex items-center justify-between gap-3 border-t border-sky-200/60">
+              <span class="text-[11px] text-sky-800 font-medium">💡 ရေးပြီးပါက Save နှိပ်လိုက်လျှင် User များအားလုံး ဤစာရွက်ကို ဖတ်ရှုနိုင်ပါမည်။</span>
+              <button type="button" onclick="saveAdminNote()" class="neu-btn-sky px-4 py-2 text-xs font-bold rounded-xl shrink-0">
                 💾 စာရွက်သိမ်းမည်
               </button>
             </div>
@@ -272,37 +367,37 @@
 
           <!-- Read-Only Paper View (Regular Users) -->
           <div id="admin-paper-reader-view" class="pl-14 pr-5 sm:pr-8 py-6">
-            <h3 id="admin-note-title-display" class="text-base font-bold text-slate-900 mb-2"></h3>
+            <h3 id="admin-note-title-display" class="text-base font-extrabold text-slate-900 mb-2"></h3>
             <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
           </div>
         </div>
       </div>
 
       <!-- OWNER ONLY: EDIT BRAND LOGO & ADMIN SOCIAL LINKS -->
-      <div id="admin-social-editor-card" class="hidden bg-white p-6 rounded-xl border-2 border-indigo-200 shadow-sm space-y-5">
-        <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div id="admin-social-editor-card" class="hidden neu-card p-6 rounded-3xl space-y-5">
+        <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">👑 Brand Logo & Admin Social Links ပြင်ဆင်ရန်</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Website ထိပ်ဆုံးမှ E Logo နေရာတွင် ကိုယ်ပိုင် Logo ပုံ Upload တင်နိုင်ပြီး Social Link များကို ပြင်ဆင်နိုင်ပါသည်။</p>
+            <h2 class="text-lg font-extrabold text-slate-900">👑 Brand Logo & Admin Social Links ပြင်ဆင်ရန်</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Website ထိပ်ဆုံးမှ E Logo နေရာတွင် ကိုယ်ပိုင် Logo ပုံ Upload တင်နိုင်ပြီး Social Link များကို ပြင်ဆင်နိုင်ပါသည်။</p>
           </div>
-          <span class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full self-start sm:self-auto">Admin Edit Mode</span>
+          <span class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full self-start sm:self-auto">Admin Edit Mode</span>
         </div>
 
         <!-- Brand Logo Upload Row -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="p-4 rounded-2xl neu-inset flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div id="admin-logo-settings-preview" class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-slate-200 shrink-0">E</div>
+            <div id="admin-logo-settings-preview" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-xl overflow-hidden border border-white shrink-0">E</div>
             <div>
-              <div class="text-sm font-bold text-slate-800">Website Brand Logo (E Logo နေရာ)</div>
-              <div class="text-xs text-slate-500">စတုရန်းပုံ (Square PNG/JPG) တင်ပါက အလှဆုံးဖြစ်ပါမည်</div>
+              <div class="text-sm font-bold text-slate-900">Website Brand Logo (E Logo နေရာ)</div>
+              <div class="text-xs text-slate-600">စတုရန်းပုံ (Square PNG/JPG) တင်ပါက အလှဆုံးဖြစ်ပါမည်</div>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            <label class="cursor-pointer px-4 py-2 rounded-xl neu-btn-sky text-xs font-bold">
               📷 Logo ပုံ Upload တင်မည်
               <input type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
             </label>
-            <button type="button" id="btn-reset-brand-logo" onclick="resetBrandLogo()" class="hidden px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+            <button type="button" id="btn-reset-brand-logo" onclick="resetBrandLogo()" class="hidden px-3.5 py-2 rounded-xl neu-btn text-slate-700 text-xs font-bold">
               မူလ E ပြန်ထားမည်
             </button>
           </div>
@@ -310,46 +405,46 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">✈️ Telegram Account URL</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">✈️ Telegram Account URL</label>
             <input id="admin-tg-acc" type="url" placeholder="https://t.me/username"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">📢 Telegram Channel URL</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">📢 Telegram Channel URL</label>
             <input id="admin-tg-channel" type="url" placeholder="https://t.me/channelname"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">🤖 Telegram Bot URL</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">🤖 Telegram Bot URL</label>
             <input id="admin-tg-bot" type="url" placeholder="https://t.me/epostcardmmbot"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">🎵 TikTok Profile URL</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">🎵 TikTok Profile URL</label>
             <input id="admin-tiktok" type="url" placeholder="https://www.tiktok.com/@username"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <span class="text-xs text-slate-500">💡 Link များကို <code class="bg-slate-100 px-1.5 py-0.5 rounded">https://...</code> ဖြင့် ထည့်သွင်းပါက နှိပ်လိုက်သည်နှင့် သက်ဆိုင်ရာ App ထဲသို့ တန်းရောက်သွားပါမည်။</span>
-          <button type="button" onclick="saveAdminSocialInfo()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition shrink-0">
+          <span class="text-xs text-slate-600">💡 Link များကို <code class="bg-white/70 px-1.5 py-0.5 rounded">https://...</code> ဖြင့် ထည့်သွင်းပါက နှိပ်လိုက်သည်နှင့် သက်ဆိုင်ရာ App ထဲသို့ တန်းရောက်သွားပါမည်။</span>
+          <button type="button" onclick="saveAdminSocialInfo()" class="neu-btn-sky px-5 py-2.5 text-xs font-bold rounded-xl shrink-0">
             💾 Admin Info သိမ်းဆည်းမည်
           </button>
         </div>
       </div>
 
       <!-- PUBLIC VIEW: OFFICIAL CHANNELS -->
-      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div class="flex items-center gap-3">
-            <div id="admininfo-card-logo" class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl overflow-hidden shrink-0">E</div>
+      <div class="neu-card p-6 rounded-3xl space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/70 pb-4">
+          <div class="flex items-center gap-3.5">
+            <div id="admininfo-card-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-xl overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff]">E</div>
             <div>
-              <h2 class="text-lg font-bold text-slate-900">Epostcard MM • Admin Info & Official Channels</h2>
-              <p class="text-sm text-slate-500 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok Channel များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</p>
+              <h2 class="text-lg font-extrabold text-slate-900">Epostcard MM • Admin Info & Official Channels</h2>
+              <p class="text-sm text-slate-600 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok Channel များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</p>
             </div>
           </div>
-          <span class="self-start sm:self-auto px-3 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+          <span class="self-start sm:self-auto px-3.5 py-1.5 text-xs font-bold text-sky-800 neu-pill rounded-full">
             Direct Contact
           </span>
         </div>
@@ -358,38 +453,38 @@
       </div>
     </section>
 
-    <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY — SPLIT INTO PENDING / APPROVED / REJECTED) -->
+    <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY) -->
     <section id="tab-approve" class="hidden space-y-6">
       <div id="approve-workspace" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="neu-card p-6 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">✅ Admin Approve & Payment Slips</h2>
-              <p class="text-xs text-slate-500 mt-0.5">User ပို့ထားသော Payment Screenshot နှင့် အချိန်များကို စစ်ဆေးပြီး Approve / Reject ပေးပါ။</p>
+              <h2 class="text-lg font-extrabold text-slate-900">✅ Admin Approve & Payment Slips</h2>
+              <p class="text-xs text-slate-600 mt-0.5">User ပို့ထားသော Payment Screenshot နှင့် အချိန်များကို စစ်ဆေးပြီး Approve / Reject ပေးပါ။</p>
             </div>
             <div class="flex items-center gap-2">
-              <span id="approve-summary-pill" class="px-3 py-1 text-xs font-bold bg-amber-100 text-amber-900 rounded-full">Pending: 0</span>
-              <span class="px-2.5 py-1 text-xs font-medium bg-sky-100 text-sky-800 rounded-full">Live Sync</span>
+              <span id="approve-summary-pill" class="px-3.5 py-1 text-xs font-bold bg-amber-100 text-amber-950 rounded-full neu-pill">Pending: 0</span>
+              <span class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full">Live Sync</span>
             </div>
           </div>
 
           <!-- Admin Approve Sub-Tabs: Pending / Approved / Rejected -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="approve-subtab-pending" onclick="setAdminApproveSubTab('pending')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="approve-subtab-pending" onclick="setAdminApproveSubTab('pending')" class="px-4 py-2 rounded-2xl text-xs font-bold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5">
               <span>⏳ Pending</span>
-              <span id="approve-count-pending" class="px-1.5 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950">0</span>
+              <span id="approve-count-pending" class="px-2 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950">0</span>
             </button>
-            <button type="button" id="approve-subtab-approved" onclick="setAdminApproveSubTab('approved')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5">
+            <button type="button" id="approve-subtab-approved" onclick="setAdminApproveSubTab('approved')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
               <span>✅ Approved</span>
-              <span id="approve-count-approved" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800">0</span>
+              <span id="approve-count-approved" class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-200 text-emerald-900">0</span>
             </button>
-            <button type="button" id="approve-subtab-rejected" onclick="setAdminApproveSubTab('rejected')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5">
+            <button type="button" id="approve-subtab-rejected" onclick="setAdminApproveSubTab('rejected')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
               <span>❌ Rejected</span>
-              <span id="approve-count-rejected" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700">0</span>
+              <span id="approve-count-rejected" class="px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800">0</span>
             </button>
           </div>
 
-          <div id="approval-queue-list" class="space-y-3"></div>
+          <div id="approval-queue-list" class="space-y-3.5"></div>
         </div>
       </div>
     </section>
@@ -398,16 +493,16 @@
     <section id="tab-manage-templates" class="hidden space-y-6">
       <div id="manage-templates-workspace" class="hidden space-y-6">
         <!-- Category Tabs Management Card -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="neu-card p-5 rounded-3xl space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-slate-900">🏷️ Template Category Tab များ စီမံရန်</h3>
-              <p class="text-xs text-slate-500">Templates စာမျက်နှာတွင် ပြသမည့် Category Tab အသစ်များ ထည့်သွင်းနိုင်ပါသည်။</p>
+              <h3 class="text-base font-extrabold text-slate-900">🏷️ Template Category Tab များ စီမံရန်</h3>
+              <p class="text-xs text-slate-600">Templates စာမျက်နှာတွင် ပြသမည့် Category Tab အသစ်များ ထည့်သွင်းနိုင်ပါသည်။</p>
             </div>
             <div class="flex items-center gap-2">
               <input id="new-category-input" type="text" placeholder="Tab အမည်သစ် (ဥပမာ - Anniversary, Birthday)"
-                class="w-60 sm:w-64 px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="button" onclick="addTemplateCategory()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shrink-0 transition">
+                class="neu-input w-60 sm:w-64 px-3.5 py-2 text-xs rounded-xl" />
+              <button type="button" onclick="addTemplateCategory()" class="neu-btn-sky px-4 py-2 text-xs font-bold rounded-xl shrink-0">
                 + Tab ထည့်မည်
               </button>
             </div>
@@ -417,69 +512,69 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Upload New Editable HTML Template -->
-          <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 self-start">
-            <div class="border-b border-slate-100 pb-3">
-              <h2 class="text-lg font-bold text-slate-900">📤 Template အသစ် Upload တင်ရန်</h2>
-              <p class="text-xs text-slate-500 mt-0.5">File Size ကြီးသော HTML များကိုလည်း Auto-Compress & Chunking စနစ်ဖြင့် တင်နိုင်ပါသည်။</p>
+          <div class="lg:col-span-5 neu-card p-6 rounded-3xl space-y-4 self-start">
+            <div class="border-b border-white/70 pb-3">
+              <h2 class="text-lg font-extrabold text-slate-900">📤 Template အသစ် Upload တင်ရန်</h2>
+              <p class="text-xs text-slate-600 mt-0.5">File Size ကြီးသော HTML များကိုလည်း Auto-Compress & Chunking စနစ်ဖြင့် တင်နိုင်ပါသည်။</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Template အမည်</label>
-                <input id="tpl-title" type="text" placeholder="ဥပမာ - Modern Business Bio Card"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
+                <input id="tpl-title" type="text" placeholder="ဥပမာ - Skyblue Love Letter"
+                  class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
                 <input id="tpl-price" type="number" min="0" step="500" placeholder="ဥပမာ - 3000" value="3000"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-semibold text-emerald-700" />
+                  class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
-              <select id="tpl-category-select" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
+              <select id="tpl-category-select" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl"></select>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
               <input id="tpl-desc" type="text" placeholder="လုပ်ငန်းသုံး Website / Bio Card Template..."
-                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Owner ထည့်ပေးထားမည့် Demo Link (URL)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Owner ထည့်ပေးထားမည့် Demo Link (URL)</label>
               <input id="tpl-demo-url" type="url" placeholder="ထည့်ထားပါက Template Preview တွင် ဤ Link ကို တိုက်ရိုက်ပြပါမည်"
-                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">HTML File Upload လုပ်ရန် (.html)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">HTML File Upload လုပ်ရန် (.html)</label>
               <input id="tpl-file-input" type="file" accept=".html,.htm" onchange="handleOwnerFileUpload(event)"
-                class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-600 file:text-white hover:file:bg-sky-700 cursor-pointer" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">HTML Source (Owner သာ မြင်ရပါမည်)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">HTML Source (Owner သာ မြင်ရပါမည်)</label>
               <textarea id="tpl-code" rows="5" placeholder="<!DOCTYPE html><html>...</html>"
-                class="code-area w-full p-3 text-xs border border-slate-300 rounded-lg"></textarea>
+                class="code-area neu-input w-full p-3 text-xs rounded-xl"></textarea>
             </div>
 
-            <button type="button" id="btn-upload-tpl" onclick="uploadOwnerTemplate()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-lg transition">
+            <button type="button" id="btn-upload-tpl" onclick="uploadOwnerTemplate()" class="w-full neu-btn-sky font-bold text-sm py-3 rounded-2xl">
               Template ကို Upload တင်မည်
             </button>
           </div>
 
           <!-- Manage & Edit Uploaded Templates -->
-          <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="lg:col-span-7 neu-card p-6 rounded-3xl space-y-4">
+            <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 class="text-lg font-bold text-slate-900">✏️ တင်ထားပြီးသော Template များ Edit / စီမံရန်</h2>
-                <p class="text-xs text-slate-500 mt-0.5">အမည်၊ Category Tab၊ ဈေးနှုန်း၊ Demo Link နှင့် HTML Source များကို ပြန်လည် Edit လုပ်နိုင်ပါသည်</p>
+                <h2 class="text-lg font-extrabold text-slate-900">✏️ တင်ထားပြီးသော Template များ Edit / စီမံရန်</h2>
+                <p class="text-xs text-slate-600 mt-0.5">အမည်၊ Category Tab၊ ဈေးနှုန်း၊ Demo Link နှင့် HTML Source များကို ပြန်လည် Edit လုပ်နိုင်ပါသည်</p>
               </div>
-              <span id="owner-templates-count" class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full self-start sm:self-auto">0 Templates</span>
+              <span id="owner-templates-count" class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full self-start sm:self-auto">0 Templates</span>
             </div>
-            <div id="owner-templates-list" class="divide-y divide-slate-100"></div>
+            <div id="owner-templates-list" class="divide-y divide-white/70"></div>
           </div>
         </div>
       </div>
@@ -487,50 +582,50 @@
 
   </main>
 
-  <!-- HIGH-RES QR CODE STUDIO MODAL WITH DIRECT INLINE TEXT EDITING -->
-  <div id="qr-studio-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto">
+  <!-- HIGH-RES QR CODE STUDIO MODAL WITH SKYBLUE NEUMORPHISM, COLOR PRESETS & QUICK PHRASES -->
+  <div id="qr-studio-modal" class="fixed inset-0 z-50 hidden bg-sky-950/55 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="bg-[#e3f1fc] w-full max-w-4xl rounded-3xl shadow-[12px_12px_28px_rgba(15,41,66,0.35)] border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold">📱 QR Code Generator & Custom Design Studio</h3>
-            <p class="text-xs text-slate-300 mt-0.5">QR ပေါ်က စာသားလေးတွေကို တိုက်ရိုက်နှိပ်ပြီး ဖျက်/ပြင်နိုင်ပါသည် • HD PNG Save</p>
+            <h3 class="text-base font-extrabold">📱 Skyblue QR Code Studio</h3>
+            <p class="text-xs text-sky-100 mt-0.5">QR ပေါ်က စာသားလေးတွေကို တိုက်ရိုက်နှိပ်ပြီး ဖျက်/ပြင်နိုင်ပါသည် • HD PNG Save</p>
           </div>
-          <button type="button" onclick="closeQrStudioModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
+          <button type="button" onclick="closeQrStudioModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
         </div>
 
         <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 max-h-[85vh] overflow-y-auto">
           <!-- Left Controls -->
           <div class="lg:col-span-7 space-y-4">
             <!-- Mode Switcher: Photo + QR (5) vs Classic QR (5) -->
-            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
-              <button type="button" id="qr-mode-photo-btn" onclick="setQrStudioMode('photo')" class="py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
+            <div class="grid grid-cols-2 gap-2 p-1.5 neu-inset rounded-2xl">
+              <button type="button" id="qr-mode-photo-btn" onclick="setQrStudioMode('photo')" class="py-2 px-3 rounded-xl text-xs font-bold neu-btn-sky transition">
                 🖼️ Photo + QR (၅ မျိုး)
               </button>
-              <button type="button" id="qr-mode-classic-btn" onclick="setQrStudioMode('classic')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              <button type="button" id="qr-mode-classic-btn" onclick="setQrStudioMode('classic')" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-700 hover:text-sky-900 transition">
                 ⬛ ရိုးရိုး QR Design (၅ မျိုး)
               </button>
             </div>
 
             <!-- 5 Design Presets Selector -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Design ပုံစံ ရွေးချယ်ပါ (၅ မျိုး)</label>
+              <label class="block text-xs font-extrabold text-slate-800 mb-2">Design ပုံစံ ရွေးချယ်ပါ (၅ မျိုး)</label>
               <div id="qr-design-presets-grid" class="grid grid-cols-5 gap-2"></div>
             </div>
 
             <!-- Photo Mode Extra Inputs -->
-            <div id="qr-photo-controls" class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+            <div id="qr-photo-controls" class="p-4 rounded-2xl neu-card space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <div class="text-xs font-bold text-indigo-950">📸 ကြိုက်နှစ်သက်ရာ ပုံထည့်ရန်</div>
-                  <div class="text-[11px] text-indigo-700">ပုံ၏ မူလအချိုးအစား (Aspect Ratio) မပျက်ဘဲ အလှဆုံး ချိန်ညှိပေးပါမည်</div>
+                  <div class="text-xs font-extrabold text-slate-900">📸 ကြိုက်နှစ်သက်ရာ ပုံထည့်ရန်</div>
+                  <div class="text-[11px] text-slate-600">ပုံ၏ မူလအချိုးအစား (Aspect Ratio) မပျက်ဘဲ အလှဆုံး ချိန်ညှိပေးပါမည်</div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                  <label class="cursor-pointer px-3.5 py-1.5 rounded-xl neu-btn-sky text-xs font-bold shrink-0">
                     ပုံရွေးမည်
                     <input type="file" id="qr-photo-input" accept="image/*" class="hidden" onchange="handleQrPhotoUpload(event)" />
                   </label>
-                  <button type="button" id="btn-clear-qr-photo" onclick="clearQrPhoto()" class="hidden px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                  <button type="button" id="btn-clear-qr-photo" onclick="clearQrPhoto()" class="hidden px-3 py-1.5 rounded-xl neu-btn text-slate-700 text-xs font-bold">
                     ဖယ်မည်
                   </button>
                 </div>
@@ -538,42 +633,75 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ခေါင်းစဉ်စာသား (Title)</label>
-                  <input id="qr-title-input" type="text" oninput="syncQrTextFromSidebar('title', this.value)" placeholder="ဥပမာ - For You ✨"
-                    class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">ခေါင်းစဉ်စာသား (Title)</label>
+                  <input id="qr-title-input" type="text" oninput="syncQrTextFromSidebar('title', this.value)" placeholder="ဥပမာ - For You 💙"
+                    class="neu-input w-full px-3 py-1.5 text-xs rounded-xl" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">အောက်ခြေစာသား (Scan Text)</label>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">အောက်ခြေစာသား (Scan Text)</label>
                   <input id="qr-subtitle-input" type="text" oninput="syncQrTextFromSidebar('subtitle', this.value)" value="Scan here" placeholder="Scan here"
-                    class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    class="neu-input w-full px-3 py-1.5 text-xs rounded-xl" />
+                </div>
+              </div>
+
+              <!-- Quick Suggested Captions for Photo + QR -->
+              <div class="space-y-1.5 pt-1">
+                <div class="text-[11px] font-bold text-sky-800">💬 အဆင်သင့်သုံး စာသားလေးများ (တစ်ချက်နှိပ်၍ ထည့်ရန်)</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="applyQuickQrPhrase('မင်းအတွက် အမှတ်တရ 💙', 'Scan ဖတ်ကြည့်ပါ ✨')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">မင်းအတွက် အမှတ်တရ 💙</button>
+                  <button type="button" onclick="applyQuickQrPhrase('ချစ်ခြင်းများစွာဖြင့် 💌', 'Open Your Gift 🎁')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">ချစ်ခြင်းများစွာဖြင့် 💌</button>
+                  <button type="button" onclick="applyQuickQrPhrase('Happy Special Day 🎂', 'Scan Me ✨')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">Happy Special Day 🎂</button>
+                  <button type="button" onclick="applyQuickQrPhrase('For My Favorite Person ☁️', 'Tap or Scan 💙')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">For My Favorite Person ☁️</button>
                 </div>
               </div>
             </div>
 
-            <!-- Custom Colors & Transparent Background -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-              <div class="text-xs font-bold text-slate-800">🎨 အရောင်နှင့် Background စိတ်ကြိုက်ရွေးရန်</div>
+            <!-- Classic Mode Quick Captions -->
+            <div id="qr-classic-phrases-box" class="hidden p-3.5 rounded-2xl neu-card space-y-1.5">
+              <div class="text-[11px] font-bold text-sky-800">💬 အောက်ခြေစာသား ရွေးချယ်ရန် (တစ်ချက်နှိပ်ပါ)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyQuickClassicPhrase('SCAN ME ✨')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">SCAN ME ✨</button>
+                <button type="button" onclick="applyQuickClassicPhrase('ဖွင့်ကြည့်ပေးပါ 💙')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">ဖွင့်ကြည့်ပေးပါ 💙</button>
+                <button type="button" onclick="applyQuickClassicPhrase('FOR YOU 💌')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">FOR YOU 💌</button>
+                <button type="button" onclick="applyQuickClassicPhrase('OPEN E-POSTCARD')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">OPEN E-POSTCARD</button>
+              </div>
+            </div>
+
+            <!-- Custom Colors, Skyblue Theme Swatches & Transparent Background -->
+            <div class="p-4 rounded-2xl neu-card space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-extrabold text-slate-800">🎨 အရောင်နှင့် Background စိတ်ကြိုက်ရွေးရန်</div>
+                <!-- Skyblue & Matching Color Presets -->
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="applyQrColorPreset('#0369a1', '#e3f1fc')" title="Skyblue Classic" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0369a1 50%, #e3f1fc 50%);"></button>
+                  <button type="button" onclick="applyQrColorPreset('#0f2942', '#ffffff')" title="Deep Ocean & Snow" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0f2942 50%, #ffffff 50%);"></button>
+                  <button type="button" onclick="applyQrColorPreset('#0284c7', '#f0f9ff')" title="Bright Sky" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0284c7 50%, #f0f9ff 50%);"></button>
+                  <button type="button" onclick="applyQrColorPreset('#be185d', '#fdf2f8')" title="Rose Blush" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #be185d 50%, #fdf2f8 50%);"></button>
+                  <button type="button" onclick="applyQrColorPreset('#1e293b', '#f8fafc')" title="Midnight Slate" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #1e293b 50%, #f8fafc 50%);"></button>
+                </div>
+              </div>
+
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-center">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">QR & စာသား အရောင်</label>
-                  <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
-                    <input id="qr-fg-color" type="color" value="#1e1b4b" oninput="handleQrColorChange()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
-                    <span id="qr-fg-hex" class="text-xs font-mono text-slate-700">#1E1B4B</span>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">QR & စာသား အရောင်</label>
+                  <div class="flex items-center gap-2 neu-input px-2.5 py-1.5 rounded-xl">
+                    <input id="qr-fg-color" type="color" value="#0369a1" oninput="handleQrColorChange()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
+                    <span id="qr-fg-hex" class="text-xs font-mono font-bold text-slate-800">#0369A1</span>
                   </div>
                 </div>
 
                 <div id="qr-bg-color-wrap">
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Background အရောင်</label>
-                  <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
-                    <input id="qr-bg-color" type="color" value="#ffffff" oninput="handleQrColorChange()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
-                    <span id="qr-bg-hex" class="text-xs font-mono text-slate-700">#FFFFFF</span>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Background အရောင်</label>
+                  <div class="flex items-center gap-2 neu-input px-2.5 py-1.5 rounded-xl">
+                    <input id="qr-bg-color" type="color" value="#e3f1fc" oninput="handleQrColorChange()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
+                    <span id="qr-bg-hex" class="text-xs font-mono font-bold text-slate-800">#E3F1FC</span>
                   </div>
                 </div>
 
                 <div class="col-span-2 sm:col-span-1 pt-1 sm:pt-4">
                   <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input id="qr-transparent-bg" type="checkbox" onchange="renderQrStudioCanvas()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-                    <span class="text-xs font-bold text-slate-800">Transparent BG (အကြည်)</span>
+                    <input id="qr-transparent-bg" type="checkbox" onchange="renderQrStudioCanvas()" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
+                    <span class="text-xs font-extrabold text-slate-800">Transparent BG (အကြည်)</span>
                   </label>
                 </div>
               </div>
@@ -581,15 +709,15 @@
           </div>
 
           <!-- Right HD Live Preview & Save (With Direct Inline Editable Inputs Over Preview) -->
-          <div class="lg:col-span-5 flex flex-col items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="lg:col-span-5 flex flex-col items-center justify-between neu-card p-4 rounded-3xl space-y-3">
             <div class="w-full flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700">HD Live Preview</span>
-              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">✏️ စာသားပေါ်နှိပ်၍ ပြင်နိုင်သည်</span>
+              <span class="font-extrabold text-slate-800">HD Live Preview</span>
+              <span class="px-2.5 py-0.5 rounded-full neu-pill text-sky-800 font-bold">✏️ စာသားပေါ်နှိပ်၍ ပြင်နိုင်သည်</span>
             </div>
 
-            <div class="w-full flex-1 flex items-center justify-center checkerboard-bg rounded-xl p-3 border border-slate-200 overflow-hidden">
+            <div class="w-full flex-1 flex items-center justify-center checkerboard-bg rounded-2xl p-3 neu-inset overflow-hidden">
               <div id="qr-preview-stage" class="relative inline-block leading-none">
-                <canvas id="qr-studio-canvas" class="max-w-full max-h-[340px] w-auto h-auto rounded-lg shadow-md block"></canvas>
+                <canvas id="qr-studio-canvas" class="max-w-full max-h-[340px] w-auto h-auto rounded-xl shadow-md block"></canvas>
 
                 <!-- Inline Editable Title Input Positioned Directly Over Preview -->
                 <input id="qr-inline-title" type="text" placeholder="ခေါင်းစဉ်ရိုက်ပါ..."
@@ -603,7 +731,7 @@
               </div>
             </div>
 
-            <button type="button" onclick="downloadQrStudioPng()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+            <button type="button" onclick="downloadQrStudioPng()" class="w-full py-3 px-4 rounded-2xl neu-btn-sky text-sm font-extrabold flex items-center justify-center gap-2">
               <span>💾 HD QR ပုံကို Save လုပ်မည် (PNG)</span>
             </button>
           </div>
@@ -612,25 +740,25 @@
     </div>
   </div>
 
-  <!-- PROTECTED DEMO VIEWER MODAL (NO URL EXPOSED / NO LINK COPY) -->
-  <div id="demo-viewer-modal" oncontextmenu="return false;" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs select-none">
+  <!-- PROTECTED DEMO VIEWER MODAL -->
+  <div id="demo-viewer-modal" oncontextmenu="return false;" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm select-none">
     <div class="min-h-full flex items-center justify-center p-2 sm:p-4">
-      <div class="bg-white w-full max-w-4xl h-[88vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+      <div class="bg-[#e3f1fc] w-full max-w-4xl h-[88vh] rounded-3xl shadow-2xl border border-white/80 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-500 text-white rounded">LIVE DEMO</span>
-            <h3 id="demo-modal-title" class="text-sm font-bold truncate">Template Demo</h3>
+            <span class="px-2.5 py-0.5 text-[11px] font-extrabold bg-white text-sky-700 rounded-lg">LIVE DEMO</span>
+            <h3 id="demo-modal-title" class="text-sm font-extrabold truncate">Template Demo</h3>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="demo-modal-use-btn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            <button type="button" id="demo-modal-use-btn" class="px-4 py-1.5 rounded-xl bg-white text-sky-800 hover:bg-sky-50 text-xs font-extrabold transition shadow-xs">
               ရွေးချယ် & ပြင်မည်
             </button>
-            <button type="button" onclick="closeDemoModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">
+            <button type="button" onclick="closeDemoModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">
               ✕
             </button>
           </div>
         </div>
-        <div class="flex-1 bg-slate-100 relative overflow-hidden">
+        <div class="flex-1 bg-white relative overflow-hidden">
           <iframe id="demo-modal-iframe" class="w-full h-full border-0 bg-white"></iframe>
         </div>
       </div>
@@ -638,15 +766,15 @@
   </div>
 
   <!-- EDIT TEMPLATE INFO MODAL (OWNER ONLY) -->
-  <div id="edit-template-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+  <div id="edit-template-modal" class="fixed inset-0 z-50 hidden bg-sky-950/55 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="bg-[#e3f1fc] w-full max-w-lg rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold">✏️ Template အချက်အလက် ပြင်ဆင်ရန်</h3>
-            <p class="text-xs text-slate-300 mt-0.5">တင်ပြီးသား Template ၏ Info နှင့် HTML ကို ပြန်လည်ပြင်ဆင်ပါ</p>
+            <h3 class="text-base font-extrabold">✏️ Template အချက်အလက် ပြင်ဆင်ရန်</h3>
+            <p class="text-xs text-sky-100 mt-0.5">တင်ပြီးသား Template ၏ Info နှင့် HTML ကို ပြန်လည်ပြင်ဆင်ပါ</p>
           </div>
-          <button type="button" onclick="closeEditTemplateModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
+          <button type="button" onclick="closeEditTemplateModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
         </div>
 
         <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
@@ -654,46 +782,46 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Template အမည်</label>
-              <input id="edit-tpl-title" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
+              <input id="edit-tpl-title" type="text" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
-              <input id="edit-tpl-price" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-semibold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
+              <input id="edit-tpl-price" type="number" min="0" step="500" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
-            <select id="edit-tpl-category" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
+            <select id="edit-tpl-category" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl"></select>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
-            <input id="edit-tpl-desc" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
+            <input id="edit-tpl-desc" type="text" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Demo Link (URL)</label>
-            <input id="edit-tpl-demo-url" type="url" placeholder="ထည့်ထားပါက Template Preview တွင် ဤ Link ကို တိုက်ရိုက်ပြပါမည်" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Demo Link (URL)</label>
+            <input id="edit-tpl-demo-url" type="url" placeholder="ထည့်ထားပါက Template Preview တွင် ဤ Link ကို တိုက်ရိုက်ပြပါမည်" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-slate-700">HTML Source (ပြင်ဆင်လိုပါက ပြင်ပါ)</label>
-              <label class="cursor-pointer text-xs font-semibold text-indigo-600 hover:underline">
+              <label class="block text-xs font-bold text-slate-700">HTML Source (ပြင်ဆင်လိုပါက ပြင်ပါ)</label>
+              <label class="cursor-pointer text-xs font-bold text-sky-700 hover:underline">
                 📂 HTML File အသစ်အစားထိုးမည်
                 <input type="file" accept=".html,.htm" class="hidden" onchange="handleEditTemplateFileUpload(event)" />
               </label>
             </div>
-            <textarea id="edit-tpl-code" rows="6" class="code-area w-full p-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <textarea id="edit-tpl-code" rows="6" class="code-area neu-input w-full p-3 text-xs rounded-xl"></textarea>
           </div>
 
           <div class="pt-2 flex items-center gap-2.5">
-            <button type="button" onclick="closeEditTemplateModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            <button type="button" onclick="closeEditTemplateModal()" class="flex-1 py-2.5 px-4 rounded-2xl neu-btn text-slate-700 text-sm font-bold">
               မလုပ်တော့ပါ
             </button>
-            <button type="button" id="btn-save-edited-tpl" onclick="saveEditedOwnerTemplate()" class="flex-[2] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            <button type="button" id="btn-save-edited-tpl" onclick="saveEditedOwnerTemplate()" class="flex-[2] py-2.5 px-4 rounded-2xl neu-btn-sky text-sm font-extrabold">
               💾 ပြင်ဆင်မှုများ သိမ်းဆည်းမည်
             </button>
           </div>
@@ -703,104 +831,104 @@
   </div>
 
   <!-- PAYMENT & SCREENSHOT MODAL (FOR REGULAR USERS) -->
-  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-sky-950/55 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="bg-[#e3f1fc] w-full max-w-lg rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold">💳 ငွေပေးချေမှု အတည်ပြုရန်</h3>
-            <p class="text-xs text-slate-300 mt-0.5">ငွေလွှဲပြီး Payment Screenshot တင်ပေးပါ</p>
+            <h3 class="text-base font-extrabold">💳 ငွေပေးချေမှု အတည်ပြုရန်</h3>
+            <p class="text-xs text-sky-100 mt-0.5">ငွေလွှဲပြီး Payment Screenshot တင်ပေးပါ</p>
           </div>
-          <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">✕</button>
+          <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
         </div>
 
         <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+          <div class="p-4 rounded-2xl neu-card flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs text-indigo-700 font-medium">ထုတ်ယူမည့် Link ၏ ကျသင့်ငွေ</div>
-              <div id="pay-modal-title" class="text-sm font-bold text-slate-900 mt-0.5">My Bio Link</div>
+              <div class="text-xs text-sky-800 font-bold">ထုတ်ယူမည့် Link ၏ ကျသင့်ငွေ</div>
+              <div id="pay-modal-title" class="text-sm font-extrabold text-slate-900 mt-0.5">My Bio Link</div>
             </div>
             <div class="text-right">
-              <span id="pay-modal-price" class="inline-block px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-base shadow-xs">
+              <span id="pay-modal-price" class="inline-block px-3.5 py-1.5 rounded-xl neu-btn-sky font-extrabold text-base">
                 3,000 MMK
               </span>
             </div>
           </div>
 
           <div class="space-y-2.5">
-            <div class="text-xs font-bold text-slate-700">အောက်ပါ Account များသို့ ငွေလွှဲပေးပါ (Copy နှိပ်၍ ဖုန်းနံပါတ်ယူနိုင်ပါသည်)</div>
+            <div class="text-xs font-extrabold text-slate-800">အောက်ပါ Account များသို့ ငွေလွှဲပေးပါ (Copy နှိပ်၍ ဖုန်းနံပါတ်ယူနိုင်ပါသည်)</div>
 
             <!-- KPay -->
-            <div class="p-3 rounded-xl border border-blue-200 bg-blue-50/60 flex items-center justify-between gap-3">
+            <div class="p-3.5 rounded-2xl neu-card flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">KPay</div>
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">KPay</div>
                 <div>
-                  <div class="text-xs font-semibold text-blue-900">KBZPay (KPay)</div>
-                  <div class="text-sm font-bold text-slate-900 tracking-wide">09707721727</div>
+                  <div class="text-xs font-bold text-blue-900">KBZPay (KPay)</div>
+                  <div class="text-sm font-extrabold text-slate-900 tracking-wide">09707721727</div>
                   <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
                 </div>
               </div>
-              <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shrink-0">
+              <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0 shadow-xs">
                 📋 Copy
               </button>
             </div>
 
             <!-- Wave Pay -->
-            <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-3">
+            <div class="p-3.5 rounded-2xl neu-card flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">Wave</div>
+                <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">Wave</div>
                 <div>
-                  <div class="text-xs font-semibold text-amber-900">Wave Pay</div>
-                  <div class="text-sm font-bold text-slate-900 tracking-wide">09707721727</div>
+                  <div class="text-xs font-bold text-amber-900">Wave Pay</div>
+                  <div class="text-sm font-extrabold text-slate-900 tracking-wide">09707721727</div>
                   <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
                 </div>
               </div>
-              <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-semibold transition shrink-0">
+              <button type="button" onclick="copyPhoneNumber('09707721727', this)" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition shrink-0 shadow-xs">
                 📋 Copy
               </button>
             </div>
 
             <!-- AYA Pay -->
-            <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/60 flex items-center justify-between gap-3">
+            <div class="p-3.5 rounded-2xl neu-card flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AYA</div>
+                <div class="w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">AYA</div>
                 <div>
-                  <div class="text-xs font-semibold text-rose-900">AYA Pay</div>
-                  <div class="text-sm font-bold text-slate-900 tracking-wide">09691437097</div>
+                  <div class="text-xs font-bold text-rose-900">AYA Pay</div>
+                  <div class="text-sm font-extrabold text-slate-900 tracking-wide">09691437097</div>
                   <div class="text-xs text-slate-600">Kyi Khant Kyaw</div>
                 </div>
               </div>
-              <button type="button" onclick="copyPhoneNumber('09691437097', this)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shrink-0">
+              <button type="button" onclick="copyPhoneNumber('09691437097', this)" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0 shadow-xs">
                 📋 Copy
               </button>
             </div>
           </div>
 
           <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-700">Payment Screenshot ထည့်ရန် <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-extrabold text-slate-800">Payment Screenshot ထည့်ရန် <span class="text-rose-600">*</span></label>
 
             <div onclick="document.getElementById('payment-screenshot-input').click()"
-              class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50/30 rounded-xl p-4 text-center cursor-pointer transition">
+              class="neu-inset rounded-2xl p-4 text-center cursor-pointer hover:ring-2 hover:ring-sky-400 transition">
               <input id="payment-screenshot-input" type="file" accept="image/*" class="hidden" onchange="handlePaymentScreenshot(event)" />
 
               <div id="payment-upload-placeholder" class="space-y-1.5 py-2">
                 <div class="text-2xl">🧾</div>
-                <div class="text-sm font-semibold text-slate-700">Payment Screenshot ပုံရွေးရန် နှိပ်ပါ</div>
-                <div class="text-xs text-slate-500">ငွေလွှဲပြေစာ (Screenshot) ပုံကို ထည့်သွင်းပေးပါ</div>
+                <div class="text-sm font-bold text-slate-800">Payment Screenshot ပုံရွေးရန် နှိပ်ပါ</div>
+                <div class="text-xs text-slate-600">ငွေလွှဲပြေစာ (Screenshot) ပုံကို ထည့်သွင်းပေးပါ</div>
               </div>
 
               <div id="payment-preview-wrap" class="hidden space-y-2">
-                <img id="payment-preview-img" src="" alt="Payment Screenshot Preview" class="max-h-48 mx-auto rounded-lg border border-slate-200 shadow-xs object-contain" />
-                <div class="text-xs font-medium text-indigo-600">🔄 ပုံပြန်ပြောင်းလဲရန် နှိပ်ပါ</div>
+                <img id="payment-preview-img" src="" alt="Payment Screenshot Preview" class="max-h-48 mx-auto rounded-xl border border-white shadow-sm object-contain" />
+                <div class="text-xs font-bold text-sky-700">🔄 ပုံပြန်ပြောင်းလဲရန် နှိပ်ပါ</div>
               </div>
             </div>
           </div>
 
           <div class="pt-2 flex items-center gap-2.5">
-            <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 px-4 rounded-2xl neu-btn text-slate-700 text-sm font-bold">
               မလုပ်တော့ပါ
             </button>
-            <button type="button" id="btn-submit-payment" onclick="submitLinkWithPayment()" class="flex-[2] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+            <button type="button" id="btn-submit-payment" onclick="submitLinkWithPayment()" class="flex-[2] py-2.5 px-4 rounded-2xl neu-btn-sky text-sm font-extrabold">
               ✅ Admin ဆီပို့ပြီး Link ထုတ်မည်
             </button>
           </div>
@@ -810,31 +938,31 @@
   </div>
 
   <!-- INSTANT FREE LINK READY MODAL (FOR ADMIN / OWNER ACCOUNT) -->
-  <div id="instant-link-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs">
+  <div id="instant-link-modal" class="fixed inset-0 z-50 hidden bg-sky-950/55 backdrop-blur-sm">
     <div class="min-h-full flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+      <div class="bg-[#e3f1fc] w-full max-w-md rounded-3xl shadow-2xl border border-white/80 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-emerald-500 text-white flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold">👑 Admin Free Link အသင့်ဖြစ်ပါပြီ!</h3>
-            <p class="text-xs text-emerald-100 mt-0.5">ငွေချေစရာမလိုဘဲ Link ကို တိုက်ရိုက်အသုံးပြုနိုင်ပါပြီ</p>
+            <h3 class="text-base font-extrabold">👑 Admin Free Link အသင့်ဖြစ်ပါပြီ!</h3>
+            <p class="text-xs text-sky-100 mt-0.5">ငွေချေစရာမလိုဘဲ Link ကို တိုက်ရိုက်အသုံးပြုနိုင်ပါပြီ</p>
           </div>
-          <button type="button" onclick="closeInstantLinkModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm">✕</button>
+          <button type="button" onclick="closeInstantLinkModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
         </div>
         <div class="p-5 space-y-4">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div id="instant-link-title" class="text-sm font-bold text-slate-900">My Bio Link</div>
+          <div class="p-4 rounded-2xl neu-card space-y-2.5">
+            <div id="instant-link-title" class="text-sm font-extrabold text-slate-900">My Bio Link</div>
             <div class="flex items-center gap-2">
-              <input id="instant-link-url" type="text" readonly value="" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 font-medium" />
-              <button type="button" onclick="copyInstantLink()" class="px-3.5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shrink-0">
+              <input id="instant-link-url" type="text" readonly value="" class="neu-input flex-1 px-3 py-2 text-xs rounded-xl font-semibold" />
+              <button type="button" onclick="copyInstantLink()" class="px-3.5 py-2 text-xs font-bold neu-btn rounded-xl shrink-0">
                 📋 Copy
               </button>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="closeInstantLinkModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+            <button type="button" onclick="closeInstantLinkModal()" class="flex-1 py-2.5 px-4 rounded-2xl neu-btn text-slate-700 text-sm font-bold">
               ပိတ်မည်
             </button>
-            <a id="instant-link-open" href="#" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+            <a id="instant-link-open" href="#" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded-2xl neu-btn-sky text-sm font-extrabold">
               Link ဖွင့်ကြည့်မည် ↗
             </a>
           </div>
@@ -844,19 +972,19 @@
   </div>
 
   <!-- ADMIN PAYMENT SLIP PREVIEW MODAL -->
-  <div id="admin-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs">
+  <div id="admin-slip-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm">
     <div class="min-h-full flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
-          <div class="text-sm font-bold">🧾 Payment Screenshot စစ်ဆေးရန်</div>
-          <button type="button" onclick="closeAdminSlipModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs">✕</button>
+      <div class="bg-[#e3f1fc] w-full max-w-md rounded-3xl shadow-2xl border border-white/80 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <div class="text-sm font-extrabold">🧾 Payment Screenshot စစ်ဆေးရန်</div>
+          <button type="button" onclick="closeAdminSlipModal()" class="w-7 h-7 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-xs font-bold">✕</button>
         </div>
         <div class="p-4 space-y-3">
-          <div id="admin-slip-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1"></div>
-          <div class="bg-slate-100 rounded-xl p-2 flex items-center justify-center max-h-[60vh] overflow-auto">
-            <img id="admin-slip-img" src="" alt="Payment Slip" class="max-h-[55vh] w-auto rounded-lg object-contain" />
+          <div id="admin-slip-info" class="text-xs text-slate-700 neu-card p-3.5 rounded-2xl space-y-1"></div>
+          <div class="neu-inset rounded-2xl p-2 flex items-center justify-center max-h-[60vh] overflow-auto">
+            <img id="admin-slip-img" src="" alt="Payment Slip" class="max-h-[55vh] w-auto rounded-xl object-contain" />
           </div>
-          <div id="admin-slip-actions" class="flex items-center gap-2 pt-1"></div>
+          <div id="admin-slip-actions" class="flex items-center gap-2.5 pt-1"></div>
         </div>
       </div>
     </div>
@@ -866,7 +994,7 @@
   <div id="qr-hidden-matrix" class="hidden"></div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50 max-w-sm"></div>
+  <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm"></div>
 
   <script>
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
@@ -891,7 +1019,7 @@
       tiktok: "https://www.tiktok.com/@epostcardmm",
       brandLogoUrl: "",
       templateCategories: ["Love & Romantic", "Birthday", "Business & Bio"],
-      adminNoteTitle: "Epostcard MM မှ ကြိုဆိုပါတယ် ✨",
+      adminNoteTitle: "Epostcard MM မှ ကြိုဆိုပါတယ် ☁️💙",
       adminNoteContent: "Template များကို စိတ်ကြိုက်ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။\nငွေလွှဲပြီးပါက Payment Screenshot တင်ပေးလျှင် Admin မှ အမြန်ဆုံး Approve ပေးပါမည်။",
       adminNoteUpdatedAt: ""
     };
@@ -929,18 +1057,18 @@
     let myLinksSubTab = "approved";
     let adminApproveSubTab = "pending";
 
-    // QR Studio State
+    // QR Studio State (Skyblue Defaults)
     let qrStudioState = {
       url: "",
       fileName: "epostcard-qr",
       mode: "photo",
       designIdx: 0,
       photoImg: null,
-      titleText: "For You ✨",
-      subtitleText: "Scan here",
-      classicLabels: ["SCAN ME", "Scan here", "", "OPEN E-POSTCARD", ""],
-      fgColor: "#1e1b4b",
-      bgColor: "#ffffff",
+      titleText: "မင်းအတွက် အမှတ်တရ 💙",
+      subtitleText: "Scan ဖတ်ကြည့်ပါ ✨",
+      classicLabels: ["SCAN ME ✨", "Scan ဖတ်ကြည့်ပါ 💙", "", "OPEN E-POSTCARD", ""],
+      fgColor: "#0369a1",
+      bgColor: "#e3f1fc",
       transparentBg: false
     };
 
@@ -984,11 +1112,11 @@
         if (!el) return;
         if (logoUrl) {
           el.innerHTML = `<img src="${escapeAttr(logoUrl)}" alt="Logo" class="w-full h-full object-cover" />`;
-          el.classList.remove("bg-indigo-600", "text-white");
+          el.classList.remove("from-sky-400", "to-sky-600", "text-white");
           el.classList.add("bg-white");
         } else {
           el.textContent = "E";
-          el.classList.add("bg-indigo-600", "text-white");
+          el.classList.add("from-sky-400", "to-sky-600", "text-white");
           el.classList.remove("bg-white");
         }
       });
@@ -1054,14 +1182,14 @@
         const allCount = templates.length;
         let tabsHtml = `
           <button type="button" onclick="selectGalleryCategory('ALL')"
-            class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+            class="whitespace-nowrap px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 ${
               selectedGalleryCategory === "ALL"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                ? "neu-btn-sky"
+                : "neu-btn text-slate-700"
             }">
             <span>All Templates</span>
-            <span class="px-1.5 py-0.5 text-[11px] rounded-full ${
-              selectedGalleryCategory === "ALL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+            <span class="px-2 py-0.5 text-[11px] rounded-full ${
+              selectedGalleryCategory === "ALL" ? "bg-white/25 text-white" : "neu-inset text-sky-800"
             }">${allCount}</span>
           </button>
         `;
@@ -1071,14 +1199,14 @@
           const active = selectedGalleryCategory === cat;
           tabsHtml += `
             <button type="button" onclick="selectGalleryCategory('${escapeAttr(cat)}')"
-              class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+              class="whitespace-nowrap px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 ${
                 active
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  ? "neu-btn-sky"
+                  : "neu-btn text-slate-700"
               }">
               <span>${escapeHtml(cat)}</span>
-              <span class="px-1.5 py-0.5 text-[11px] rounded-full ${
-                active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+              <span class="px-2 py-0.5 text-[11px] rounded-full ${
+                active ? "bg-white/25 text-white" : "neu-inset text-sky-800"
               }">${count}</span>
             </button>
           `;
@@ -1089,12 +1217,12 @@
       const ownerCatList = document.getElementById("owner-categories-list");
       if (ownerCatList) {
         if (categories.length === 0) {
-          ownerCatList.innerHTML = `<span class="text-xs text-slate-400">Category Tab မရှိသေးပါ။ အပေါ်မှ အသစ်ထည့်နိုင်ပါသည်။</span>`;
+          ownerCatList.innerHTML = `<span class="text-xs text-slate-500">Category Tab မရှိသေးပါ။ အပေါ်မှ အသစ်ထည့်နိုင်ပါသည်။</span>`;
         } else {
           ownerCatList.innerHTML = categories.map(cat => `
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold neu-pill text-sky-900">
               <span>${escapeHtml(cat)}</span>
-              <button type="button" onclick="removeTemplateCategory('${escapeAttr(cat)}')" class="text-indigo-400 hover:text-red-600 font-bold ml-1" title="ဖျက်မည်">✕</button>
+              <button type="button" onclick="removeTemplateCategory('${escapeAttr(cat)}')" class="text-sky-500 hover:text-rose-600 font-extrabold ml-1" title="ဖျက်မည်">✕</button>
             </span>
           `).join("");
         }
@@ -1533,32 +1661,28 @@
             label: "Telegram Acc",
             desc: "Admin ထံ တိုက်ရိုက်စာပို့ရန်",
             url: normalizeUrl(adminSocialConfig.telegramAccount),
-            cardStyle: "border-sky-200 bg-sky-50/50 hover:bg-sky-50",
-            btnStyle: "bg-sky-500 hover:bg-sky-600 text-white",
+            btnStyle: "neu-btn-sky",
             icon: `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>`
           },
           {
             label: "Telegram Channel",
             desc: "Template အသစ်များ ကြည့်ရန်",
             url: normalizeUrl(adminSocialConfig.telegramChannel),
-            cardStyle: "border-blue-200 bg-blue-50/50 hover:bg-blue-50",
-            btnStyle: "bg-blue-600 hover:bg-blue-700 text-white",
+            btnStyle: "neu-btn-sky",
             icon: `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.03-1.99 1.27-5.62 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.06-.49-.83-.27-1.49-.42-1.43-.88.03-.24.37-.49 1.02-.75 3.98-1.73 6.64-2.87 7.97-3.43 3.8-1.58 4.59-1.85 5.1-1.86.11 0 .37.03.54.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg>`
           },
           {
             label: "Telegram Bot",
             desc: "Bot မှတဆင့် ဝန်ဆောင်မှုရယူရန်",
             url: normalizeUrl(adminSocialConfig.telegramBot),
-            cardStyle: "border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50",
-            btnStyle: "bg-indigo-600 hover:bg-indigo-700 text-white",
+            btnStyle: "neu-btn-sky",
             icon: `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 2v6M8 13h.01M16 13h.01M9 17h6"/></svg>`
           },
           {
             label: "TikTok",
             desc: "Sample Video များ ကြည့်ရှုရန်",
             url: normalizeUrl(adminSocialConfig.tiktok),
-            cardStyle: "border-slate-200 bg-slate-50/80 hover:bg-slate-100/80",
-            btnStyle: "bg-slate-900 hover:bg-slate-800 text-white",
+            btnStyle: "neu-btn text-slate-900",
             icon: `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
           }
         ].filter(i => i.url);
@@ -1568,12 +1692,12 @@
         } else {
           container.innerHTML = items.map(item => `
             <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer"
-              class="p-4 rounded-xl border transition flex flex-col justify-between gap-4 ${item.cardStyle}">
+              class="p-4 rounded-2xl neu-inset transition flex flex-col justify-between gap-4 hover:scale-[1.01]">
               <div class="space-y-1">
-                <div class="text-sm font-bold text-slate-900">${item.label}</div>
-                <div class="text-xs text-slate-500">${item.desc}</div>
+                <div class="text-sm font-extrabold text-slate-900">${item.label}</div>
+                <div class="text-xs text-slate-600">${item.desc}</div>
               </div>
-              <span class="inline-flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-lg text-xs font-bold shadow-xs transition ${item.btnStyle}">
+              <span class="inline-flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition ${item.btnStyle}">
                 ${item.icon}
                 <span>ဖွင့်ကြည့်မည် ↗</span>
               </span>
@@ -1726,7 +1850,7 @@
           }
         }
         if (!previewImage) {
-          previewImage = "https://ui-avatars.com/api/?name=" + encodeURIComponent(cleanTitle) + "&background=4f46e5&color=fff&size=512&bold=true";
+          previewImage = "https://ui-avatars.com/api/?name=" + encodeURIComponent(cleanTitle) + "&background=0284c7&color=fff&size=512&bold=true";
         }
 
         const setMeta = (attrName, attrValue, contentValue) => {
@@ -1770,14 +1894,14 @@
 
         const nav = document.getElementById("nav-" + id);
         if (nav) {
-          nav.classList.remove("bg-indigo-50", "text-indigo-700");
-          nav.classList.add("text-slate-600");
+          nav.classList.remove("neu-tab-active");
+          nav.classList.add("text-slate-700");
         }
 
         const mnav = document.getElementById("mnav-" + id);
         if (mnav) {
-          mnav.classList.remove("bg-indigo-50", "text-indigo-700");
-          mnav.classList.add("text-slate-600");
+          mnav.classList.remove("neu-tab-active");
+          mnav.classList.add("text-slate-700");
         }
       });
 
@@ -1790,14 +1914,14 @@
 
       const activeNav = document.getElementById("nav-" + navHighlightTab);
       if (activeNav) {
-        activeNav.classList.add("bg-indigo-50", "text-indigo-700");
-        activeNav.classList.remove("text-slate-600");
+        activeNav.classList.add("neu-tab-active");
+        activeNav.classList.remove("text-slate-700");
       }
 
       const activeMnav = document.getElementById("mnav-" + navHighlightTab);
       if (activeMnav) {
-        activeMnav.classList.add("bg-indigo-50", "text-indigo-700");
-        activeMnav.classList.remove("text-slate-600");
+        activeMnav.classList.add("neu-tab-active");
+        activeMnav.classList.remove("text-slate-700");
       }
 
       renderAll();
@@ -1853,7 +1977,7 @@
         uid: "local-" + btoa(demoEmail).slice(0, 10),
         name: demoEmail.split("@")[0],
         email: demoEmail.trim(),
-        photo: "https://ui-avatars.com/api/?background=4f46e5&color=fff&name=" + encodeURIComponent(demoEmail[0])
+        photo: "https://ui-avatars.com/api/?background=0284c7&color=fff&name=" + encodeURIComponent(demoEmail[0])
       };
       saveLocal();
       if (!isOwnerUser() && ["approve", "manage-templates"].includes(currentTab)) switchTab("gallery");
@@ -1976,14 +2100,14 @@
         container.innerHTML = `
           <div class="p-6 text-center space-y-3">
             <div class="text-3xl">🎨</div>
-            <div class="text-sm font-bold text-slate-800">Template တစ်ခုကို အရင်ရွေးချယ်ပါ</div>
-            <p class="text-xs text-slate-500">Templates များ စာမျက်နှာသို့သွား၍ မိမိအသုံးပြုလိုသော Template ကို ရွေးချယ်ပြီး ပြင်ဆင်နိုင်ပါသည်။</p>
-            <button type="button" onclick="switchTab('gallery')" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+            <div class="text-sm font-extrabold text-slate-900">Template တစ်ခုကို အရင်ရွေးချယ်ပါ</div>
+            <p class="text-xs text-slate-600">Templates များ စာမျက်နှာသို့သွား၍ မိမိအသုံးပြုလိုသော Template ကို ရွေးချယ်ပြီး ပြင်ဆင်နိုင်ပါသည်။</p>
+            <button type="button" onclick="switchTab('gallery')" class="px-4 py-2 text-xs font-bold neu-btn-sky rounded-xl">
               Templates များ ကြည့်မည်
             </button>
           </div>
         `;
-        previewFrame.srcdoc = `<!DOCTYPE html><html lang="my"><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#64748b;text-align:center;padding:24px;"><div><div style="font-size:32px;margin-bottom:8px;">✨</div><div style="font-weight:600;color:#334155;">Template တစ်ခုကို အရင်ရွေးချယ်ပေးပါ</div></div></body></html>`;
+        previewFrame.srcdoc = `<!DOCTYPE html><html lang="my"><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#e3f1fc;color:#0f2942;text-align:center;padding:24px;"><div><div style="font-size:32px;margin-bottom:8px;">☁️</div><div style="font-weight:700;color:#0369a1;">Template တစ်ခုကို အရင်ရွေးချယ်ပေးပါ</div></div></body></html>`;
         return;
       }
 
@@ -2045,11 +2169,11 @@
       }
 
       const titleBlock = document.createElement("div");
-      titleBlock.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2";
+      titleBlock.className = "p-4 rounded-2xl neu-card space-y-2";
       titleBlock.innerHTML = `
-        <label class="block text-xs font-bold text-slate-700">Browser Tab & Social Preview ခေါင်းစဉ်</label>
+        <label class="block text-xs font-extrabold text-slate-800">Browser Tab & Social Preview ခေါင်းစဉ်</label>
         <input type="text" value="${escapeAttr(workingDoc.title || "")}"
-          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
       `;
       titleBlock.querySelector("input").addEventListener("input", (e) => {
         workingDoc.title = e.target.value;
@@ -2063,10 +2187,10 @@
 
       editableItems.forEach(({ el, label }) => {
         const block = document.createElement("div");
-        block.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5";
+        block.className = "p-4 rounded-2xl neu-card space-y-2.5";
 
         const header = document.createElement("div");
-        header.className = "text-xs font-bold text-slate-800";
+        header.className = "text-xs font-extrabold text-slate-800";
         header.textContent = label;
         block.appendChild(header);
 
@@ -2075,7 +2199,7 @@
           imgInput.type = "text";
           imgInput.placeholder = "ပုံ Link (URL) ထည့်ပါ";
           imgInput.value = el.getAttribute("src") || "";
-          imgInput.className = "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500";
+          imgInput.className = "neu-input w-full px-3.5 py-2 text-sm rounded-xl";
           imgInput.addEventListener("input", (e) => {
             el.setAttribute("src", e.target.value);
             syncWorkingDocToPreview();
@@ -2083,7 +2207,7 @@
           block.appendChild(imgInput);
 
           const fileLabel = document.createElement("label");
-          fileLabel.className = "inline-block cursor-pointer text-xs font-medium text-indigo-600 hover:underline";
+          fileLabel.className = "inline-block cursor-pointer text-xs font-bold text-sky-700 hover:underline";
           fileLabel.textContent = "📷 ဖုန်း/ကွန်ပျူတာထဲမှ ပုံရွေးမည် (Auto Compress)";
           const fileInput = document.createElement("input");
           fileInput.type = "file";
@@ -2107,7 +2231,7 @@
           else textInput.rows = 2;
           textInput.value = currentText;
           textInput.placeholder = "စာသားရိုက်ထည့်ပါ...";
-          textInput.className = "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500";
+          textInput.className = "neu-input w-full px-3.5 py-2 text-sm rounded-xl";
           textInput.addEventListener("input", (e) => {
             el.textContent = e.target.value;
             syncWorkingDocToPreview();
@@ -2117,12 +2241,12 @@
           if (el.tagName === "A") {
             const linkWrap = document.createElement("div");
             linkWrap.className = "space-y-1 pt-1";
-            linkWrap.innerHTML = `<label class="block text-[11px] font-medium text-slate-500">နှိပ်လျှင်သွားမည့် Link (URL / tel: / mailto:)</label>`;
+            linkWrap.innerHTML = `<label class="block text-[11px] font-bold text-slate-600">နှိပ်လျှင်သွားမည့် Link (URL / tel: / mailto:)</label>`;
             const hrefInput = document.createElement("input");
             hrefInput.type = "text";
             hrefInput.value = el.getAttribute("href") || "";
             hrefInput.placeholder = "https://...";
-            hrefInput.className = "w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500";
+            hrefInput.className = "neu-input w-full px-3 py-1.5 text-xs rounded-xl text-sky-800 font-semibold";
             hrefInput.addEventListener("input", (e) => {
               el.setAttribute("href", e.target.value);
               syncWorkingDocToPreview();
@@ -2186,40 +2310,30 @@
 
       if (!activeTemplate && !editingProjectId) {
         labelEl.textContent = "Template မရွေးရသေးပါ";
-        labelEl.className = "text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md";
         priceEl.textContent = "-";
-        priceEl.className = "text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md";
         reqBtn.disabled = true;
         reqBtn.textContent = "🔗 Link ထုတ်မည်";
-        reqBtn.className = "px-4 py-2 text-sm font-semibold text-white bg-slate-400 cursor-not-allowed rounded-lg transition";
         return;
       }
 
       reqBtn.disabled = false;
       const tplName = activeTemplate ? activeTemplate.title : "Template";
       labelEl.textContent = "Template: " + tplName;
-      labelEl.className = "text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md";
 
       if (editingProjectId) {
         const existing = userRequests.find(r => r.id === editingProjectId);
         const editInfo = getEditWindowStatus(existing);
         priceEl.textContent = "⏳ " + editInfo.remainingText;
-        priceEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md";
         reqBtn.textContent = "💾 Save";
-        reqBtn.className = "px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition";
         return;
       }
 
       if (isOwnerUser()) {
         priceEl.textContent = "👑 Admin Free (အခမဲ့)";
-        priceEl.className = "text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-md";
         reqBtn.textContent = "⚡ Free Link တန်းထုတ်မည်";
-        reqBtn.className = "px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition";
       } else {
         priceEl.textContent = "ဈေးနှုန်း: " + formatPriceMMK(activeTemplate.price);
-        priceEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md";
         reqBtn.textContent = "🔗 Link ထုတ်မည်";
-        reqBtn.className = "px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition";
       }
     }
 
@@ -2645,12 +2759,12 @@
       });
     }
 
-    // --- HIGH-RES QR CODE GENERATOR & STUDIO WITH DIRECT INLINE TEXT EDITING ---
+    // --- HIGH-RES QR CODE GENERATOR & STUDIO WITH SKYBLUE THEME & QUICK PHRASES ---
     function openQrStudioModal(linkUrl, titleText) {
       qrStudioState.url = linkUrl;
       qrStudioState.fileName = String(titleText || "epostcard-qr").trim() || "epostcard-qr";
-      qrStudioState.titleText = titleText || "For You ✨";
-      if (!qrStudioState.subtitleText) qrStudioState.subtitleText = "Scan here";
+      qrStudioState.titleText = titleText || "မင်းအတွက် အမှတ်တရ 💙";
+      if (!qrStudioState.subtitleText) qrStudioState.subtitleText = "Scan ဖတ်ကြည့်ပါ ✨";
 
       const titleInput = document.getElementById("qr-title-input");
       if (titleInput) titleInput.value = qrStudioState.titleText;
@@ -2678,6 +2792,46 @@
     function selectQrDesignPreset(idx) {
       qrStudioState.designIdx = idx;
       renderQrDesignPresetsGrid();
+      renderQrStudioCanvas();
+    }
+
+    function applyQuickQrPhrase(titleVal, subVal) {
+      qrStudioState.titleText = titleVal;
+      qrStudioState.subtitleText = subVal;
+      const titleInput = document.getElementById("qr-title-input");
+      const subInput = document.getElementById("qr-subtitle-input");
+      const inlineTitle = document.getElementById("qr-inline-title");
+      const inlineSub = document.getElementById("qr-inline-subtitle");
+      if (titleInput) titleInput.value = titleVal;
+      if (subInput) subInput.value = subVal;
+      if (inlineTitle) inlineTitle.value = titleVal;
+      if (inlineSub) inlineSub.value = subVal;
+      renderQrStudioCanvas();
+      showToast("စာသားလေး ထည့်သွင်းပြီးပါပြီ ✨");
+    }
+
+    function applyQuickClassicPhrase(textVal) {
+      let targetIdx = qrStudioState.designIdx;
+      if (targetIdx === 2 || targetIdx === 4) {
+        targetIdx = 0;
+        qrStudioState.designIdx = 0;
+        renderQrDesignPresetsGrid();
+      }
+      qrStudioState.classicLabels[targetIdx] = textVal;
+      const inlineSub = document.getElementById("qr-inline-subtitle");
+      if (inlineSub) inlineSub.value = textVal;
+      renderQrStudioCanvas();
+      showToast("စာသားလေး ပြောင်းလဲပြီးပါပြီ 💙");
+    }
+
+    function applyQrColorPreset(fgHex, bgHex) {
+      qrStudioState.fgColor = fgHex;
+      qrStudioState.bgColor = bgHex;
+      document.getElementById("qr-fg-color").value = fgHex;
+      document.getElementById("qr-bg-color").value = bgHex;
+      document.getElementById("qr-fg-hex").textContent = fgHex.toUpperCase();
+      document.getElementById("qr-bg-hex").textContent = bgHex.toUpperCase();
+      document.getElementById("qr-transparent-bg").checked = false;
       renderQrStudioCanvas();
     }
 
@@ -2715,16 +2869,19 @@
       const photoBtn = document.getElementById("qr-mode-photo-btn");
       const classicBtn = document.getElementById("qr-mode-classic-btn");
       const photoControls = document.getElementById("qr-photo-controls");
+      const classicPhrasesBox = document.getElementById("qr-classic-phrases-box");
       const isPhoto = qrStudioState.mode === "photo";
 
       if (isPhoto) {
-        photoBtn.className = "py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
-        classicBtn.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        photoBtn.className = "py-2 px-3 rounded-xl text-xs font-bold neu-btn-sky transition";
+        classicBtn.className = "py-2 px-3 rounded-xl text-xs font-bold text-slate-700 hover:text-sky-900 transition";
         photoControls.classList.remove("hidden");
+        if (classicPhrasesBox) classicPhrasesBox.classList.add("hidden");
       } else {
-        classicBtn.className = "py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
-        photoBtn.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        classicBtn.className = "py-2 px-3 rounded-xl text-xs font-bold neu-btn-sky transition";
+        photoBtn.className = "py-2 px-3 rounded-xl text-xs font-bold text-slate-700 hover:text-sky-900 transition";
         photoControls.classList.add("hidden");
+        if (classicPhrasesBox) classicPhrasesBox.classList.remove("hidden");
       }
     }
 
@@ -2736,10 +2893,10 @@
         const active = qrStudioState.designIdx === idx;
         return `
           <button type="button" onclick="selectQrDesignPreset(${idx})"
-            class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${
+            class="p-2.5 rounded-2xl text-center transition flex flex-col items-center justify-center gap-1 ${
               active
-                ? "border-indigo-600 bg-indigo-50 text-indigo-800 font-bold shadow-xs"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium"
+                ? "neu-tab-active"
+                : "neu-btn text-slate-700 font-semibold"
             }">
             <span class="text-base">${d.icon}</span>
             <span class="text-[10px] leading-tight">${d.name}</span>
@@ -2896,8 +3053,8 @@
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
 
-      const fg = document.getElementById("qr-fg-color").value || "#1e1b4b";
-      const bg = document.getElementById("qr-bg-color").value || "#ffffff";
+      const fg = document.getElementById("qr-fg-color").value || "#0369a1";
+      const bg = document.getElementById("qr-bg-color").value || "#e3f1fc";
       const transparent = document.getElementById("qr-transparent-bg").checked;
       const bgWrap = document.getElementById("qr-bg-color-wrap");
       if (bgWrap) bgWrap.style.opacity = transparent ? "0.45" : "1";
@@ -2966,7 +3123,7 @@
         if (qrStudioState.photoImg) {
           drawImageAspectCover(ctx, qrStudioState.photoImg, photoBox.x, photoBox.y, photoBox.w, photoBox.h);
         } else {
-          ctx.fillStyle = transparent ? "rgba(99,102,241,0.12)" : "#eef2ff";
+          ctx.fillStyle = transparent ? "rgba(2,132,199,0.12)" : "#d5e9fa";
           ctx.fillRect(photoBox.x, photoBox.y, photoBox.w, photoBox.h);
           drawFittedText(ctx, "📸 Your Photo Here", photoBox.x + photoBox.w / 2, photoBox.y + photoBox.h / 2, photoBox.w - 60, "700 44px Inter, 'Noto Sans Myanmar', sans-serif", fg);
         }
@@ -3008,7 +3165,6 @@
           ctx.fill();
         }
 
-        // Only draw canvas text when exporting PNG so live preview uses crisp inline editable inputs without double text
         if (forExport) {
           if (titleText.trim()) {
             drawFittedText(ctx, titleText.trim(), W / 2, titleY, W - 180, "800 56px Inter, 'Noto Sans Myanmar', sans-serif", fg);
@@ -3366,19 +3522,19 @@
       const rejectedTime = req.rejectedAtMs ? formatDateTime(req.rejectedAtMs) : (req.rejectedAt || "");
 
       document.getElementById("admin-slip-info").innerHTML = `
-        <div class="font-bold text-slate-900 text-sm">${escapeHtml(req.title)}</div>
+        <div class="font-extrabold text-slate-900 text-sm">${escapeHtml(req.title)}</div>
         <div>User: <strong>${escapeHtml(req.userEmail)}</strong></div>
         <div>ကျသင့်ငွေ: <strong class="text-emerald-700">${formatPriceMMK(req.price)}</strong></div>
         <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong></div>
         ${approvedTime ? `<div class="text-emerald-700">✅ Approve လုပ်ချိန်: <strong>${approvedTime}</strong></div>` : ""}
-        ${rejectedTime ? `<div class="text-red-700">❌ Reject လုပ်ချိန်: <strong>${rejectedTime}</strong></div>` : ""}
+        ${rejectedTime ? `<div class="text-rose-700">❌ Reject လုပ်ချိန်: <strong>${rejectedTime}</strong></div>` : ""}
       `;
       document.getElementById("admin-slip-img").src = req.paymentScreenshot;
       document.getElementById("admin-slip-actions").innerHTML = `
-        <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="flex-1 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">
+        <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="flex-1 py-2.5 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">
           ✅ Approve ပေးမည်
         </button>
-        <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="flex-1 py-2 text-xs font-bold bg-red-600 hover:bg-red-700 text-white rounded-lg">
+        <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="flex-1 py-2.5 text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">
           ❌ Reject လုပ်မည်
         </button>
       `;
@@ -3449,12 +3605,12 @@
 
       if (filteredTemplates.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white p-12 rounded-xl border border-dashed border-slate-300 text-center space-y-3">
-            <div class="text-4xl">📂</div>
-            <h3 class="text-base font-bold text-slate-800">${selectedGalleryCategory === "ALL" ? "Template များ မတင်ရသေးပါ" : `"${escapeHtml(selectedGalleryCategory)}" အောက်တွင် Template မရှိသေးပါ`}</h3>
-            <p class="text-sm text-slate-500 max-w-md mx-auto">အခြား Category Tab များကို နှိပ်၍ ကြည့်ရှုနိုင်ပါသည်။</p>
+          <div class="col-span-full neu-card p-12 rounded-3xl text-center space-y-3">
+            <div class="text-4xl">☁️</div>
+            <h3 class="text-base font-extrabold text-slate-900">${selectedGalleryCategory === "ALL" ? "Template များ မတင်ရသေးပါ" : `"${escapeHtml(selectedGalleryCategory)}" အောက်တွင် Template မရှိသေးပါ`}</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">အခြား Category Tab များကို နှိပ်၍ ကြည့်ရှုနိုင်ပါသည်။</p>
             ${adminMode ? `
-              <button type="button" onclick="switchTab('manage-templates')" class="mt-2 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+              <button type="button" onclick="switchTab('manage-templates')" class="mt-2 inline-flex items-center gap-1.5 neu-btn-sky text-xs font-bold px-5 py-2.5 rounded-2xl">
                 + Owner Template အသစ်တင်ရန်
               </button>
             ` : ""}
@@ -3468,32 +3624,30 @@
         const isFree = adminMode || Number(tpl.price || 0) <= 0;
         const catBadge = (tpl.category || "").trim();
         return `
-          <div oncontextmenu="return false;" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col select-none">
-            <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
+          <div oncontextmenu="return false;" class="neu-card rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
+            <div class="h-44 bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
               <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
               ${catBadge ? `
-                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/80 text-white backdrop-blur-xs shadow-xs">
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-sky-900/85 text-white backdrop-blur-xs shadow-xs">
                   ${escapeHtml(catBadge)}
                 </span>
               ` : ""}
-              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
+              <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${adminMode ? 'bg-amber-400 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${priceText}
               </span>
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
               <div>
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-bold text-slate-900 text-base">${escapeHtml(tpl.title)}</h3>
-                </div>
-                <p class="text-xs text-slate-500 mt-1">${escapeHtml(tpl.description || "အသင့်သုံး Template")}</p>
+                <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(tpl.title)}</h3>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(tpl.description || "အသင့်သုံး Template")}</p>
               </div>
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center gap-2.5 pt-2 border-t border-white/70">
                 <button type="button" onclick="openDemoModal('${tpl.id}')" oncontextmenu="return false;"
-                  class="flex-1 text-center py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition select-none">
+                  class="flex-1 text-center py-2.5 px-3 text-xs font-bold rounded-xl neu-btn select-none">
                   Demo ကြည့်မည်
                 </button>
                 <button type="button" onclick="useTemplate('${tpl.id}')"
-                  class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                  class="flex-1 py-2.5 px-3 text-xs font-extrabold rounded-xl neu-btn-sky">
                   ရွေးချယ် & ပြင်မည်
                 </button>
               </div>
@@ -3527,7 +3681,7 @@
       if (isOwnerUser()) {
         subtitle.innerHTML = `👑 <strong>Admin Account</strong> ဖြစ်သောကြောင့် ထုတ်ယူထားသော Link များအားလုံးကို Free ဖြင့် တစ်ခါတည်း အသုံးပြုနိုင်ပါသည်။`;
       } else {
-        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။`;
+        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-bold text-emerald-700">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။`;
       }
 
       if (!currentUser) {
@@ -3556,27 +3710,27 @@
         approved: {
           el: document.getElementById("mylinks-subtab-approved"),
           badge: document.getElementById("mylinks-count-approved"),
-          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5",
-          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
-          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800"
+          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold neu-btn-sky transition flex items-center gap-1.5",
+          activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-emerald-200 text-emerald-900"
         },
         pending: {
           el: document.getElementById("mylinks-subtab-pending"),
           badge: document.getElementById("mylinks-count-pending"),
-          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition flex items-center gap-1.5",
-          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
-          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800"
+          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
+          inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900"
         },
         rejected: {
           el: document.getElementById("mylinks-subtab-rejected"),
           badge: document.getElementById("mylinks-count-rejected"),
-          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-xs transition flex items-center gap-1.5",
-          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
-          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700"
+          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-rose-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800"
         }
       };
 
-      const inactiveBtnClass = "px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5";
+      const inactiveBtnClass = "px-4 py-2 rounded-2xl text-xs font-bold neu-btn text-slate-700 transition flex items-center gap-1.5";
       Object.keys(tabStyles).forEach(key => {
         const cfg = tabStyles[key];
         if (!cfg.el) return;
@@ -3601,7 +3755,7 @@
           : myLinksSubTab === "rejected"
           ? "Rejected ဖြစ်ထားသော Link မရှိပါ။"
           : "Pending စောင့်ဆိုင်းနေသော Link မရှိပါ။";
-        listBox.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">${emptyMsg}</div>`;
+        listBox.innerHTML = `<div class="neu-card p-8 rounded-3xl text-center text-sm text-slate-600">${emptyMsg}</div>`;
         return;
       }
 
@@ -3614,55 +3768,55 @@
         const submittedStr = item.createdAtMs ? formatDateTime(item.createdAtMs) : (item.createdAt || "-");
 
         return `
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="neu-card p-5 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-bold text-slate-900">${escapeHtml(item.title)}</h3>
-                <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${item.isAdminFree ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${priceBadge}</span>
+                <h3 class="font-extrabold text-slate-900">${escapeHtml(item.title)}</h3>
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-xl neu-pill ${item.isAdminFree ? 'text-amber-900' : 'text-sky-900'}">${priceBadge}</span>
                 ${isApproved
-                  ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">✅ Approved (အသုံးပြုနိုင်ပါပြီ)</span>`
+                  ? `<span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">✅ Approved (အသုံးပြုနိုင်ပါပြီ)</span>`
                   : isRejected
-                  ? `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-700">❌ Rejected</span>`
-                  : `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">⏳ ငွေလွှဲစစ်ဆေးနေသည်</span>`
+                  ? `<span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">❌ Rejected</span>`
+                  : `<span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">⏳ ငွေလွှဲစစ်ဆေးနေသည်</span>`
                 }
               </div>
 
-              <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div class="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>🕒 တင်ချိန်: ${submittedStr}</span>
-                ${isApproved && item.approvedAt ? `<span class="text-emerald-700 font-medium">• ✅ Approve ချိန်: ${item.approvedAt}</span>` : ""}
-                ${item.updatedAt ? `<span class="text-indigo-600 font-medium">• ✏️ ပြင်ဆင်ချိန်: ${item.updatedAt}</span>` : ""}
+                ${isApproved && item.approvedAt ? `<span class="text-emerald-700 font-bold">• ✅ Approve ချိန်: ${item.approvedAt}</span>` : ""}
+                ${item.updatedAt ? `<span class="text-sky-700 font-bold">• ✏️ ပြင်ဆင်ချိန်: ${item.updatedAt}</span>` : ""}
               </div>
 
               <div>
                 ${editInfo.canEdit
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">⏳ Edit ရန်: ${editInfo.remainingText}</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold neu-pill text-sky-800">⏳ Edit ရန်: ${editInfo.remainingText}</span>`
                   : editInfo.isPending
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">🕒 ${editInfo.remainingText}</span>`
-                  : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500">🔒 ${editInfo.remainingText}</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100/80 text-amber-900">🕒 ${editInfo.remainingText}</span>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold neu-inset text-slate-500">🔒 ${editInfo.remainingText}</span>`
                 }
               </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               ${editInfo.canEdit ? `
-                <button type="button" onclick="reopenSavedProjectInEditor('${item.id}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100">
+                <button type="button" onclick="reopenSavedProjectInEditor('${item.id}')" class="px-3.5 py-2 text-xs font-bold neu-btn text-sky-800 rounded-xl">
                   ✏️ Edit
                 </button>
               ` : ""}
 
               ${isApproved ? `
-                <input type="text" readonly value="${escapeAttr(linkUrl)}" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg w-40 sm:w-52 text-slate-700" />
-                <button type="button" onclick="copyLink('${escapeAttr(linkUrl)}')" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Copy</button>
-                <button type="button" onclick="openQrStudioModal('${escapeAttr(linkUrl)}', '${escapeAttr(item.title)}')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">📱 QR ထုတ်မည်</button>
-                <a href="${escapeAttr(linkUrl)}" target="_blank" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Link ဖွင့်မည် ↗</a>
+                <input type="text" readonly value="${escapeAttr(linkUrl)}" class="neu-input px-3 py-2 text-xs rounded-xl w-40 sm:w-52 font-medium" />
+                <button type="button" onclick="copyLink('${escapeAttr(linkUrl)}')" class="px-3.5 py-2 text-xs font-bold neu-btn rounded-xl">Copy</button>
+                <button type="button" onclick="openQrStudioModal('${escapeAttr(linkUrl)}', '${escapeAttr(item.title)}')" class="px-3.5 py-2 text-xs font-extrabold neu-btn-sky rounded-xl">📱 QR ထုတ်မည်</button>
+                <a href="${escapeAttr(linkUrl)}" target="_blank" class="px-3.5 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs">Link ဖွင့်မည် ↗</a>
               ` : isRejected ? `
-                <span class="text-xs text-red-500 italic">ငွေလွှဲအချက်အလက် မကိုက်ညီပါ</span>
+                <span class="text-xs text-rose-600 font-semibold italic">ငွေလွှဲအချက်အလက် မကိုက်ညီပါ</span>
               ` : `
-                <span class="text-xs text-slate-400 italic">Admin မှ Payment စစ်ပြီး Approve ပေးပါမည်</span>
+                <span class="text-xs text-slate-500 italic">Admin မှ Payment စစ်ပြီး Approve ပေးပါမည်</span>
               `}
 
               ${isOwnerUser() ? `
-                <button type="button" onclick="deleteSavedProject('${item.id}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
+                <button type="button" onclick="deleteSavedProject('${item.id}')" class="px-3 py-2 text-xs font-bold text-rose-600 neu-btn rounded-xl">
                   ဖျက်မည်
                 </button>
               ` : ""}
@@ -3679,26 +3833,26 @@
       if (countEl) countEl.textContent = `${templates.length} Templates`;
 
       if (templates.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-400 py-8 text-center">Template များ မတင်ရသေးပါ။ ဘယ်ဘက်မှ Upload တင်နိုင်ပါသည်။</div>`;
+        list.innerHTML = `<div class="text-xs text-slate-500 py-8 text-center">Template များ မတင်ရသေးပါ။ ဘယ်ဘက်မှ Upload တင်နိုင်ပါသည်။</div>`;
         return;
       }
       list.innerHTML = templates.map(tpl => `
         <div class="py-3.5 flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-0.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-bold text-slate-800">${escapeHtml(tpl.title)}</span>
-              ${tpl.category ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-slate-900 text-white">${escapeHtml(tpl.category)}</span>` : ""}
-              <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${formatPriceMMK(tpl.price)}</span>
-              ${tpl.isChunked ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-indigo-50 text-indigo-700">📦 Large File (${tpl.chunkCount} chunks)</span>` : ""}
+              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(tpl.title)}</span>
+              ${tpl.category ? `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-lg bg-sky-700 text-white">${escapeHtml(tpl.category)}</span>` : ""}
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-lg neu-pill text-emerald-700">${formatPriceMMK(tpl.price)}</span>
+              ${tpl.isChunked ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-lg neu-inset text-sky-800">📦 Large File (${tpl.chunkCount} chunks)</span>` : ""}
             </div>
             <div class="text-xs text-slate-600">${escapeHtml(tpl.description || "အကြောင်းအရာ အကျဉ်း မထည့်ရသေးပါ")}</div>
-            <div class="text-[11px] text-slate-400">${escapeHtml(tpl.demoUrl || "Auto Demo Link")}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(tpl.demoUrl || "Auto Demo Link")}</div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openEditTemplateModal('${tpl.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200">
+            <button type="button" onclick="openEditTemplateModal('${tpl.id}')" class="px-3.5 py-2 text-xs font-bold text-sky-800 neu-btn rounded-xl">
               ✏️ Edit လုပ်မည်
             </button>
-            <button type="button" onclick="deleteOwnerTemplate('${tpl.id}')" class="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">
+            <button type="button" onclick="deleteOwnerTemplate('${tpl.id}')" class="px-3 py-2 text-xs font-bold text-rose-600 neu-btn rounded-xl">
               ဖျက်မည်
             </button>
           </div>
@@ -3727,27 +3881,27 @@
         pending: {
           el: document.getElementById("approve-subtab-pending"),
           badge: document.getElementById("approve-count-pending"),
-          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition flex items-center gap-1.5",
-          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
-          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800"
+          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
+          inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900"
         },
         approved: {
           el: document.getElementById("approve-subtab-approved"),
           badge: document.getElementById("approve-count-approved"),
-          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5",
-          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
-          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-800"
+          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold neu-btn-sky transition flex items-center gap-1.5",
+          activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-emerald-200 text-emerald-900"
         },
         rejected: {
           el: document.getElementById("approve-subtab-rejected"),
           badge: document.getElementById("approve-count-rejected"),
-          activeClass: "px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-xs transition flex items-center gap-1.5",
-          activeBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
-          inactiveBadge: "px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700"
+          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-rose-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
+          inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800"
         }
       };
 
-      const inactiveClass = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5";
+      const inactiveClass = "px-4 py-2 rounded-2xl text-xs font-bold neu-btn text-slate-700 transition flex items-center gap-1.5";
       Object.keys(tabConfigs).forEach(key => {
         const cfg = tabConfigs[key];
         if (!cfg.el) return;
@@ -3768,7 +3922,7 @@
 
       const box = document.getElementById("approval-queue-list");
       if (filteredQueue.length === 0) {
-        box.innerHTML = `<div class="text-xs text-slate-400 py-8 text-center">ဤ Tab အောက်တွင် Request မရှိသေးပါ။</div>`;
+        box.innerHTML = `<div class="text-xs text-slate-500 py-8 text-center">ဤ Tab အောက်တွင် Request မရှိသေးပါ။</div>`;
         return;
       }
 
@@ -3780,38 +3934,38 @@
         const editInfo = getEditWindowStatus(req);
 
         return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+          <div class="p-4 rounded-2xl neu-inset space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(req.title)}</span>
+                  <span class="text-sm font-extrabold text-slate-900">${escapeHtml(req.title)}</span>
                   ${req.isAdminFree
-                    ? `<span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-900">👑 Admin Free</span>`
-                    : `<span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">💰 ${formatPriceMMK(req.price)}</span>`
+                    ? `<span class="px-2.5 py-0.5 text-xs font-bold rounded-lg bg-amber-200 text-amber-950">👑 Admin Free</span>`
+                    : `<span class="px-2.5 py-0.5 text-xs font-bold rounded-lg bg-emerald-200 text-emerald-900">💰 ${formatPriceMMK(req.price)}</span>`
                   }
-                  <span class="px-2 py-0.5 text-[11px] font-bold rounded uppercase ${
+                  <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-lg uppercase ${
                     req.status === 'approved'
                       ? 'bg-emerald-100 text-emerald-800'
                       : req.status === 'rejected'
-                      ? 'bg-red-100 text-red-700'
-                      : 'bg-amber-100 text-amber-800'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-amber-100 text-amber-900'
                   }">${req.status}</span>
                 </div>
 
-                <div class="text-xs text-slate-600">User: <strong>${escapeHtml(req.userEmail)}</strong></div>
+                <div class="text-xs text-slate-700">User: <strong>${escapeHtml(req.userEmail)}</strong></div>
 
-                <div class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-md border border-slate-200 space-y-0.5">
-                  <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong> ${submittedRel ? `<span class="text-slate-400">(${submittedRel})</span>` : ""}</div>
+                <div class="text-[11px] text-slate-700 neu-card px-3 py-2 rounded-xl space-y-0.5">
+                  <div>🕒 တင်သွင်းချိန်: <strong>${submittedTime}</strong> ${submittedRel ? `<span class="text-slate-500">(${submittedRel})</span>` : ""}</div>
                   ${req.status === "approved" && approvedTime ? `
                     <div class="text-emerald-700">✅ Approve လုပ်ချိန်: <strong>${approvedTime}</strong></div>
                   ` : ""}
                   ${req.status === "rejected" && rejectedTime ? `
-                    <div class="text-red-700">❌ Reject လုပ်ချိန်: <strong>${rejectedTime}</strong></div>
+                    <div class="text-rose-700">❌ Reject လုပ်ချိန်: <strong>${rejectedTime}</strong></div>
                   ` : ""}
                   ${req.updatedAt ? `
-                    <div class="text-indigo-700">✏️ User ပြန်ပြင်ချိန်: <strong>${req.updatedAt}</strong></div>
+                    <div class="text-sky-700">✏️ User ပြန်ပြင်ချိန်: <strong>${req.updatedAt}</strong></div>
                   ` : ""}
-                  <div class="${editInfo.canEdit ? 'text-indigo-600' : editInfo.isPending ? 'text-amber-700' : 'text-slate-400'}">
+                  <div class="${editInfo.canEdit ? 'text-sky-700 font-bold' : editInfo.isPending ? 'text-amber-800' : 'text-slate-500'}">
                     ⏳ 24h Edit: ${editInfo.remainingText}
                   </div>
                 </div>
@@ -3819,28 +3973,28 @@
 
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 ${req.paymentScreenshot ? `
-                  <button type="button" onclick="openAdminSlipModal('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-100 border border-amber-300 hover:bg-amber-200 text-amber-900 rounded-lg">
+                  <button type="button" onclick="openAdminSlipModal('${req.id}')" class="px-3 py-1.5 text-xs font-bold bg-amber-300 hover:bg-amber-400 text-amber-950 rounded-xl shadow-xs">
                     🧾 Payment Slip
                   </button>
                 ` : ""}
-                <button type="button" onclick="previewSubmittedHtml('${req.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg">
+                <button type="button" onclick="previewSubmittedHtml('${req.id}')" class="px-3 py-1.5 text-xs font-bold neu-btn rounded-xl">
                   👁️ Page ကြည့်မည်
                 </button>
-                <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">
+                <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs">
                   ✅ Approve
                 </button>
-                <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg">
+                <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="px-3 py-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs">
                   ❌ Reject
                 </button>
               </div>
             </div>
 
             ${req.paymentScreenshot ? `
-              <div onclick="openAdminSlipModal('${req.id}')" class="cursor-pointer flex items-center gap-3 p-2 bg-white rounded-lg border border-slate-200 hover:border-indigo-400 transition">
-                <img src="${req.paymentScreenshot}" alt="Slip" class="w-12 h-12 rounded object-cover border border-slate-200 shrink-0" />
-                <div class="text-xs text-slate-600">
-                  <div class="font-semibold text-slate-800">Payment Screenshot ပူးတွဲတင်ထားပါသည်</div>
-                  <div class="text-[11px] text-indigo-600">ပုံအကြီးချဲ့ကြည့်ရန် နှိပ်ပါ ↗</div>
+              <div onclick="openAdminSlipModal('${req.id}')" class="cursor-pointer flex items-center gap-3 p-2.5 neu-card rounded-xl hover:ring-2 hover:ring-sky-400 transition">
+                <img src="${req.paymentScreenshot}" alt="Slip" class="w-12 h-12 rounded-lg object-cover border border-white shrink-0" />
+                <div class="text-xs text-slate-700">
+                  <div class="font-extrabold text-slate-900">Payment Screenshot ပူးတွဲတင်ထားပါသည်</div>
+                  <div class="text-[11px] font-bold text-sky-700">ပုံအကြီးချဲ့ကြည့်ရန် နှိပ်ပါ ↗</div>
                 </div>
               </div>
             ` : ""}
@@ -3892,8 +4046,8 @@
         fs = { ...firestoreMod, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut };
         firebaseReady = true;
 
-        pill.textContent = "Live Cloud Mode";
-        pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+        pill.textContent = "☁️ Live Cloud";
+        pill.className = "hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold neu-pill text-sky-800";
 
         fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
           if (docSnap.exists()) {
@@ -3934,7 +4088,7 @@
               uid: user.uid,
               name: user.displayName || user.email.split("@")[0],
               email: user.email,
-              photo: user.photoURL || `https://ui-avatars.com/api/?background=4f46e5&color=fff&name=${encodeURIComponent(user.email[0])}`
+              photo: user.photoURL || `https://ui-avatars.com/api/?background=0284c7&color=fff&name=${encodeURIComponent(user.email[0])}`
             };
             subscribeUserProjects();
           } else {
@@ -3949,7 +4103,7 @@
       } catch (err) {
         console.error("Firebase init failed:", err);
         pill.textContent = "Local Mode (Offline)";
-        pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
+        pill.className = "hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold neu-pill text-amber-800";
       }
     }
 
