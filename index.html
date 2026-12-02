@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TemplateStudio — Visual Template Builder & Hosted Links</title>
-  <meta property="og:title" content="TemplateStudio — Visual Template Builder & Hosted Links" />
+  <title>Epostcard MM — Visual Template Builder & Hosted Links</title>
+  <meta property="og:title" content="Epostcard MM — Visual Template Builder & Hosted Links" />
   <meta property="og:description" content="Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -29,10 +29,10 @@
   <!-- Top Navbar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">T</div>
+      <div onclick="switchTab('gallery')" class="flex items-center gap-3 shrink-0 cursor-pointer">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">E</div>
         <div>
-          <h1 class="font-bold text-slate-900 leading-tight">TemplateStudio</h1>
+          <h1 class="font-bold text-slate-900 leading-tight">Epostcard MM</h1>
           <p class="hidden xl:block text-xs text-slate-500">Visual Template Customizer & Hosted Links</p>
         </div>
       </div>
@@ -41,9 +41,6 @@
       <nav id="desktop-nav" class="hidden md:flex items-center gap-1.5 lg:gap-2">
         <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700 transition">
           Templates များ
-        </button>
-        <button type="button" onclick="switchTab('editor')" id="nav-editor" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          Customize (ပြင်ဆင်ရန်)
         </button>
         <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
@@ -85,7 +82,6 @@
     <!-- Mobile Nav -->
     <div id="mobile-nav" class="md:hidden flex border-t border-slate-100 bg-white px-2 py-1.5 gap-1">
       <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 text-xs py-1.5 px-2 rounded bg-indigo-50 text-indigo-700 font-medium">Templates</button>
-      <button type="button" id="mnav-editor" onclick="switchTab('editor')" class="flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Customize</button>
       <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">My Links</button>
       <button type="button" id="mnav-owner" onclick="switchTab('owner')" class="hidden flex-1 text-xs py-1.5 px-2 rounded text-slate-600 font-medium">Owner</button>
     </div>
@@ -113,8 +109,11 @@
     <section id="tab-editor" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 flex-1">
+          <button type="button" onclick="goBackFromEditor()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition shrink-0">
+            ← Back
+          </button>
           <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - My Shop Bio Link)"
-            class="w-full sm:w-72 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="w-full sm:w-64 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <span id="editing-template-label" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Template မရွေးရသေးပါ</span>
           <span id="editing-template-price" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">-</span>
         </div>
@@ -301,7 +300,7 @@
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="text-center md:text-left">
-        <div class="text-sm font-bold text-slate-900">TemplateStudio • Admin ဆက်သွယ်ရန် & Official Channels</div>
+        <div class="text-sm font-bold text-slate-900">Epostcard MM • Admin ဆက်သွယ်ရန် & Official Channels</div>
         <div class="text-xs text-slate-500 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</div>
       </div>
 
@@ -537,7 +536,7 @@
     const GOOGLE_CLIENT_ID = "433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const SELF_EDIT_STORAGE_KEY = "liquid_glass_social_card_v1";
-    const SAFE_CHUNK_CHARS = 280000; // Safe UTF-8 chunk size (< 1MB Firestore limit)
+    const SAFE_CHUNK_CHARS = 280000;
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
@@ -607,7 +606,6 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
 
-            // WebP preserves transparency while compressing heavily
             let compressed = canvas.toDataURL("image/webp", quality);
             if (!compressed.startsWith("data:image/webp")) {
               compressed = canvas.toDataURL("image/jpeg", quality);
@@ -641,7 +639,7 @@
       return result;
     }
 
-    // --- FIRESTORE CHUNKING HELPERS (SUPPORTS 10MB+ FILES ON FREE PLAN) ---
+    // --- FIRESTORE CHUNKING HELPERS ---
     function splitStringIntoChunks(str, chunkSize = SAFE_CHUNK_CHARS) {
       if (!str) return [];
       const chunks = [];
@@ -659,7 +657,6 @@
       const docRef = fs.doc(db, collectionName, docId);
       const chunksColRef = fs.collection(db, collectionName, docId, "chunks");
 
-      // Clean up any old chunks first
       try {
         const oldChunksSnap = await fs.getDocs(chunksColRef);
         if (!oldChunksSnap.empty) {
@@ -681,7 +678,6 @@
         return;
       }
 
-      // Save chunked parts in batches of 400 writes
       const allChunkDocs = [];
       htmlChunks.forEach((part, idx) => {
         allChunkDocs.push({ id: `html_${idx}`, data: { type: "html", index: idx, content: part } });
@@ -861,7 +857,6 @@
 
     function saveLocal() {
       try {
-        // Avoid storing huge >200KB HTML payloads in localStorage to prevent QuotaExceededError
         const lightTemplates = templates.map(t => ({
           ...t,
           html: (t.html && t.html.length <= 200000) ? t.html : ""
@@ -1000,7 +995,7 @@
         let cleanDesc = (description || "").trim();
         if (!cleanDesc) {
           const pText = doc.body ? (doc.body.textContent || "").replace(/\s+/g, " ").trim() : "";
-          cleanDesc = pText ? pText.slice(0, 140) : "Interactive Custom Page created on TemplateStudio";
+          cleanDesc = pText ? pText.slice(0, 140) : "Interactive Custom Page created on Epostcard MM";
         }
 
         let previewImage = "";
@@ -1070,19 +1065,29 @@
       const target = document.getElementById("tab-" + tabName);
       if (target) target.classList.remove("hidden");
 
-      const activeNav = document.getElementById("nav-" + tabName);
+      const navHighlightTab = tabName === "editor"
+        ? (editingProjectId ? "mylinks" : "gallery")
+        : tabName;
+
+      const activeNav = document.getElementById("nav-" + navHighlightTab);
       if (activeNav) {
         activeNav.classList.add("bg-indigo-50", "text-indigo-700");
         activeNav.classList.remove("text-slate-600");
       }
 
-      const activeMnav = document.getElementById("mnav-" + tabName);
+      const activeMnav = document.getElementById("mnav-" + navHighlightTab);
       if (activeMnav) {
         activeMnav.classList.add("bg-indigo-50", "text-indigo-700");
         activeMnav.classList.remove("text-slate-600");
       }
 
       renderAll();
+    }
+
+    function goBackFromEditor() {
+      const returnTab = editingProjectId ? "mylinks" : "gallery";
+      editingProjectId = null;
+      switchTab(returnTab);
     }
 
     async function loginWithGoogle() {
@@ -1228,7 +1233,7 @@
           <div class="p-6 text-center space-y-3">
             <div class="text-3xl">🎨</div>
             <div class="text-sm font-bold text-slate-800">Template တစ်ခုကို အရင်ရွေးချယ်ပါ</div>
-            <p class="text-xs text-slate-500">Templates များ Tab သို့သွား၍ မိမိအသုံးပြုလိုသော Template ကို ရွေးချယ်ပြီး ပြင်ဆင်နိုင်ပါသည်။</p>
+            <p class="text-xs text-slate-500">Templates များ စာမျက်နှာသို့သွား၍ မိမိအသုံးပြုလိုသော Template ကို ရွေးချယ်ပြီး ပြင်ဆင်နိုင်ပါသည်။</p>
             <button type="button" onclick="switchTab('gallery')" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
               Templates များ ကြည့်မည်
             </button>
@@ -1404,7 +1409,6 @@
         raw = "<!DOCTYPE html>\n" + workingDoc.documentElement.outerHTML;
       }
 
-      // Automatically compress any embedded Base64 images so file size shrinks drastically
       raw = await compressAllEmbeddedImages(raw);
 
       const pageTitle = document.getElementById("project-title")?.value.trim() || activeTemplate?.title || "";
@@ -1529,8 +1533,8 @@
             html: savedFullHtml || ""
           };
 
-      switchTab("editor");
       editingProjectId = req.id;
+      switchTab("editor");
 
       document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
       updateEditorHeaderInfo();
@@ -2187,8 +2191,9 @@
         const isFree = adminMode || Number(tpl.price || 0) <= 0;
         return `
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-<div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
-              <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;"></iframe>              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
+            <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
+              <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;"></iframe>
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
                 ${priceText}
               </span>
             </div>
