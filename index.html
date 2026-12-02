@@ -939,7 +939,7 @@
 
         try {
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id:433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com,
+            client_id: GOOGLE_CLIENT_ID,
             scope: "openid email profile",
             callback: async (tokenResponse) => {
               if (!tokenResponse || tokenResponse.error) {
