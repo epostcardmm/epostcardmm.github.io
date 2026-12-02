@@ -564,6 +564,7 @@
     let db = null;
     let fs = {};
     let firebaseReady = false;
+    let isLoggingIn = false;
 
     let currentUser = JSON.parse(localStorage.getItem("ts_user") || "null");
     let adminSocialConfig = Object.assign(
@@ -618,7 +619,7 @@
         .replace(/&/g, "&")
         .replace(/</g, "<")
         .replace(/>/g, ">")
-        .replace(/"/g, "")
+        .replace(/"/g, """)
         .replace(/'/g, "'");
     }
 
@@ -924,13 +925,27 @@
     }
 
     async function loginWithGoogle() {
+      if (isLoggingIn) return;
+
       if (firebaseReady) {
+        isLoggingIn = true;
         try {
           const provider = new fs.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
           await fs.signInWithPopup(auth, provider);
           showToast("Gmail အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ!");
         } catch (err) {
-          alert("Gmail Login Error: " + err.message);
+          if (err.code === "auth/cancelled-popup-request" || err.code === "auth/popup-closed-by-user") {
+            console.log("Login popup closed or cancelled.");
+          } else if (err.code === "auth/popup-blocked") {
+            showToast("Google Login စာမျက်နှာသို့ ပြောင်းပေးနေပါသည်...");
+            const provider = new fs.GoogleAuthProvider();
+            await fs.signInWithRedirect(auth, provider);
+          } else {
+            alert("Gmail Login Error: " + err.message);
+          }
+        } finally {
+          isLoggingIn = false;
         }
         return;
       }
@@ -1218,7 +1233,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/"/g, "");
+      return String(str).replace(/"/g, """);
     }
 
     function getCompiledHtml(publicUrlForMeta = "") {
@@ -2259,17 +2274,31 @@
       const pill = document.getElementById("mode-pill");
       try {
         const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-        const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+        const {
+          getAuth,
+          GoogleAuthProvider,
+          signInWithPopup,
+          signInWithRedirect,
+          getRedirectResult,
+          signOut,
+          onAuthStateChanged
+        } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
         const firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
         const app = initializeApp(FIREBASE_CONFIG);
         auth = getAuth(app);
         db = firestoreMod.getFirestore(app);
-        fs = { ...firestoreMod, GoogleAuthProvider, signInWithPopup, signOut };
+        fs = { ...firestoreMod, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut };
         firebaseReady = true;
 
         pill.textContent = "Live Cloud Mode";
         pill.className = "hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+
+        getRedirectResult(auth).catch((err) => {
+          if (err && err.code !== "auth/cancelled-popup-request") {
+            console.error("Redirect login error:", err);
+          }
+        });
 
         // Sync Admin Social Links from Firestore
         fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
