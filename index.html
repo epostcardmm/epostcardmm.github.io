@@ -14,6 +14,16 @@
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; }
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .paper-sheet {
+      background-color: #fffdf7;
+      background-image:
+        linear-gradient(90deg, transparent 39px, rgba(244, 63, 94, 0.22) 39px, rgba(244, 63, 94, 0.22) 41px, transparent 41px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(148, 163, 184, 0.24) 32px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+    }
+    .paper-lines-text {
+      line-height: 32px;
+    }
     @media (min-width: 768px) {
       #desktop-nav { display: flex !important; }
       #mobile-nav { display: none !important; }
@@ -162,7 +172,7 @@
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
         <p id="mylinks-subtitle" class="text-sm text-slate-500 mt-1">
-          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ ထုတ်ပြီးသား Link များကို <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
+          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
         </p>
       </div>
 
@@ -178,7 +188,7 @@
       <div id="mylinks-list" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS -->
+    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS + ADMIN PAPER NOTE -->
     <section id="tab-admininfo" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -195,6 +205,44 @@
         </div>
 
         <div id="public-admin-links" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- ADMIN PAPER NOTE SHEET -->
+      <div id="admin-paper-wrapper" class="max-w-3xl mx-auto">
+        <div class="paper-sheet rounded-2xl border border-amber-200/90 overflow-hidden relative">
+          <!-- Top Paper Header Strip -->
+          <div class="px-5 sm:px-8 py-3.5 bg-amber-100/60 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">📌</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Admin Note & Announcement</span>
+            </div>
+            <span id="admin-note-updated-label" class="text-[11px] text-amber-800/80 font-medium"></span>
+          </div>
+
+          <!-- Editable Paper View (Owner Only) -->
+          <div id="admin-paper-editor-view" class="hidden pl-14 pr-5 sm:pr-8 py-5 space-y-3">
+            <div>
+              <input id="admin-note-title-input" type="text" placeholder="ခေါင်းစဉ်ရေးရန် (ဥပမာ - အသိပေးကြေညာချက်)"
+                class="w-full bg-transparent border-b border-dashed border-amber-300 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-900 py-1.5 placeholder:text-slate-400" />
+            </div>
+            <div>
+              <textarea id="admin-note-content-input" rows="7" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စွာ ရေးသားနိုင်ပါသည်..."
+                class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-3 border-t border-amber-200/60">
+              <span class="text-[11px] text-amber-800">💡 ရေးပြီးပါက Save နှိပ်လိုက်လျှင် User များအားလုံး ဤစာရွက်ကို ဖတ်ရှုနိုင်ပါမည်။</span>
+              <button type="button" onclick="saveAdminNote()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-xs transition shrink-0">
+                💾 စာရွက်သိမ်းမည်
+              </button>
+            </div>
+          </div>
+
+          <!-- Read-Only Paper View (Regular Users) -->
+          <div id="admin-paper-reader-view" class="pl-14 pr-5 sm:pr-8 py-6">
+            <h3 id="admin-note-title-display" class="text-base font-bold text-slate-900 mb-2"></h3>
+            <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -319,6 +367,31 @@
     </section>
 
   </main>
+
+  <!-- PROTECTED DEMO VIEWER MODAL (NO URL EXPOSED / NO LINK COPY) -->
+  <div id="demo-viewer-modal" oncontextmenu="return false;" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs select-none">
+    <div class="min-h-full flex items-center justify-center p-2 sm:p-4">
+      <div class="bg-white w-full max-w-4xl h-[88vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-500 text-white rounded">LIVE DEMO</span>
+            <h3 id="demo-modal-title" class="text-sm font-bold truncate">Template Demo</h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="demo-modal-use-btn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              ရွေးချယ် & ပြင်မည်
+            </button>
+            <button type="button" onclick="closeDemoModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div class="flex-1 bg-slate-100 relative overflow-hidden">
+          <iframe id="demo-modal-iframe" class="w-full h-full border-0 bg-white"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- EDIT TEMPLATE INFO MODAL (OWNER ONLY) -->
   <div id="edit-template-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
@@ -563,7 +636,10 @@
       telegramAccount: "https://t.me/kyikhantkyaw",
       telegramChannel: "https://t.me/epostcardmm",
       telegramBot: "https://t.me/epostcardmmbot",
-      tiktok: "https://www.tiktok.com/@epostcardmm"
+      tiktok: "https://www.tiktok.com/@epostcardmm",
+      adminNoteTitle: "Epostcard MM မှ ကြိုဆိုပါတယ် ✨",
+      adminNoteContent: "Template များကို စိတ်ကြိုက်ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။\nငွေလွှဲပြီးပါက Payment Screenshot တင်ပေးလျှင် Admin မှ အမြန်ဆုံး Approve ပေးပါမည်။",
+      adminNoteUpdatedAt: ""
     };
 
     let auth = null;
@@ -590,6 +666,19 @@
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
+
+    // Block copy/view-source shortcuts while Demo Viewer Modal is open
+    document.addEventListener("keydown", (e) => {
+      const demoModal = document.getElementById("demo-viewer-modal");
+      if (demoModal && !demoModal.classList.contains("hidden")) {
+        if ((e.ctrlKey || e.metaKey) && ["c", "u", "s", "a"].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+        }
+        if (e.key === "Escape") {
+          closeDemoModal();
+        }
+      }
+    });
 
     // --- AUTO IMAGE COMPRESSION FOR EMBEDDED BASE64 IMAGES ---
     function compressSingleDataUrl(dataUrl, maxSide = 1280, quality = 0.82) {
@@ -827,17 +916,32 @@
       return `${diffDay} ရက်အကြာက`;
     }
 
+    // 24-HOUR EDIT COUNTDOWN STARTS STRICTLY AFTER APPROVAL
     function getEditWindowStatus(item) {
       if (!item || item.status === "rejected") {
-        return { canEdit: false, remainingMs: 0, remainingText: "Edit ပိတ်ထားပါသည်", deadlineText: "" };
+        return { canEdit: false, isPending: false, remainingMs: 0, remainingText: "Edit ပိတ်ထားပါသည်", deadlineText: "" };
       }
-      let baseMs = Number(item.approvedAtMs || item.createdAtMs || 0);
-      if (!baseMs) {
-        const parsed = Date.parse(item.approvedAt || item.createdAt || "");
+
+      if (item.status !== "approved") {
+        return {
+          canEdit: false,
+          isPending: true,
+          remainingMs: 0,
+          remainingText: "Approve ပြီးမှ ၂၄ နာရီ Edit စတင်ပါမည်",
+          deadlineText: ""
+        };
+      }
+
+      let baseMs = Number(item.approvedAtMs || 0);
+      if (!baseMs && item.approvedAt) {
+        const parsed = Date.parse(item.approvedAt);
         if (parsed && !isNaN(parsed)) baseMs = parsed;
       }
       if (!baseMs) {
-        return { canEdit: false, remainingMs: 0, remainingText: "24 နာရီပြည့်ပြီး", deadlineText: "" };
+        baseMs = Number(item.actionedAtMs || item.createdAtMs || 0);
+      }
+      if (!baseMs) {
+        return { canEdit: false, isPending: false, remainingMs: 0, remainingText: "၂၄ နာရီပြည့်ပြီး", deadlineText: "" };
       }
 
       const deadlineMs = baseMs + TWENTY_FOUR_HOURS_MS;
@@ -845,7 +949,7 @@
       const deadlineText = formatDateTime(deadlineMs);
 
       if (remainingMs <= 0) {
-        return { canEdit: false, remainingMs: 0, remainingText: "24 နာရီပြည့်ပြီး", deadlineText };
+        return { canEdit: false, isPending: false, remainingMs: 0, remainingText: "၂၄ နာရီပြည့်ပြီး (Edit ပိတ်သွားပါပြီ)", deadlineText };
       }
 
       const totalMinutes = Math.floor(remainingMs / 60000);
@@ -855,7 +959,7 @@
         ? `${hours} နာရီ ${minutes} မိနစ် ကျန်သေးသည်`
         : `${Math.max(1, minutes)} မိနစ် ကျန်သေးသည်`;
 
-      return { canEdit: true, remainingMs, remainingText, deadlineText };
+      return { canEdit: true, isPending: false, remainingMs, remainingText, deadlineText };
     }
 
     function getBaseUrl() {
@@ -986,17 +1090,67 @@
       if (chEl && document.activeElement !== chEl) chEl.value = adminSocialConfig.telegramChannel || "";
       if (botEl && document.activeElement !== botEl) botEl.value = adminSocialConfig.telegramBot || "";
       if (ttEl && document.activeElement !== ttEl) ttEl.value = adminSocialConfig.tiktok || "";
+
+      // Render Admin Paper Note Sheet
+      const adminMode = isOwnerUser();
+      const paperWrap = document.getElementById("admin-paper-wrapper");
+      const editorView = document.getElementById("admin-paper-editor-view");
+      const readerView = document.getElementById("admin-paper-reader-view");
+      const updatedLabel = document.getElementById("admin-note-updated-label");
+
+      const noteTitle = (adminSocialConfig.adminNoteTitle || "").trim();
+      const noteContent = (adminSocialConfig.adminNoteContent || "").trim();
+      if (updatedLabel) {
+        updatedLabel.textContent = adminSocialConfig.adminNoteUpdatedAt
+          ? "Updated: " + adminSocialConfig.adminNoteUpdatedAt
+          : "";
+      }
+
+      if (adminMode) {
+        if (paperWrap) paperWrap.classList.remove("hidden");
+        if (editorView) editorView.classList.remove("hidden");
+        if (readerView) readerView.classList.add("hidden");
+
+        const titleInput = document.getElementById("admin-note-title-input");
+        const contentInput = document.getElementById("admin-note-content-input");
+        if (titleInput && document.activeElement !== titleInput) {
+          titleInput.value = adminSocialConfig.adminNoteTitle || "";
+        }
+        if (contentInput && document.activeElement !== contentInput) {
+          contentInput.value = adminSocialConfig.adminNoteContent || "";
+        }
+      } else {
+        if (editorView) editorView.classList.add("hidden");
+        if (!noteTitle && !noteContent) {
+          if (paperWrap) paperWrap.classList.add("hidden");
+        } else {
+          if (paperWrap) paperWrap.classList.remove("hidden");
+          if (readerView) readerView.classList.remove("hidden");
+          const titleDisp = document.getElementById("admin-note-title-display");
+          const contentDisp = document.getElementById("admin-note-content-display");
+          if (titleDisp) {
+            titleDisp.textContent = noteTitle;
+            titleDisp.classList.toggle("hidden", !noteTitle);
+          }
+          if (contentDisp) {
+            contentDisp.textContent = noteContent;
+          }
+        }
+      }
     }
 
-    async function saveAdminSocialInfo() {
+    async function saveAdminNote() {
       if (!isOwnerUser()) return;
-      const updated = {
-        telegramAccount: normalizeUrl(document.getElementById("admin-tg-acc").value),
-        telegramChannel: normalizeUrl(document.getElementById("admin-tg-channel").value),
-        telegramBot: normalizeUrl(document.getElementById("admin-tg-bot").value),
-        tiktok: normalizeUrl(document.getElementById("admin-tiktok").value),
+      const noteTitle = document.getElementById("admin-note-title-input").value.trim();
+      const noteContent = document.getElementById("admin-note-content-input").value.trim();
+      const nowFormatted = formatDateTime(Date.now());
+
+      const updated = Object.assign({}, adminSocialConfig, {
+        adminNoteTitle: noteTitle,
+        adminNoteContent: noteContent,
+        adminNoteUpdatedAt: nowFormatted,
         updatedAt: Date.now()
-      };
+      });
 
       adminSocialConfig = updated;
       saveLocal();
@@ -1004,7 +1158,43 @@
 
       if (firebaseReady) {
         try {
-          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), updated, { merge: true });
+          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+            adminNoteTitle: noteTitle,
+            adminNoteContent: noteContent,
+            adminNoteUpdatedAt: nowFormatted,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          alert("Cloud Save Error: " + err.message);
+          return;
+        }
+      }
+      showToast("✅ စာရွက်ပေါ်မှ Admin Note ကို သိမ်းဆည်းပြီးပါပြီ!");
+    }
+
+    async function saveAdminSocialInfo() {
+      if (!isOwnerUser()) return;
+      const updated = Object.assign({}, adminSocialConfig, {
+        telegramAccount: normalizeUrl(document.getElementById("admin-tg-acc").value),
+        telegramChannel: normalizeUrl(document.getElementById("admin-tg-channel").value),
+        telegramBot: normalizeUrl(document.getElementById("admin-tg-bot").value),
+        tiktok: normalizeUrl(document.getElementById("admin-tiktok").value),
+        updatedAt: Date.now()
+      });
+
+      adminSocialConfig = updated;
+      saveLocal();
+      renderAdminSocialLinks();
+
+      if (firebaseReady) {
+        try {
+          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+            telegramAccount: updated.telegramAccount,
+            telegramChannel: updated.telegramChannel,
+            telegramBot: updated.telegramBot,
+            tiktok: updated.tiktok,
+            updatedAt: updated.updatedAt
+          }, { merge: true });
         } catch (err) {
           alert("Cloud Save Error: " + err.message);
           return;
@@ -1185,16 +1375,42 @@
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
 
-    async function openOriginalDemo(e, tplId) {
+    // PROTECTED DEMO MODAL (NO LINK URL EXPOSED TO COPY)
+    async function openDemoModal(tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
-      if (!tpl.demoUrl || !tpl.demoUrl.trim()) {
-        e.preventDefault();
+
+      const modal = document.getElementById("demo-viewer-modal");
+      const titleEl = document.getElementById("demo-modal-title");
+      const frame = document.getElementById("demo-modal-iframe");
+      const useBtn = document.getElementById("demo-modal-use-btn");
+
+      titleEl.textContent = tpl.title + " — Live Demo";
+      useBtn.onclick = () => {
+        closeDemoModal();
+        useTemplate(tpl.id);
+      };
+
+      const normalizedDemo = normalizeUrl(tpl.demoUrl);
+      if (normalizedDemo) {
+        frame.removeAttribute("srcdoc");
+        frame.src = normalizedDemo;
+      } else {
+        showToast("Demo ကို ဖွင့်နေပါသည်...");
         const fullHtml = await loadFullHtmlForItem("templates", tpl);
-        const win = window.open("", "_blank");
-        win.document.write(fullHtml);
-        win.document.close();
+        frame.removeAttribute("src");
+        frame.srcdoc = fullHtml;
       }
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeDemoModal() {
+      const modal = document.getElementById("demo-viewer-modal");
+      const frame = document.getElementById("demo-modal-iframe");
+      modal.classList.add("hidden");
+      frame.removeAttribute("src");
+      frame.removeAttribute("srcdoc");
     }
 
     function applySavedValuesToTemplateDoc(templateDoc, savedHtml) {
@@ -1530,7 +1746,9 @@
 
       const editInfo = getEditWindowStatus(req);
       if (!editInfo.canEdit) {
-        alert("ဤ Link သည် ၂၄ နာရီ ကျော်လွန်သွားပြီဖြစ်သောကြောင့် ပြန်လည်ပြင်ဆင် (Edit) ၍ မရတော့ပါ။");
+        alert(editInfo.isPending
+          ? "Admin မှ Approve ပေးပြီးမှသာ ၂၄ နာရီ Edit စတင်အသုံးပြုနိုင်ပါမည်။"
+          : "ဤ Link သည် Approve ပြီးနောက် ၂၄ နာရီ ကျော်လွန်သွားပြီဖြစ်သောကြောင့် ပြန်လည်ပြင်ဆင် (Edit) ၍ မရတော့ပါ။");
         renderMyLinks();
         return;
       }
@@ -1900,7 +2118,7 @@
       }
       closeAdminSlipModal();
       showToast(newStatus === "approved"
-        ? "✅ Approved ပေးလိုက်ပါပြီ! User အကောင့်ထဲတွင် Link ပွင့်သွားပါပြီ။"
+        ? "✅ Approved ပေးလိုက်ပါပြီ! ယခုအချိန်မှစ၍ User ၂၄ နာရီ Edit စတင်နိုင်ပါပြီ။"
         : "❌ Reject လုပ်လိုက်ပါပြီ။");
     }
 
@@ -2195,7 +2413,6 @@
 
     function renderTemplates() {
       const grid = document.getElementById("templates-grid");
-      const basePath = getBaseUrl();
       const adminMode = isOwnerUser();
 
       if (templates.length === 0) {
@@ -2215,13 +2432,10 @@
       }
 
       grid.innerHTML = templates.map((tpl, idx) => {
-        const autoDemo = `${basePath}view.html?demo=${tpl.id}`;
-        const normalizedDemo = normalizeUrl(tpl.demoUrl);
-        const demoHref = normalizedDemo ? normalizedDemo : autoDemo;
         const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(tpl.price);
         const isFree = adminMode || Number(tpl.price || 0) <= 0;
         return `
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div oncontextmenu="return false;" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col select-none">
             <div class="h-44 bg-slate-100 border-b border-slate-200 relative overflow-hidden">
               <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
               <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${adminMode ? 'bg-amber-500 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
@@ -2236,10 +2450,10 @@
                 <p class="text-xs text-slate-500 mt-1">${escapeHtml(tpl.description || "အသင့်သုံး Template")}</p>
               </div>
               <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                <a href="${escapeAttr(demoHref)}" target="_blank" onclick="openOriginalDemo(event, '${tpl.id}')"
-                  class="flex-1 text-center py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                <button type="button" onclick="openDemoModal('${tpl.id}')" oncontextmenu="return false;"
+                  class="flex-1 text-center py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition select-none">
                   Demo ကြည့်မည်
-                </a>
+                </button>
                 <button type="button" onclick="useTemplate('${tpl.id}')"
                   class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
                   ရွေးချယ် & ပြင်မည်
@@ -2274,7 +2488,7 @@
       if (isOwnerUser()) {
         subtitle.innerHTML = `👑 <strong>Admin Account</strong> ဖြစ်သောကြောင့် ထုတ်ယူထားသော Link များအားလုံးကို Free ဖြင့် တစ်ခါတည်း အသုံးပြုနိုင်ပါသည်။`;
       } else {
-        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ ထုတ်ပြီးသား Link များကို <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။`;
+        subtitle.innerHTML = `Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-semibold text-emerald-600">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။`;
       }
 
       if (!currentUser) {
@@ -2317,12 +2531,15 @@
 
               <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>🕒 တင်ချိန်: ${submittedStr}</span>
+                ${isApproved && item.approvedAt ? `<span class="text-emerald-700 font-medium">• ✅ Approve ချိန်: ${item.approvedAt}</span>` : ""}
                 ${item.updatedAt ? `<span class="text-indigo-600 font-medium">• ✏️ ပြင်ဆင်ချိန်: ${item.updatedAt}</span>` : ""}
               </div>
 
               <div>
                 ${editInfo.canEdit
                   ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">⏳ Edit ရန်: ${editInfo.remainingText}</span>`
+                  : editInfo.isPending
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">🕒 ${editInfo.remainingText}</span>`
                   : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500">🔒 ${editInfo.remainingText}</span>`
                 }
               </div>
@@ -2430,7 +2647,7 @@
                   ${req.updatedAt ? `
                     <div class="text-indigo-700">✏️ User ပြန်ပြင်ချိန်: <strong>${req.updatedAt}</strong></div>
                   ` : ""}
-                  <div class="${editInfo.canEdit ? 'text-indigo-600' : 'text-slate-400'}">
+                  <div class="${editInfo.canEdit ? 'text-indigo-600' : editInfo.isPending ? 'text-amber-700' : 'text-slate-400'}">
                     ⏳ 24h Edit: ${editInfo.remainingText}
                   </div>
                 </div>
