@@ -3970,14 +3970,53 @@
           const chatId = (adminSocialConfig.telegramChatId || "").trim();
           if (botToken && chatId) {
             const tgText = `${notiHeader}\n\n📄 Title: ${title}\n👤 User: ${currentUser.name || ""} (${currentUser.email})\n💰 Price: ${formatPriceMMK(price)}\n🔗 Link: ${publicUrl}`;
-            await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                chat_id: chatId,
-                text: tgText
-              })
-            }).catch(() => {});
+            const inlineKeyboard = {
+              inline_keyboard: [
+                [
+                  { text: "✅ Approve", callback_data: `approve:${projectId}` },
+                  { text: "❌ Reject", callback_data: `reject:${projectId}` }
+                ],
+                [
+                  { text: "🔗 Open Link", url: publicUrl }
+                ]
+              ]
+            };
+
+            if (paymentScreenshot && paymentScreenshot.startsWith("data:image/")) {
+              try {
+                const imgRes = await fetch(paymentScreenshot);
+                const imgBlob = await imgRes.blob();
+                const formData = new FormData();
+                formData.append("chat_id", chatId);
+                formData.append("photo", imgBlob, `slip_${projectId}.jpg`);
+                formData.append("caption", tgText);
+                formData.append("reply_markup", JSON.stringify(inlineKeyboard));
+                await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendPhoto`, {
+                  method: "POST",
+                  body: formData
+                });
+              } catch (e) {
+                await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chat_id: chatId,
+                    text: tgText,
+                    reply_markup: inlineKeyboard
+                  })
+                }).catch(() => {});
+              }
+            } else {
+              await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  chat_id: chatId,
+                  text: tgText,
+                  reply_markup: inlineKeyboard
+                })
+              }).catch(() => {});
+            }
           }
         }
 
