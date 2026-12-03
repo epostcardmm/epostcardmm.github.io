@@ -193,6 +193,22 @@
       #mobile-nav { display: flex !important; }
     }
 
+    /* Ensure Tailwind .hidden always wins over custom display rules */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Admin Vertical Left Sidebar */
+    #admin-vertical-sidebar {
+      width: 68px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 767px) {
+      #admin-vertical-sidebar {
+        width: 56px;
+      }
+    }
+
     /* === ZZ LANDING VIEW (SKYBLUE NEUMORPHISM) === */
     #zz-landing-view {
       min-height: 100vh;
@@ -993,20 +1009,19 @@
   </div>
 
   <!-- MAIN APP WRAPPER (HIDDEN UNTIL USER CLICKS CREATE NOW) -->
-  <div id="main-app-wrapper" class="hidden min-h-screen flex flex-col">
+  <div id="main-app-wrapper" class="hidden min-h-screen w-full flex flex-col">
 
-  <!-- Top Navbar (Skyblue Neumorphism) -->
-  <header class="sticky top-0 z-30 bg-[#e3f1fc]/90 backdrop-blur-md border-b border-white/70 shadow-[0_6px_16px_rgba(180,208,232,0.55)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div onclick="switchTab('gallery')" class="flex items-center gap-3 shrink-0 cursor-pointer group">
-        <div id="navbar-brand-logo" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-lg overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff] border border-white/60 transition group-hover:scale-105">E</div>
+  <!-- Top Navbar (Skyblue Neumorphism - Auto-responsive & Centered) -->
+  <header class="sticky top-0 z-30 w-full bg-[#e3f1fc]/95 backdrop-blur-md border-b border-white/70 shadow-[0_6px_16px_rgba(180,208,232,0.55)]">
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div onclick="switchTab('gallery')" class="flex items-center gap-2.5 shrink-0 cursor-pointer group">
+        <div id="navbar-brand-logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-base sm:text-lg overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff] border border-white/60 transition group-hover:scale-105">E</div>
         <div>
-          <h1 class="font-extrabold text-slate-900 leading-tight tracking-tight">Epostcard MM</h1>
-          <p class="hidden xl:block text-[11px] text-sky-800/80 font-medium">Skyblue Neumorphism • Custom E-Postcards</p>
+          <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight tracking-tight">Epostcard MM</h1>
         </div>
       </div>
 
-      <!-- Desktop Navigation Bar (PC) -->
+      <!-- Desktop Navigation Bar (Public Tabs Only — Admin Tabs are on Left Vertical Bar) -->
       <nav id="desktop-nav" class="hidden md:flex items-center gap-2">
         <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium neu-tab-active transition">
           Templates များ
@@ -1017,62 +1032,77 @@
         <button type="button" onclick="switchTab('admininfo')" id="nav-admininfo" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           Admin Info
         </button>
-        <button type="button" onclick="switchTab('approve')" id="nav-approve" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          Admin Approve <span id="pending-approve-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-200/90 text-amber-950 font-bold">0</span>
-        </button>
-        <button type="button" onclick="switchTab('manage-templates')" id="nav-manage-templates" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          Templates စီမံရန်
-        </button>
-        <button type="button" onclick="switchTab('users')" id="nav-users" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          Users <span id="users-count-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
-        </button>
       </nav>
 
-      <div class="flex items-center gap-2.5 shrink-0">
-        <button type="button" onclick="returnToLanding()" title="Landing Page သို့ ပြန်သွားရန်" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
+      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        <button type="button" onclick="returnToLanding()" title="Landing Page" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
           🏠
         </button>
-        <span id="owner-role-pill" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white">
+        <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white">
           👑 Admin
         </span>
 
-        <span id="mode-pill" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold neu-pill text-sky-800">
+        <span id="mode-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold neu-pill text-sky-800">
           Connecting...
         </span>
 
         <div id="auth-logged-out">
-          <button type="button" onclick="loginWithGoogle()" class="neu-btn inline-flex items-center gap-2 text-slate-800 font-semibold text-sm px-4 py-2 rounded-xl whitespace-nowrap">
+          <button type="button" onclick="loginWithGoogle()" class="neu-btn inline-flex items-center gap-2 text-slate-800 font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl whitespace-nowrap">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
             Gmail ဖြင့်ဝင်မည်
           </button>
         </div>
 
         <div id="auth-logged-in" class="hidden">
-          <div class="flex items-center gap-2.5 px-2.5 py-1 rounded-2xl neu-pill">
-            <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full border-2 border-white shadow-xs" />
-            <div class="hidden lg:block text-left">
-              <div id="user-name" class="text-xs font-bold text-slate-800"></div>
-              <div id="user-email" class="text-[11px] text-sky-800/80"></div>
+          <div class="flex items-center gap-2 px-2 py-1 rounded-2xl neu-pill">
+            <img id="user-avatar" src="" alt="User" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow-xs" />
+            <div class="hidden lg:block text-left max-w-[160px]">
+              <div id="user-name" class="text-xs font-bold text-slate-800 truncate"></div>
+              <div id="user-email" class="text-[11px] text-sky-800/80 truncate"></div>
             </div>
-            <button type="button" onclick="logoutUser()" class="text-xs font-semibold text-slate-600 hover:text-rose-600 px-2 py-1 whitespace-nowrap">ထွက်မည်</button>
+            <button type="button" onclick="logoutUser()" class="text-xs font-semibold text-slate-600 hover:text-rose-600 px-1.5 py-1 whitespace-nowrap">ထွက်မည်</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Nav -->
+    <!-- Mobile Nav (Public Tabs) -->
     <div id="mobile-nav" class="md:hidden flex border-t border-white/60 bg-[#e3f1fc] px-2 py-2 gap-1.5 overflow-x-auto">
       <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl neu-tab-active">Templates</button>
       <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">My Links</button>
       <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Admin Info</button>
-      <button type="button" id="mnav-approve" onclick="switchTab('approve')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Approve (<span id="mpending-approve-badge">0</span>)</button>
-      <button type="button" id="mnav-manage-templates" onclick="switchTab('manage-templates')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Upload/Edit</button>
-      <button type="button" id="mnav-users" onclick="switchTab('users')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Users (<span id="musers-count-badge">0</span>)</button>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+  <!-- App Body with Vertical Left Admin Sidebar -->
+  <div class="flex-1 flex w-full">
+    <!-- ADMIN ONLY VERTICAL LEFT SIDEBAR (Middle Circular '+' for Template Upload) -->
+    <aside id="admin-vertical-sidebar" class="hidden sticky top-16 h-[calc(100vh-4rem)] z-20 flex flex-col items-center justify-between py-6 px-2 bg-[#e3f1fc]/90 border-r border-white/70 shadow-[6px_0_16px_rgba(180,208,232,0.45)]">
+      <!-- Top: Admin Approve -->
+      <button type="button" onclick="switchTab('approve')" id="nav-approve" title="Approve"
+        class="relative w-12 h-12 rounded-2xl neu-btn flex flex-col items-center justify-center gap-0.5 text-slate-700 transition">
+        <span class="text-base leading-none">✅</span>
+        <span class="text-[9px] font-bold leading-none">Approve</span>
+        <span id="pending-approve-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-300 text-amber-950 text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
+      </button>
+
+      <!-- Middle: Circular '+' Button for Template Upload / Manage -->
+      <button type="button" onclick="switchTab('manage-templates')" id="nav-manage-templates" title="Upload Template"
+        class="w-12 h-12 sm:w-14 sm:h-14 rounded-full neu-btn-sky flex items-center justify-center text-white text-2xl font-extrabold shadow-[5px_5px_12px_#b2cde4,-5px_-5px_12px_#ffffff] transition hover:scale-105">
+        +
+      </button>
+
+      <!-- Bottom: Registered Users List -->
+      <button type="button" onclick="switchTab('users')" id="nav-users" title="Users"
+        class="relative w-12 h-12 rounded-2xl neu-btn flex flex-col items-center justify-center gap-0.5 text-slate-700 transition">
+        <span class="text-base leading-none">👥</span>
+        <span class="text-[9px] font-bold leading-none">Users</span>
+        <span id="users-count-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full neu-pill text-sky-900 text-[10px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
 
     <!-- TAB 1: TEMPLATE GALLERY -->
     <section id="tab-gallery" class="space-y-6">
@@ -1304,16 +1334,10 @@
     <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY) -->
     <section id="tab-approve" class="hidden space-y-6">
       <div id="approve-workspace" class="hidden space-y-6">
-        <div class="neu-card p-6 rounded-3xl space-y-4">
-          <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">✅ Admin Approve & Payment Slips</h2>
-              <p class="text-xs text-slate-600 mt-0.5">User ပို့ထားသော Payment Screenshot နှင့် အချိန်များကို စစ်ဆေးပြီး Approve / Reject ပေးပါ။</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="approve-summary-pill" class="px-3.5 py-1 text-xs font-bold bg-amber-100 text-amber-950 rounded-full neu-pill">Pending: 0</span>
-              <span class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full">Live Sync</span>
-            </div>
+        <div class="neu-card p-5 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-slate-900">✅ Admin Approve</h2>
+            <span id="approve-summary-pill" class="px-3.5 py-1 text-xs font-bold bg-amber-100 text-amber-950 rounded-full neu-pill">Pending: 0</span>
           </div>
 
           <!-- Admin Approve Sub-Tabs: Pending / Approved / Rejected -->
@@ -1343,10 +1367,7 @@
         <!-- Category Tabs Management Card -->
         <div class="neu-card p-5 rounded-3xl space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900">🏷️ Template Category Tab များ စီမံရန်</h3>
-              <p class="text-xs text-slate-600">Templates စာမျက်နှာတွင် ပြသမည့် Category Tab အသစ်များ ထည့်သွင်းနိုင်ပါသည်။</p>
-            </div>
+            <h3 class="text-base font-extrabold text-slate-900">🏷️ Categories</h3>
             <div class="flex items-center gap-2">
               <input id="new-category-input" type="text" placeholder="Tab အမည်သစ် (ဥပမာ - Anniversary, Birthday)"
                 class="neu-input w-60 sm:w-64 px-3.5 py-2 text-xs rounded-xl" />
@@ -1362,8 +1383,7 @@
           <!-- Upload New Editable HTML Template -->
           <div class="lg:col-span-5 neu-card p-6 rounded-3xl space-y-4 self-start">
             <div class="border-b border-white/70 pb-3">
-              <h2 class="text-lg font-extrabold text-slate-900">📤 Template အသစ် Upload တင်ရန်</h2>
-              <p class="text-xs text-slate-600 mt-0.5">File Size ကြီးသော HTML များကိုလည်း Auto-Compress & Chunking စနစ်ဖြင့် တင်နိုင်ပါသည်။</p>
+              <h2 class="text-lg font-extrabold text-slate-900">📤 Upload Template</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1415,12 +1435,9 @@
 
           <!-- Manage & Edit Uploaded Templates -->
           <div class="lg:col-span-7 neu-card p-6 rounded-3xl space-y-4">
-            <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-extrabold text-slate-900">✏️ တင်ထားပြီးသော Template များ Edit / စီမံရန်</h2>
-                <p class="text-xs text-slate-600 mt-0.5">အမည်၊ Category Tab၊ ဈေးနှုန်း၊ Demo Link နှင့် HTML Source များကို ပြန်လည် Edit လုပ်နိုင်ပါသည်</p>
-              </div>
-              <span id="owner-templates-count" class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full self-start sm:self-auto">0 Templates</span>
+            <div class="border-b border-white/70 pb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-slate-900">✏️ Templates List</h2>
+              <span id="owner-templates-count" class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full">0 Templates</span>
             </div>
             <div id="owner-templates-list" class="divide-y divide-white/70"></div>
           </div>
@@ -1431,20 +1448,17 @@
     <!-- TAB 7: ADMIN REGISTERED USERS LIST (OWNER ONLY) -->
     <section id="tab-users" class="hidden space-y-6">
       <div id="users-workspace" class="hidden space-y-6">
-        <div class="neu-card p-6 rounded-3xl space-y-4">
-          <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">👥 Login ဝင်ထားသော User များ စာရင်း (Registered Users)</h2>
-              <p class="text-xs text-slate-600 mt-0.5">Website ထဲသို့ Gmail ဖြင့် Login ဝင်ရောက်ထားသော User အားလုံးကို ဤနေရာတွင် ကြည့်ရှုနိုင်ပါသည်။</p>
-            </div>
+        <div class="neu-card p-5 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold text-slate-900">👥 Users</h2>
             <div class="flex flex-wrap items-center gap-2">
-              <span id="admin-users-total-pill" class="px-3.5 py-1.5 text-xs font-bold text-sky-900 neu-pill rounded-full">Users: 0</span>
-              <span id="admin-posts-total-pill" class="px-3.5 py-1.5 text-xs font-bold text-emerald-800 neu-pill rounded-full">Posts: 0</span>
+              <span id="admin-users-total-pill" class="px-3.5 py-1 text-xs font-bold text-sky-900 neu-pill rounded-full">Users: 0</span>
+              <span id="admin-posts-total-pill" class="px-3.5 py-1 text-xs font-bold text-emerald-800 neu-pill rounded-full">Posts: 0</span>
             </div>
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <input id="admin-user-search" type="text" oninput="renderAdminUsersList()" placeholder="🔍 User အမည် သို့မဟုတ် Gmail ဖြင့် ရှာရန်..."
+            <input id="admin-user-search" type="text" oninput="renderAdminUsersList()" placeholder="🔍 Name / Gmail..."
               class="neu-input w-full sm:w-80 px-4 py-2 text-sm rounded-xl" />
           </div>
 
@@ -1453,7 +1467,8 @@
       </div>
     </section>
 
-  </main>
+    </main>
+  </div>
   </div>
 
   <!-- HIGH-RES QR CODE STUDIO MODAL WITH SKYBLUE NEUMORPHISM, COLOR PRESETS & QUICK PHRASES -->
@@ -1885,6 +1900,34 @@
   <!-- Hidden QR Matrix Generator Container -->
   <div id="qr-hidden-matrix" class="hidden"></div>
 
+  <!-- ADMIN USER DETAIL, LINKS, APPROVE & BAN MODAL -->
+  <div id="admin-user-detail-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-2xl rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="aud-avatar" src="" alt="User" class="w-10 h-10 rounded-full border-2 border-white object-cover shrink-0" />
+            <div class="min-w-0">
+              <h3 id="aud-name" class="text-base font-extrabold truncate">User</h3>
+              <p id="aud-email" class="text-xs text-sky-100 truncate">email@gmail.com</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="aud-ban-btn" onclick="toggleBanSelectedUser()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-xs">
+              🚫 Ban Gmail
+            </button>
+            <button type="button" onclick="closeUserDetailModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+          <div id="aud-meta" class="flex flex-wrap items-center gap-2 text-xs text-slate-700"></div>
+          <div id="aud-links-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm"></div>
 
@@ -1949,6 +1992,8 @@
     let siteStats = JSON.parse(localStorage.getItem("ts_site_stats") || '{"totalRegisteredUsers":0,"totalPostsCreated":0}');
     let zzSlideTimers = [];
     let zzCycleStarted = false;
+    let bannedEmails = JSON.parse(localStorage.getItem("ts_banned_emails") || "[]");
+    let selectedUserDetailEmail = "";
 
     // Filter Sub-Tabs State
     let selectedGalleryCategory = "ALL";
@@ -2029,6 +2074,7 @@
       if (zzView) zzView.classList.add("hidden");
       if (mainWrapper) mainWrapper.classList.remove("hidden");
       switchTab("gallery");
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function returnToLanding() {
@@ -2887,8 +2933,16 @@
 
       const activeNav = document.getElementById("nav-" + navHighlightTab);
       if (activeNav) {
-        activeNav.classList.add("neu-tab-active");
-        activeNav.classList.remove("text-slate-700");
+        if (navHighlightTab === "manage-templates") {
+          activeNav.classList.add("ring-4", "ring-sky-300/70");
+        } else {
+          activeNav.classList.add("neu-tab-active");
+          activeNav.classList.remove("text-slate-700");
+        }
+      }
+      const manageBtn = document.getElementById("nav-manage-templates");
+      if (manageBtn && navHighlightTab !== "manage-templates") {
+        manageBtn.classList.remove("ring-4", "ring-sky-300/70");
       }
 
       const activeMnav = document.getElementById("mnav-" + navHighlightTab);
@@ -2946,6 +3000,10 @@
 
       const demoEmail = prompt("Local Test Mode ဖြင့် စမ်းသုံးရန် Gmail ရိုက်ထည့်ပါ:", "user@gmail.com");
       if (!demoEmail || !demoEmail.includes("@")) return;
+      if (isEmailBanned(demoEmail)) {
+        alert("🚫 ဤ Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
+        return;
+      }
       currentUser = {
         uid: "local-" + btoa(demoEmail).slice(0, 10),
         name: demoEmail.split("@")[0],
@@ -3494,6 +3552,10 @@
       if (!currentUser) {
         showToast("Link ထုတ်ရန် Gmail အကောင့်ဖြင့် အရင် Login ဝင်ပေးပါ");
         await loginWithGoogle();
+        return;
+      }
+      if (isEmailBanned(currentUser.email)) {
+        alert("🚫 သင့် Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
         return;
       }
 
@@ -4550,13 +4612,7 @@
       const outEl = document.getElementById("auth-logged-out");
       const inEl = document.getElementById("auth-logged-in");
       const ownerPill = document.getElementById("owner-role-pill");
-
-      const navApprove = document.getElementById("nav-approve");
-      const mnavApprove = document.getElementById("mnav-approve");
-      const navManageTpl = document.getElementById("nav-manage-templates");
-      const mnavManageTpl = document.getElementById("mnav-manage-templates");
-      const navUsers = document.getElementById("nav-users");
-      const mnavUsers = document.getElementById("mnav-users");
+      const adminSidebar = document.getElementById("admin-vertical-sidebar");
 
       const approveWork = document.getElementById("approve-workspace");
       const manageTplWork = document.getElementById("manage-templates-workspace");
@@ -4578,24 +4634,14 @@
       }
 
       if (isOwnerUser()) {
-        navApprove.classList.remove("hidden");
-        mnavApprove.classList.remove("hidden");
-        navManageTpl.classList.remove("hidden");
-        mnavManageTpl.classList.remove("hidden");
-        navUsers.classList.remove("hidden");
-        mnavUsers.classList.remove("hidden");
+        if (adminSidebar) adminSidebar.classList.remove("hidden");
         galleryOwnerBtn.classList.remove("hidden");
         ownerPill.classList.remove("hidden");
         approveWork.classList.remove("hidden");
         manageTplWork.classList.remove("hidden");
         usersWork.classList.remove("hidden");
       } else {
-        navApprove.classList.add("hidden");
-        mnavApprove.classList.add("hidden");
-        navManageTpl.classList.add("hidden");
-        mnavManageTpl.classList.add("hidden");
-        navUsers.classList.add("hidden");
-        mnavUsers.classList.add("hidden");
+        if (adminSidebar) adminSidebar.classList.add("hidden");
         galleryOwnerBtn.classList.add("hidden");
         ownerPill.classList.add("hidden");
         approveWork.classList.add("hidden");
@@ -4883,10 +4929,8 @@
       const rejectedList = userRequests.filter(r => r.status === "rejected");
 
       const badge = document.getElementById("pending-approve-badge");
-      const mBadge = document.getElementById("mpending-approve-badge");
       const summaryPill = document.getElementById("approve-summary-pill");
       if (badge) badge.textContent = pendingList.length;
-      if (mBadge) mBadge.textContent = pendingList.length;
       if (summaryPill) summaryPill.textContent = `Pending: ${pendingList.length} / Total: ${userRequests.length}`;
 
       document.getElementById("approve-count-pending").textContent = pendingList.length;
@@ -5258,23 +5302,14 @@
       renderAdminUsersList();
     }
 
-    function renderAdminUsersList() {
-      if (!isOwnerUser()) return;
-      const badge = document.getElementById("users-count-badge");
-      const mBadge = document.getElementById("musers-count-badge");
-      const totalUsersPill = document.getElementById("admin-users-total-pill");
-      const totalPostsPill = document.getElementById("admin-posts-total-pill");
-      const container = document.getElementById("admin-users-list");
+    function isEmailBanned(email) {
+      if (!email) return false;
+      const lower = email.trim().toLowerCase();
+      if (lower === OWNER_EMAIL.toLowerCase()) return false;
+      return bannedEmails.some(e => String(e).toLowerCase() === lower);
+    }
 
-      const { realUsers, realPosts } = getRealStatsCounts();
-      if (badge) badge.textContent = registeredUsersList.length;
-      if (mBadge) mBadge.textContent = registeredUsersList.length;
-      if (totalUsersPill) totalUsersPill.textContent = `Users: ${realUsers}`;
-      if (totalPostsPill) totalPostsPill.textContent = `Total Posts: ${realPosts}`;
-
-      if (!container) return;
-
-      // Merge any historical userEmails from userRequests if not yet in registeredUsersList
+    function getMergedAllUsers() {
       const mergedMap = new Map();
       registeredUsersList.forEach(u => {
         if (u && u.email) mergedMap.set(u.email.toLowerCase(), { ...u });
@@ -5297,8 +5332,24 @@
           }
         }
       });
+      return Array.from(mergedMap.values()).sort((a, b) => (b.lastLoginAtMs || 0) - (a.lastLoginAtMs || 0));
+    }
 
-      let allUsers = Array.from(mergedMap.values()).sort((a, b) => (b.lastLoginAtMs || 0) - (a.lastLoginAtMs || 0));
+    function renderAdminUsersList() {
+      if (!isOwnerUser()) return;
+      const badge = document.getElementById("users-count-badge");
+      const totalUsersPill = document.getElementById("admin-users-total-pill");
+      const totalPostsPill = document.getElementById("admin-posts-total-pill");
+      const container = document.getElementById("admin-users-list");
+
+      const { realUsers, realPosts } = getRealStatsCounts();
+      if (badge) badge.textContent = registeredUsersList.length;
+      if (totalUsersPill) totalUsersPill.textContent = `Users: ${realUsers}`;
+      if (totalPostsPill) totalPostsPill.textContent = `Total Posts: ${realPosts}`;
+
+      if (!container) return;
+
+      let allUsers = getMergedAllUsers();
       const queryText = (document.getElementById("admin-user-search")?.value || "").trim().toLowerCase();
       if (queryText) {
         allUsers = allUsers.filter(u =>
@@ -5308,36 +5359,186 @@
       }
 
       if (allUsers.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">Login ဝင်ထားသော User မတွေ့သေးပါ။</div>`;
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">No users found.</div>`;
         return;
       }
 
       container.innerHTML = allUsers.map(u => {
         const isAdminAccount = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
-        const postCount = userRequests.filter(r => (r.userEmail || "").toLowerCase() === (u.email || "").toLowerCase()).length;
+        const isBanned = isEmailBanned(u.email);
+        const userPosts = userRequests.filter(r => (r.userEmail || "").toLowerCase() === (u.email || "").toLowerCase());
+        const pendingCount = userPosts.filter(r => !r.status || r.status === "pending").length;
         const lastLoginStr = u.lastLoginAtMs ? formatDateTime(u.lastLoginAtMs) : (u.lastLoginAt || "-");
         const lastRel = formatRelativeTime(u.lastLoginAtMs);
-        const firstLoginStr = u.firstLoginAtMs ? formatDateTime(u.firstLoginAtMs) : (u.firstLoginAt || "-");
         const avatarSrc = u.photo || `https://ui-avatars.com/api/?background=0284c7&color=fff&name=${encodeURIComponent((u.name || u.email || "U")[0])}`;
 
         return `
-          <div class="p-4 rounded-2xl neu-inset flex items-start gap-3.5">
+          <div onclick="openUserDetailModal('${escapeAttr(u.email)}')"
+            class="cursor-pointer p-4 rounded-2xl neu-inset hover:ring-2 hover:ring-sky-400 transition flex items-start gap-3.5 ${isBanned ? 'opacity-75 ring-2 ring-rose-400' : ''}">
             <img src="${escapeAttr(avatarSrc)}" alt="User" class="w-11 h-11 rounded-full border-2 border-white shadow-xs shrink-0 object-cover" />
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name || "User")}</span>
                 ${isAdminAccount ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-200 text-amber-950">👑 Admin</span>` : ""}
-                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full neu-pill text-sky-800">${postCount} Posts</span>
+                ${isBanned ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white">🚫 Banned</span>` : ""}
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full neu-pill text-sky-800">${userPosts.length} Links</span>
+                ${pendingCount > 0 ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-200 text-amber-950">${pendingCount} Pending</span>` : ""}
               </div>
               <div class="text-xs text-sky-900 font-semibold truncate">${escapeHtml(u.email)}</div>
-              <div class="text-[11px] text-slate-600 space-y-0.5 pt-1">
-                <div>🕒 Last Login: <strong>${lastLoginStr}</strong> ${lastRel ? `(${lastRel})` : ""}</div>
-                <div>📅 First Login: ${firstLoginStr} • Logins: <strong>${u.loginCount || 1}</strong></div>
+              <div class="text-[11px] text-slate-600 pt-0.5">
+                🕒 ${lastLoginStr} ${lastRel ? `(${lastRel})` : ""}
               </div>
             </div>
           </div>
         `;
       }).join("");
+
+      if (selectedUserDetailEmail && !document.getElementById("admin-user-detail-modal").classList.contains("hidden")) {
+        renderUserDetailModalContent(selectedUserDetailEmail);
+      }
+    }
+
+    function openUserDetailModal(email) {
+      if (!isOwnerUser() || !email) return;
+      selectedUserDetailEmail = email;
+      renderUserDetailModalContent(email);
+      document.getElementById("admin-user-detail-modal").classList.remove("hidden");
+    }
+
+    function closeUserDetailModal() {
+      document.getElementById("admin-user-detail-modal").classList.add("hidden");
+      selectedUserDetailEmail = "";
+    }
+
+    function renderUserDetailModalContent(email) {
+      const lower = email.trim().toLowerCase();
+      const userObj = getMergedAllUsers().find(u => (u.email || "").toLowerCase() === lower) || {
+        name: email.split("@")[0],
+        email,
+        photo: "",
+        loginCount: 1
+      };
+      const isAdminAccount = lower === OWNER_EMAIL.toLowerCase();
+      const isBanned = isEmailBanned(email);
+
+      const avatarSrc = userObj.photo || `https://ui-avatars.com/api/?background=0284c7&color=fff&name=${encodeURIComponent((userObj.name || email)[0])}`;
+      document.getElementById("aud-avatar").src = avatarSrc;
+      document.getElementById("aud-name").textContent = userObj.name || "User";
+      document.getElementById("aud-email").textContent = userObj.email;
+
+      const banBtn = document.getElementById("aud-ban-btn");
+      if (banBtn) {
+        if (isAdminAccount) {
+          banBtn.classList.add("hidden");
+        } else {
+          banBtn.classList.remove("hidden");
+          if (isBanned) {
+            banBtn.textContent = "✅ Unban Gmail";
+            banBtn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs";
+          } else {
+            banBtn.textContent = "🚫 Ban Gmail";
+            banBtn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-xs";
+          }
+        }
+      }
+
+      const userLinks = userRequests.filter(r => (r.userEmail || "").toLowerCase() === lower);
+      const lastLoginStr = userObj.lastLoginAtMs ? formatDateTime(userObj.lastLoginAtMs) : (userObj.lastLoginAt || "-");
+      document.getElementById("aud-meta").innerHTML = `
+        <span class="px-3 py-1 rounded-full neu-pill font-bold text-sky-900">Links: ${userLinks.length}</span>
+        <span class="px-3 py-1 rounded-full neu-pill font-bold text-slate-700">Logins: ${userObj.loginCount || 1}</span>
+        <span class="px-3 py-1 rounded-full neu-pill text-slate-700">Last: ${lastLoginStr}</span>
+        ${isBanned ? `<span class="px-3 py-1 rounded-full bg-rose-600 text-white font-bold">🚫 Banned</span>` : ""}
+      `;
+
+      const listEl = document.getElementById("aud-links-list");
+      if (userLinks.length === 0) {
+        listEl.innerHTML = `<div class="neu-card p-6 rounded-2xl text-center text-xs text-slate-500">No links created yet.</div>`;
+        return;
+      }
+
+      const basePath = getBaseUrl();
+      listEl.innerHTML = userLinks.map(req => {
+        const linkUrl = `${basePath}${req.id}`;
+        const submittedTime = req.createdAtMs ? formatDateTime(req.createdAtMs) : (req.createdAt || "-");
+        return `
+          <div class="p-4 rounded-2xl neu-card space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(req.title)}</span>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-lg neu-pill text-emerald-700">${req.isAdminFree ? "Admin Free" : formatPriceMMK(req.price)}</span>
+                <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-lg uppercase ${
+                  req.status === 'approved'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : req.status === 'rejected'
+                    ? 'bg-rose-100 text-rose-700'
+                    : 'bg-amber-100 text-amber-900'
+                }">${req.status || 'pending'}</span>
+              </div>
+              <span class="text-[11px] text-slate-500">${submittedTime}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input type="text" readonly value="${escapeAttr(linkUrl)}" class="neu-input flex-1 px-3 py-1.5 text-xs rounded-xl" />
+              <a href="${escapeAttr(linkUrl)}" target="_blank" class="px-3 py-1.5 text-xs font-bold neu-btn rounded-xl shrink-0">Open ↗</a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              ${req.paymentScreenshot ? `
+                <button type="button" onclick="openAdminSlipModal('${req.id}')" class="px-3 py-1.5 text-xs font-bold bg-amber-300 hover:bg-amber-400 text-amber-950 rounded-xl">
+                  🧾 Slip
+                </button>
+              ` : ""}
+              <button type="button" onclick="previewSubmittedHtml('${req.id}')" class="px-3 py-1.5 text-xs font-bold neu-btn rounded-xl">
+                👁️ Preview
+              </button>
+              <button type="button" onclick="setRequestStatus('${req.id}', 'approved')" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">
+                ✅ Approve
+              </button>
+              <button type="button" onclick="setRequestStatus('${req.id}', 'rejected')" class="px-3 py-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">
+                ❌ Reject
+              </button>
+              <button type="button" onclick="deleteSavedProject('${req.id}')" class="px-3 py-1.5 text-xs font-bold text-rose-600 neu-btn rounded-xl">
+                🗑️ Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleBanSelectedUser() {
+      if (!isOwnerUser() || !selectedUserDetailEmail) return;
+      const lower = selectedUserDetailEmail.trim().toLowerCase();
+      if (lower === OWNER_EMAIL.toLowerCase()) return;
+
+      const currentlyBanned = isEmailBanned(lower);
+      if (!currentlyBanned) {
+        if (!confirm(`"${lower}" ကို Ban လုပ်ရန် သေချာပါသလား?`)) return;
+        bannedEmails = [...new Set([...bannedEmails.map(e => String(e).toLowerCase()), lower])];
+      } else {
+        bannedEmails = bannedEmails.filter(e => String(e).toLowerCase() !== lower);
+      }
+
+      try {
+        localStorage.setItem("ts_banned_emails", JSON.stringify(bannedEmails));
+      } catch (e) {}
+
+      if (firebaseReady) {
+        try {
+          await fs.setDoc(fs.doc(db, "site_settings", "banned"), {
+            emails: bannedEmails,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          alert("Ban Save Error: " + err.message);
+          return;
+        }
+      }
+
+      renderAdminUsersList();
+      renderUserDetailModalContent(selectedUserDetailEmail);
+      showToast(currentlyBanned ? `✅ "${lower}" ကို Unban လုပ်ပြီးပါပြီ` : `🚫 "${lower}" ကို Ban လိုက်ပါပြီ`);
     }
 
     function renderAll() {
@@ -5477,8 +5678,29 @@
           renderAdminUsersList();
         }, () => {});
 
-        onAuthStateChanged(auth, (user) => {
+        // Real-time banned emails listener
+        fs.onSnapshot(fs.doc(db, "site_settings", "banned"), (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().emails)) {
+            bannedEmails = snap.data().emails.map(e => String(e).toLowerCase());
+            try { localStorage.setItem("ts_banned_emails", JSON.stringify(bannedEmails)); } catch (e) {}
+            if (currentUser && isEmailBanned(currentUser.email)) {
+              fs.signOut(auth).catch(() => {});
+              currentUser = null;
+              alert("🚫 သင့် Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
+            }
+            renderAdminUsersList();
+          }
+        }, () => {});
+
+        onAuthStateChanged(auth, async (user) => {
           if (user) {
+            if (isEmailBanned(user.email)) {
+              await fs.signOut(auth).catch(() => {});
+              currentUser = null;
+              alert("🚫 သင့် Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
+              renderAll();
+              return;
+            }
             currentUser = {
               uid: user.uid,
               name: user.displayName || user.email.split("@")[0],
