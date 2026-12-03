@@ -99,6 +99,41 @@
       border: 1px solid rgba(255, 255, 255, 0.75);
     }
 
+    /* EPOSTCARD Wave Bouncing Loader Animation */
+    @keyframes epostcardWave {
+      0%, 60%, 100% {
+        transform: translateY(0) scale(1);
+        color: #0369a1;
+      }
+      30% {
+        transform: translateY(-14px) scale(1.08);
+        color: #0ea5e9;
+      }
+    }
+    .wave-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #eff7fe, #d8eaf9);
+      box-shadow: 4px 4px 9px #b8d2e8, -4px -4px 9px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      font-weight: 800;
+      font-size: 15px;
+      color: #0369a1;
+      animation: epostcardWave 1.4s ease-in-out infinite;
+    }
+    @media (max-width: 480px) {
+      .wave-letter {
+        width: 28px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+    }
+
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
     .paper-sheet {
@@ -990,6 +1025,24 @@
     </div>
   </div>
 
+  <!-- EPOSTCARD WAVE LOADING OVERLAY -->
+  <div id="epostcard-loader-overlay" class="fixed inset-0 z-[70] hidden bg-[#e3f1fc]/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="neu-card px-6 py-8 sm:px-10 sm:py-10 rounded-3xl flex flex-col items-center justify-center gap-5 max-w-md w-full text-center">
+      <div class="flex items-center justify-center gap-1.5 sm:gap-2" aria-label="EPOSTCARD">
+        <span class="wave-letter" style="animation-delay: 0.00s;">E</span>
+        <span class="wave-letter" style="animation-delay: 0.08s;">P</span>
+        <span class="wave-letter" style="animation-delay: 0.16s;">O</span>
+        <span class="wave-letter" style="animation-delay: 0.24s;">S</span>
+        <span class="wave-letter" style="animation-delay: 0.32s;">T</span>
+        <span class="wave-letter" style="animation-delay: 0.40s;">C</span>
+        <span class="wave-letter" style="animation-delay: 0.48s;">A</span>
+        <span class="wave-letter" style="animation-delay: 0.56s;">R</span>
+        <span class="wave-letter" style="animation-delay: 0.64s;">D</span>
+      </div>
+      <p class="text-xs sm:text-sm font-bold tracking-widest text-sky-800 uppercase">Loading please wait</p>
+    </div>
+  </div>
+
   <!-- Hidden QR Matrix Generator Container -->
   <div id="qr-hidden-matrix" class="hidden"></div>
 
@@ -1088,6 +1141,26 @@
       { id: "minimal", name: "Pure QR", icon: "✨" }
     ];
 
+    // --- EPOSTCARD WAVE LOADING OVERLAY CONTROLLER ---
+    function showWaveLoader() {
+      const el = document.getElementById("epostcard-loader-overlay");
+      if (el) el.classList.remove("hidden");
+    }
+
+    function hideWaveLoader() {
+      const el = document.getElementById("epostcard-loader-overlay");
+      if (el) el.classList.add("hidden");
+    }
+
+    function getWaveLoaderHtml() {
+      const letters = ["E", "P", "O", "S", "T", "C", "A", "R", "D"];
+      const boxes = letters.map((ch, idx) =>
+        `<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:38px;border-radius:11px;background:linear-gradient(145deg,#eff7fe,#d8eaf9);box-shadow:4px 4px 9px #b8d2e8,-4px -4px 9px #ffffff;border:1px solid rgba(255,255,255,0.85);font-weight:800;font-size:14px;color:#0369a1;animation:epWave 1.4s ease-in-out ${(idx * 0.08).toFixed(2)}s infinite;">${ch}</span>`
+      ).join("");
+
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>@keyframes epWave{0%,60%,100%{transform:translateY(0) scale(1);color:#0369a1;}30%{transform:translateY(-13px) scale(1.08);color:#0ea5e9;}}body{font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#e3f1fc;color:#0f2942;text-align:center;padding:24px;box-sizing:border-box;}.card{background:linear-gradient(145deg,#ecf6fe,#dcedfb);box-shadow:8px 8px 18px #bdd6eb,-8px -8px 18px #ffffff;border:1px solid rgba(255,255,255,0.8);border-radius:24px;padding:30px 26px;display:flex;flex-direction:column;align-items:center;gap:18px;}.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;}.txt{font-size:13px;font-weight:700;letter-spacing:0.12em;color:#0369a1;text-transform:uppercase;margin:0;}</style></head><body><div class="card"><div class="row">${boxes}</div><p class="txt">Loading please wait</p></div></body></html>`;
+    }
+
     document.addEventListener("keydown", (e) => {
       const demoModal = document.getElementById("demo-viewer-modal");
       if (demoModal && !demoModal.classList.contains("hidden")) {
@@ -1131,6 +1204,7 @@
       if (!isOwnerUser()) return;
       const file = event.target.files[0];
       if (!file) return;
+      showWaveLoader();
       try {
         const compressedLogo = await compressImageToDataUrl(file, 256, 0.85, "image/png");
         adminSocialConfig.brandLogoUrl = compressedLogo;
@@ -1145,6 +1219,8 @@
         showToast("✅ Brand Logo အသစ်ကို ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ!");
       } catch (err) {
         alert("Logo Upload Error: " + err.message);
+      } finally {
+        hideWaveLoader();
       }
     }
 
@@ -2017,14 +2093,14 @@
       if (normalizedDemo) {
         frame.removeAttribute("srcdoc");
         frame.src = normalizedDemo;
+        modal.classList.remove("hidden");
       } else {
-        showToast("Demo ကို ဖွင့်နေပါသည်...");
-        const fullHtml = await loadFullHtmlForItem("templates", tpl);
         frame.removeAttribute("src");
+        frame.srcdoc = getWaveLoaderHtml();
+        modal.classList.remove("hidden");
+        const fullHtml = await loadFullHtmlForItem("templates", tpl);
         frame.srcdoc = fullHtml;
       }
-
-      modal.classList.remove("hidden");
     }
 
     function closeDemoModal() {
@@ -2107,7 +2183,7 @@
             </button>
           </div>
         `;
-        previewFrame.srcdoc = `<!DOCTYPE html><html lang="my"><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#e3f1fc;color:#0f2942;text-align:center;padding:24px;"><div><div style="font-size:32px;margin-bottom:8px;">☁️</div><div style="font-weight:700;color:#0369a1;">Template တစ်ခုကို အရင်ရွေးချယ်ပေးပါ</div></div></body></html>`;
+        previewFrame.srcdoc = getWaveLoaderHtml();
         return;
       }
 
@@ -2216,10 +2292,15 @@
           fileInput.addEventListener("change", async (ev) => {
             const f = ev.target.files[0];
             if (!f) return;
-            const compressed = await compressImageToDataUrl(f, 1280, 0.82);
-            el.setAttribute("src", compressed);
-            imgInput.value = "(Compressed Image Ready)";
-            syncWorkingDocToPreview();
+            showWaveLoader();
+            try {
+              const compressed = await compressImageToDataUrl(f, 1280, 0.82);
+              el.setAttribute("src", compressed);
+              imgInput.value = "(Compressed Image Ready)";
+              syncWorkingDocToPreview();
+            } finally {
+              hideWaveLoader();
+            }
           });
           fileLabel.appendChild(fileInput);
           block.appendChild(fileLabel);
@@ -2340,16 +2421,20 @@
     async function useTemplate(tplId) {
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
-      showToast("Template ကို ပြင်ဆင်နေပါသည်...");
-      const fullHtml = await loadFullHtmlForItem("templates", tpl);
-      editingProjectId = null;
-      activeTemplate = { ...tpl, html: fullHtml };
-      localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
-      document.getElementById("project-title").value = tpl.title;
-      updateEditorHeaderInfo();
-      buildVisualEditor(fullHtml);
-      switchTab("editor");
-      showToast("စာသားနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ");
+      showWaveLoader();
+      try {
+        const fullHtml = await loadFullHtmlForItem("templates", tpl);
+        editingProjectId = null;
+        activeTemplate = { ...tpl, html: fullHtml };
+        localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
+        document.getElementById("project-title").value = tpl.title;
+        updateEditorHeaderInfo();
+        buildVisualEditor(fullHtml);
+        switchTab("editor");
+        showToast("စာသားနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ");
+      } finally {
+        hideWaveLoader();
+      }
     }
 
     async function reopenSavedProjectInEditor(projectId) {
@@ -2365,47 +2450,51 @@
         return;
       }
 
-      showToast("သိမ်းထားသော Page ကို ပြန်ဖွင့်နေပါသည်...");
-      const savedFullHtml = await loadFullHtmlForItem("user_projects", req);
+      showWaveLoader();
+      try {
+        const savedFullHtml = await loadFullHtmlForItem("user_projects", req);
 
-      if (req.draftState) {
-        try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState); } catch (e) {}
-      } else {
-        localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
+        if (req.draftState) {
+          try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState); } catch (e) {}
+        } else {
+          localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
+        }
+
+        const matchedTpl = templates.find(t =>
+          (req.templateId && t.id === req.templateId) ||
+          (req.templateTitle && t.title === req.templateTitle)
+        );
+
+        let tplHtml = "";
+        if (matchedTpl) {
+          tplHtml = await loadFullHtmlForItem("templates", matchedTpl);
+        }
+
+        activeTemplate = matchedTpl
+          ? { ...matchedTpl, html: tplHtml }
+          : {
+              id: req.templateId || "",
+              title: req.templateTitle || req.title || "Template",
+              price: req.price || 0,
+              html: savedFullHtml || ""
+            };
+
+        editingProjectId = req.id;
+        switchTab("editor");
+
+        document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
+        updateEditorHeaderInfo();
+
+        if (tplHtml) {
+          buildVisualEditor(tplHtml, savedFullHtml || "");
+        } else {
+          buildVisualEditor(savedFullHtml || "");
+        }
+
+        showToast("Template ထဲသို့ ပြန်ရောက်ပါပြီ — ပြင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ");
+      } finally {
+        hideWaveLoader();
       }
-
-      const matchedTpl = templates.find(t =>
-        (req.templateId && t.id === req.templateId) ||
-        (req.templateTitle && t.title === req.templateTitle)
-      );
-
-      let tplHtml = "";
-      if (matchedTpl) {
-        tplHtml = await loadFullHtmlForItem("templates", matchedTpl);
-      }
-
-      activeTemplate = matchedTpl
-        ? { ...matchedTpl, html: tplHtml }
-        : {
-            id: req.templateId || "",
-            title: req.templateTitle || req.title || "Template",
-            price: req.price || 0,
-            html: savedFullHtml || ""
-          };
-
-      editingProjectId = req.id;
-      switchTab("editor");
-
-      document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
-      updateEditorHeaderInfo();
-
-      if (tplHtml) {
-        buildVisualEditor(tplHtml, savedFullHtml || "");
-      } else {
-        buildVisualEditor(savedFullHtml || "");
-      }
-
-      showToast("Template ထဲသို့ ပြန်ရောက်ပါပြီ — ပြင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ");
     }
 
     function handlePrimaryEditorAction() {
@@ -2435,8 +2524,8 @@
       const mainBtn = document.getElementById("btn-request-link");
       if (mainBtn) {
         mainBtn.disabled = true;
-        mainBtn.textContent = "ပုံများချုံ့၍ Save နေပါသည်...";
       }
+      showWaveLoader();
 
       try {
         const updatedTitle = document.getElementById("project-title").value.trim() || req.title || "Untitled Page";
@@ -2471,6 +2560,7 @@
       } catch (err) {
         alert("Save Error: " + err.message);
       } finally {
+        hideWaveLoader();
         if (mainBtn) {
           mainBtn.disabled = false;
           updateEditorHeaderInfo();
@@ -2592,6 +2682,7 @@
     async function handlePaymentScreenshot(event) {
       const file = event.target.files[0];
       if (!file) return;
+      showWaveLoader();
       try {
         const compressedDataUrl = await compressImageToDataUrl(file, 900, 0.78, "image/jpeg");
         selectedPaymentScreenshot = compressedDataUrl;
@@ -2601,6 +2692,8 @@
         showToast("Payment Screenshot ထည့်သွင်းပြီးပါပြီ");
       } catch (err) {
         alert("ပုံဖတ်ရာတွင် အမှားဖြစ်နေပါသည်: " + err.message);
+      } finally {
+        hideWaveLoader();
       }
     }
 
@@ -2616,14 +2709,9 @@
     async function submitLinkRequest(price, paymentScreenshot, isAdminFree = false) {
       const submitBtn = document.getElementById("btn-submit-payment");
       const mainBtn = document.getElementById("btn-request-link");
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "ပုံများချုံ့၍ Link ထုတ်နေပါသည်...";
-      }
-      if (mainBtn) {
-        mainBtn.disabled = true;
-        mainBtn.textContent = isAdminFree ? "ပုံများချုံ့၍ Link ထုတ်နေပါသည်..." : "တောင်းဆိုမှု ပို့နေပါသည်...";
-      }
+      if (submitBtn) submitBtn.disabled = true;
+      if (mainBtn) mainBtn.disabled = true;
+      showWaveLoader();
 
       try {
         const title = document.getElementById("project-title").value.trim() || "Untitled Page";
@@ -2696,6 +2784,7 @@
       } catch (err) {
         alert("Link ထုတ်ရာတွင် Error ဖြစ်နေပါသည်: " + err.message);
       } finally {
+        hideWaveLoader();
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = "✅ Admin ဆီပို့ပြီး Link ထုတ်မည်";
@@ -3337,10 +3426,8 @@
       }
 
       const btn = document.getElementById("btn-upload-tpl");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "ပုံများချုံ့၍ Upload တင်နေပါသည်...";
-      }
+      if (btn) btn.disabled = true;
+      showWaveLoader();
 
       try {
         rawHtml = await compressAllEmbeddedImages(rawHtml);
@@ -3379,6 +3466,7 @@
       } catch (err) {
         alert("Upload Error: " + err.message);
       } finally {
+        hideWaveLoader();
         if (btn) {
           btn.disabled = false;
           btn.textContent = "Template ကို Upload တင်မည်";
@@ -3391,19 +3479,23 @@
       const tpl = templates.find(t => t.id === tplId);
       if (!tpl) return;
 
-      showToast("Template Data ကို ဖွင့်နေပါသည်...");
-      const fullHtml = await loadFullHtmlForItem("templates", tpl);
+      showWaveLoader();
+      try {
+        const fullHtml = await loadFullHtmlForItem("templates", tpl);
 
-      renderCategoryControls();
-      document.getElementById("edit-tpl-id").value = tpl.id;
-      document.getElementById("edit-tpl-title").value = tpl.title || "";
-      document.getElementById("edit-tpl-price").value = String(tpl.price ?? 0);
-      document.getElementById("edit-tpl-category").value = tpl.category || "";
-      document.getElementById("edit-tpl-desc").value = tpl.description || "";
-      document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
-      document.getElementById("edit-tpl-code").value = fullHtml || "";
+        renderCategoryControls();
+        document.getElementById("edit-tpl-id").value = tpl.id;
+        document.getElementById("edit-tpl-title").value = tpl.title || "";
+        document.getElementById("edit-tpl-price").value = String(tpl.price ?? 0);
+        document.getElementById("edit-tpl-category").value = tpl.category || "";
+        document.getElementById("edit-tpl-desc").value = tpl.description || "";
+        document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
+        document.getElementById("edit-tpl-code").value = fullHtml || "";
 
-      document.getElementById("edit-template-modal").classList.remove("hidden");
+        document.getElementById("edit-template-modal").classList.remove("hidden");
+      } finally {
+        hideWaveLoader();
+      }
     }
 
     function closeEditTemplateModal() {
@@ -3438,10 +3530,8 @@
       }
 
       const btn = document.getElementById("btn-save-edited-tpl");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "သိမ်းဆည်းနေပါသည်...";
-      }
+      if (btn) btn.disabled = true;
+      showWaveLoader();
 
       try {
         rawHtml = await compressAllEmbeddedImages(rawHtml);
@@ -3476,6 +3566,7 @@
       } catch (err) {
         alert("Update Error: " + err.message);
       } finally {
+        hideWaveLoader();
         if (btn) {
           btn.disabled = false;
           btn.textContent = "💾 ပြင်ဆင်မှုများ သိမ်းဆည်းမည်";
@@ -3504,10 +3595,15 @@
       if (!isOwnerUser()) return;
       const req = userRequests.find(r => r.id === projectId);
       if (!req) return;
-      const fullHtml = await loadFullHtmlForItem("user_projects", req);
-      const win = window.open("", "_blank");
-      win.document.write(fullHtml);
-      win.document.close();
+      showWaveLoader();
+      try {
+        const fullHtml = await loadFullHtmlForItem("user_projects", req);
+        const win = window.open("", "_blank");
+        win.document.write(fullHtml);
+        win.document.close();
+      } finally {
+        hideWaveLoader();
+      }
     }
 
     function openAdminSlipModal(projectId) {
