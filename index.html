@@ -1375,25 +1375,7 @@
             <span id="admin-note-updated-label" class="text-[11px] text-sky-800 font-semibold"></span>
           </div>
 
-          <!-- Editable Paper View (Owner Only) -->
-          <div id="admin-paper-editor-view" class="hidden pl-14 pr-5 sm:pr-8 py-5 space-y-3">
-            <div>
-              <input id="admin-note-title-input" type="text" placeholder="ခေါင်းစဉ်ရေးရန် (ဥပမာ - အသိပေးကြေညာချက်)"
-                class="w-full bg-transparent border-b border-dashed border-sky-300 focus:border-sky-600 focus:outline-none text-base font-extrabold text-slate-900 py-1.5 placeholder:text-slate-400" />
-            </div>
-            <div>
-              <textarea id="admin-note-content-input" rows="6" placeholder="Admin ရေးချင်တဲ့ စာသားများကို ဒီစာရွက်ပေါ်မှာ လွတ်လပ်စွာ ရေးသားနိုင်ပါသည်..."
-                class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
-            </div>
-            <div class="pt-2 flex items-center justify-between gap-3 border-t border-sky-200/60">
-              <span class="text-[11px] text-sky-800 font-medium">💡 ရေးပြီးပါက Save နှိပ်လိုက်လျှင် User များအားလုံး ဤစာရွက်ကို ဖတ်ရှုနိုင်ပါမည်။</span>
-              <button type="button" onclick="saveAdminNote()" class="neu-btn-sky px-4 py-2 text-xs font-bold rounded-xl shrink-0">
-                💾 စာရွက်သိမ်းမည်
-              </button>
-            </div>
-          </div>
-
-          <!-- Read-Only Paper View (Regular Users) -->
+          <!-- Read-Only Paper View -->
           <div id="admin-paper-reader-view" class="pl-14 pr-5 sm:pr-8 py-6">
             <h3 id="admin-note-title-display" class="text-base font-extrabold text-slate-900 mb-2"></h3>
             <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
@@ -1607,6 +1589,31 @@
             <button type="button" onclick="saveAdminSocialInfo()" class="neu-btn-sky px-6 py-2.5 text-xs font-bold rounded-xl">
               💾 Save Settings
             </button>
+          </div>
+        </div>
+
+        <!-- Admin Note & Announcement Editor (Inside Brand Settings) -->
+        <div class="paper-sheet rounded-3xl overflow-hidden relative">
+          <div class="px-5 sm:px-8 py-3.5 bg-sky-100/80 border-b border-sky-200/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">📌</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Admin Note & Announcement</span>
+            </div>
+          </div>
+          <div id="admin-paper-editor-view" class="pl-14 pr-5 sm:pr-8 py-5 space-y-3">
+            <div>
+              <input id="admin-note-title-input" type="text" placeholder="ခေါင်းစဉ်ရေးရန်..."
+                class="w-full bg-transparent border-b border-dashed border-sky-300 focus:border-sky-600 focus:outline-none text-base font-extrabold text-slate-900 py-1.5 placeholder:text-slate-400" />
+            </div>
+            <div>
+              <textarea id="admin-note-content-input" rows="5" placeholder="Admin Note & Announcement စာသား..."
+                class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
+            </div>
+            <div class="pt-2 flex justify-end border-t border-sky-200/60">
+              <button type="button" onclick="saveAdminNote()" class="neu-btn-sky px-5 py-2 text-xs font-bold rounded-xl">
+                💾 Save Note
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -2181,6 +2188,27 @@
     </div>
   </div>
 
+  <!-- ADMIN NOTE & ANNOUNCEMENT POPUP MODAL (ON CREATE CLICK) -->
+  <div id="admin-announcement-modal" class="fixed inset-0 z-[60] hidden bg-sky-950/65 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="paper-sheet w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl my-auto">
+        <div class="px-6 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center gap-2">
+          <span class="text-lg">📌</span>
+          <h3 class="text-base font-extrabold">Admin Note & Announcement</h3>
+        </div>
+        <div class="pl-14 pr-6 py-6 space-y-3 max-h-[65vh] overflow-y-auto">
+          <h4 id="aam-title" class="text-base font-extrabold text-slate-900"></h4>
+          <div id="aam-content" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
+        </div>
+        <div class="px-6 py-4 bg-sky-100/80 border-t border-sky-200/80 flex justify-end">
+          <button type="button" onclick="acceptAdminAnnouncement()" class="neu-btn-sky px-6 py-2.5 text-sm font-extrabold rounded-2xl">
+            ✅ လက်ခံပါတယ်
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm"></div>
 
@@ -2254,6 +2282,7 @@
     let activeCommentTplId = "";
     let siteNotifications = JSON.parse(localStorage.getItem("ts_site_notifications") || "[]");
     let lastNotiReadAtMs = Number(localStorage.getItem("ts_last_noti_read_ms") || "0");
+    let personalWelcomeNoti = JSON.parse(localStorage.getItem("ts_personal_welcome_noti") || "null");
 
     // Filter Sub-Tabs State
     let selectedGalleryCategory = "ALL";
@@ -2327,6 +2356,29 @@
       hideWaveLoader();
     }
 
+    function showAdminAnnouncementPopup() {
+      const noteTitle = (adminSocialConfig.adminNoteTitle || "").trim();
+      const noteContent = (adminSocialConfig.adminNoteContent || "").trim();
+      if (!noteTitle && !noteContent) return;
+
+      const titleEl = document.getElementById("aam-title");
+      const contentEl = document.getElementById("aam-content");
+      if (titleEl) {
+        titleEl.textContent = noteTitle;
+        titleEl.classList.toggle("hidden", !noteTitle);
+      }
+      if (contentEl) {
+        contentEl.textContent = noteContent;
+      }
+      const modal = document.getElementById("admin-announcement-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function acceptAdminAnnouncement() {
+      const modal = document.getElementById("admin-announcement-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
     function enterAppFromLanding() {
       hasEnteredApp = true;
       const zzView = document.getElementById("zz-landing-view");
@@ -2335,6 +2387,7 @@
       if (mainWrapper) mainWrapper.classList.remove("hidden");
       switchTab("gallery");
       window.scrollTo({ top: 0, behavior: "instant" });
+      showAdminAnnouncementPopup();
     }
 
     function returnToLanding() {
@@ -3025,10 +3078,6 @@
       }
 
       if (adminMode) {
-        if (paperWrap) paperWrap.classList.remove("hidden");
-        if (editorView) editorView.classList.remove("hidden");
-        if (readerView) readerView.classList.add("hidden");
-
         const titleInput = document.getElementById("admin-note-title-input");
         const contentInput = document.getElementById("admin-note-content-input");
         if (titleInput && document.activeElement !== titleInput) {
@@ -3037,22 +3086,20 @@
         if (contentInput && document.activeElement !== contentInput) {
           contentInput.value = adminSocialConfig.adminNoteContent || "";
         }
+      }
+      if (!noteTitle && !noteContent) {
+        if (paperWrap) paperWrap.classList.add("hidden");
       } else {
-        if (editorView) editorView.classList.add("hidden");
-        if (!noteTitle && !noteContent) {
-          if (paperWrap) paperWrap.classList.add("hidden");
-        } else {
-          if (paperWrap) paperWrap.classList.remove("hidden");
-          if (readerView) readerView.classList.remove("hidden");
-          const titleDisp = document.getElementById("admin-note-title-display");
-          const contentDisp = document.getElementById("admin-note-content-display");
-          if (titleDisp) {
-            titleDisp.textContent = noteTitle;
-            titleDisp.classList.toggle("hidden", !noteTitle);
-          }
-          if (contentDisp) {
-            contentDisp.textContent = noteContent;
-          }
+        if (paperWrap) paperWrap.classList.remove("hidden");
+        if (readerView) readerView.classList.remove("hidden");
+        const titleDisp = document.getElementById("admin-note-title-display");
+        const contentDisp = document.getElementById("admin-note-content-display");
+        if (titleDisp) {
+          titleDisp.textContent = noteTitle;
+          titleDisp.classList.toggle("hidden", !noteTitle);
+        }
+        if (contentDisp) {
+          contentDisp.textContent = noteContent;
         }
       }
     }
@@ -5150,6 +5197,7 @@
           await fs.setDoc(fs.doc(db, "template_feedback", tplId), fbData, { merge: true });
         } catch (err) {
           console.warn("Feedback cloud sync error:", err.message);
+          showToast("⚠️ Firestore Rules တွင် template_feedback ခွင့်ပြုချက် မရှိသေးပါ: " + err.message);
         }
       }
     }
@@ -5970,8 +6018,23 @@
         loginCount: isNewLocal ? 1 : (Number(registeredUsersList[existingIdx].loginCount || 1) + 1)
       };
 
-      if (isNewLocal) registeredUsersList.unshift(updatedLocal);
-      else registeredUsersList[existingIdx] = updatedLocal;
+      const brandName = (adminSocialConfig.brandName || "Epostcard MM").trim() || "Epostcard MM";
+      const buildWelcomeNoti = () => ({
+        id: "welcome_" + userId,
+        title: `🎉 Welcome to ${brandName}!`,
+        message: `မင်္ဂလာပါ ${user.name || user.email.split("@")[0]} ☁️💙\n${brandName} မှ ကြိုဆိုပါတယ်။ Template များကို စိတ်ကြိုက်ရွေးချယ်အသုံးပြုနိုင်ပါပြီ။`,
+        targetEmail: user.email.toLowerCase(),
+        createdAt: nowStr,
+        createdAtMs: nowMs
+      });
+
+      if (isNewLocal) {
+        registeredUsersList.unshift(updatedLocal);
+        personalWelcomeNoti = buildWelcomeNoti();
+        try { localStorage.setItem("ts_personal_welcome_noti", JSON.stringify(personalWelcomeNoti)); } catch (e) {}
+      } else {
+        registeredUsersList[existingIdx] = updatedLocal;
+      }
 
       try {
         localStorage.setItem("ts_registered_users", JSON.stringify(registeredUsersList));
@@ -5982,6 +6045,9 @@
           const userRef = fs.doc(db, "registered_users", userId);
           const snap = await fs.getDoc(userRef);
           if (!snap.exists()) {
+            const welcomeObj = buildWelcomeNoti();
+            personalWelcomeNoti = welcomeObj;
+            try { localStorage.setItem("ts_personal_welcome_noti", JSON.stringify(personalWelcomeNoti)); } catch (e) {}
             await fs.setDoc(userRef, {
               uid: userId,
               name: user.name || user.email.split("@")[0],
@@ -5991,13 +6057,19 @@
               firstLoginAtMs: nowMs,
               lastLoginAt: nowStr,
               lastLoginAtMs: nowMs,
-              loginCount: 1
+              loginCount: 1,
+              welcomeNoti: welcomeObj
             });
             await fs.setDoc(fs.doc(db, "site_settings", "stats"), {
               totalRegisteredUsers: fs.increment(1),
               updatedAt: nowMs
             }, { merge: true }).catch(() => {});
           } else {
+            const existingData = snap.data();
+            if (existingData && existingData.welcomeNoti) {
+              personalWelcomeNoti = existingData.welcomeNoti;
+              try { localStorage.setItem("ts_personal_welcome_noti", JSON.stringify(personalWelcomeNoti)); } catch (e) {}
+            }
             await fs.setDoc(userRef, {
               name: user.name || user.email.split("@")[0],
               email: user.email,
@@ -6011,6 +6083,7 @@
           console.warn("Could not record registered user:", err.message);
         }
       }
+      renderNotificationsBell();
       renderLandingStatsAndLinks();
       renderAdminUsersList();
     }
@@ -6239,8 +6312,8 @@
 
       if (firebaseReady) {
         try {
-          await fs.setDoc(fs.doc(db, "site_settings", "banned"), {
-            emails: bannedEmails,
+          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+            bannedEmails: bannedEmails,
             updatedAt: Date.now()
           }, { merge: true });
         } catch (err) {
@@ -6256,7 +6329,13 @@
 
     function getVisibleUserNotifications() {
       const myEmail = (currentUser?.email || "").trim().toLowerCase();
-      return siteNotifications
+      const combined = [...siteNotifications];
+      if (personalWelcomeNoti && myEmail && (personalWelcomeNoti.targetEmail || "").toLowerCase() === myEmail) {
+        if (!combined.some(n => n.id === personalWelcomeNoti.id)) {
+          combined.push(personalWelcomeNoti);
+        }
+      }
+      return combined
         .filter(n => {
           const target = (n.targetEmail || "").trim().toLowerCase();
           return !target || (myEmail && target === myEmail);
@@ -6344,7 +6423,10 @@
 
       if (firebaseReady) {
         try {
-          await fs.setDoc(fs.doc(db, "notifications", notiId), notiObj);
+          await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+            notificationsList: siteNotifications,
+            updatedAt: Date.now()
+          }, { merge: true });
         } catch (err) {
           alert("Send Error: " + err.message);
           return;
@@ -6360,7 +6442,10 @@
       renderAdminSentNotifications();
       renderNotificationsBell();
       if (firebaseReady) {
-        await fs.deleteDoc(fs.doc(db, "notifications", notiId)).catch(() => {});
+        await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+          notificationsList: siteNotifications,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
       }
       showToast("Notification ကို ဖျက်လိုက်ပါပြီ");
     }
@@ -6470,9 +6555,26 @@
 
         fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
           if (docSnap.exists()) {
-            adminSocialConfig = Object.assign({}, DEFAULT_ADMIN_SOCIAL, docSnap.data());
+            const data = docSnap.data();
+            adminSocialConfig = Object.assign({}, DEFAULT_ADMIN_SOCIAL, data);
             if (!Array.isArray(adminSocialConfig.templateCategories)) {
               adminSocialConfig.templateCategories = [...DEFAULT_ADMIN_SOCIAL.templateCategories];
+            }
+            if (Array.isArray(data.notificationsList)) {
+              siteNotifications = data.notificationsList;
+              try { localStorage.setItem("ts_site_notifications", JSON.stringify(siteNotifications)); } catch (e) {}
+              renderNotificationsBell();
+              renderAdminSentNotifications();
+            }
+            if (Array.isArray(data.bannedEmails)) {
+              bannedEmails = data.bannedEmails.map(e => String(e).toLowerCase());
+              try { localStorage.setItem("ts_banned_emails", JSON.stringify(bannedEmails)); } catch (e) {}
+              if (currentUser && isEmailBanned(currentUser.email)) {
+                fs.signOut(auth).catch(() => {});
+                currentUser = null;
+                alert("🚫 သင့် Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
+              }
+              renderAdminUsersList();
             }
             saveLocal();
             renderBrandLogo();
