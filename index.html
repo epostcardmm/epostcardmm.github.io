@@ -134,6 +134,10 @@
       }
     }
 
+    #epostcard-loader-overlay {
+      transition: opacity 0.28s ease;
+    }
+
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
     .paper-sheet {
@@ -1025,8 +1029,8 @@
     </div>
   </div>
 
-  <!-- EPOSTCARD WAVE LOADING OVERLAY -->
-  <div id="epostcard-loader-overlay" class="fixed inset-0 z-[70] hidden bg-[#e3f1fc]/90 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- EPOSTCARD WAVE LOADING OVERLAY (SHOWN IMMEDIATELY ON STARTUP UNTIL TEMPLATES ARE READY) -->
+  <div id="epostcard-loader-overlay" class="fixed inset-0 z-[70] bg-[#e3f1fc] flex items-center justify-center p-4">
     <div class="neu-card px-6 py-8 sm:px-10 sm:py-10 rounded-3xl flex flex-col items-center justify-center gap-5 max-w-md w-full text-center">
       <div class="flex items-center justify-center gap-1.5 sm:gap-2" aria-label="EPOSTCARD">
         <span class="wave-letter" style="animation-delay: 0.00s;">E</span>
@@ -1081,6 +1085,7 @@
     let db = null;
     let fs = {};
     let firebaseReady = false;
+    let isInitialBootComplete = false;
 
     let currentUser = JSON.parse(localStorage.getItem("ts_user") || "null");
     let adminSocialConfig = Object.assign(
@@ -1144,13 +1149,35 @@
     // --- EPOSTCARD WAVE LOADING OVERLAY CONTROLLER ---
     function showWaveLoader() {
       const el = document.getElementById("epostcard-loader-overlay");
-      if (el) el.classList.remove("hidden");
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.style.opacity = "1";
     }
 
     function hideWaveLoader() {
       const el = document.getElementById("epostcard-loader-overlay");
-      if (el) el.classList.add("hidden");
+      if (!el || el.classList.contains("hidden")) return;
+      el.style.opacity = "0";
+      setTimeout(() => {
+        el.classList.add("hidden");
+        el.classList.remove("bg-[#e3f1fc]");
+        el.classList.add("bg-[#e3f1fc]/90", "backdrop-blur-md");
+      }, 260);
     }
+
+    function completeInitialBoot() {
+      if (isInitialBootComplete) return;
+      isInitialBootComplete = true;
+      renderAll();
+      hideWaveLoader();
+    }
+
+    // Safety fallback so initial loader never blocks indefinitely on slow connections
+    setTimeout(() => {
+      if (!isInitialBootComplete) {
+        completeInitialBoot();
+      }
+    }, 6500);
 
     function getWaveLoaderHtml() {
       const letters = ["E", "P", "O", "S", "T", "C", "A", "R", "D"];
@@ -3693,6 +3720,10 @@
 
     function renderTemplates() {
       const grid = document.getElementById("templates-grid");
+      if (!isInitialBootComplete) {
+        grid.innerHTML = "";
+        return;
+      }
       const adminMode = isOwnerUser();
 
       const filteredTemplates = selectedGalleryCategory === "ALL"
@@ -4145,6 +4176,14 @@
         pill.textContent = "☁️ Live Cloud";
         pill.className = "hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold neu-pill text-sky-800";
 
+        let adminReady = false;
+        let templatesReady = false;
+        const checkInitialReady = () => {
+          if (adminReady && templatesReady) {
+            completeInitialBoot();
+          }
+        };
+
         fs.onSnapshot(fs.doc(db, "site_settings", "admin_info"), (docSnap) => {
           if (docSnap.exists()) {
             adminSocialConfig = Object.assign({}, DEFAULT_ADMIN_SOCIAL, docSnap.data());
@@ -4156,6 +4195,11 @@
             renderCategoryControls();
             renderAdminSocialLinks();
           }
+          adminReady = true;
+          checkInitialReady();
+        }, () => {
+          adminReady = true;
+          checkInitialReady();
         });
 
         const tplQuery = fs.query(fs.collection(db, "templates"), fs.orderBy("createdAt", "desc"));
@@ -4172,10 +4216,19 @@
             activeTemplate = null;
             buildVisualEditor("");
           }
-          renderCategoryControls();
-          renderTemplates();
-          renderOwnerTemplates();
-          updateEditorHeaderInfo();
+
+          if (!templatesReady) {
+            templatesReady = true;
+            checkInitialReady();
+          } else {
+            renderCategoryControls();
+            renderTemplates();
+            renderOwnerTemplates();
+            updateEditorHeaderInfo();
+          }
+        }, () => {
+          templatesReady = true;
+          checkInitialReady();
         });
 
         onAuthStateChanged(auth, (user) => {
@@ -4200,6 +4253,7 @@
         console.error("Firebase init failed:", err);
         pill.textContent = "Local Mode (Offline)";
         pill.className = "hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold neu-pill text-amber-800";
+        completeInitialBoot();
       }
     }
 
