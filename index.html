@@ -24,8 +24,11 @@
       --sky-muted: #4c6c8a;
     }
 
+    html, body, button, input, select, textarea {
+      font-family: 'Times New Roman', Times, 'Noto Sans Myanmar', serif;
+    }
+
     body {
-      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
       background-color: var(--sky-bg);
       color: var(--sky-ink);
     }
@@ -189,9 +192,808 @@
       #desktop-nav { display: none !important; }
       #mobile-nav { display: flex !important; }
     }
+
+    /* === ZZ LANDING VIEW (SKYBLUE NEUMORPHISM) === */
+    #zz-landing-view {
+      min-height: 100vh;
+      width: 100%;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(186, 230, 253, 0.85) 0%, rgba(186, 230, 253, 0) 48%),
+        radial-gradient(circle at 88% 18%, rgba(224, 242, 254, 0.9) 0%, rgba(224, 242, 254, 0) 50%),
+        radial-gradient(circle at 50% 52%, rgba(219, 239, 255, 0.7) 0%, rgba(227, 241, 252, 0) 60%),
+        linear-gradient(180deg, #e7f3fd 0%, #e3f1fc 55%, #dcebfa 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .zz-page-wrapper {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      padding: 32px 22px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .zz-hero-header {
+      margin-top: 4px;
+      z-index: 2;
+    }
+
+    .zz-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sky-muted);
+      margin-bottom: 8px;
+    }
+
+    .zz-main-title {
+      font-family: 'Times New Roman', Times, 'Noto Sans Myanmar', serif;
+      font-size: 33px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--sky-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .zz-main-title .zz-brand {
+      font-weight: 700;
+      color: var(--sky-accent);
+    }
+
+    .zz-stage-container {
+      position: relative;
+      width: 100%;
+      height: 305px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 18px;
+      margin: 6px 0 4px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .zz-stage-glow {
+      position: absolute;
+      width: 280px;
+      height: 235px;
+      bottom: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 72%);
+      filter: blur(12px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .zz-floating-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .zz-mini-heart {
+      position: absolute;
+      color: #0ea5e9;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 1.2s ease;
+    }
+
+    .zz-stage-container.is-open .zz-mini-heart.h1 {
+      top: 30px;
+      right: 52px;
+      font-size: 13px;
+      opacity: 0.85;
+      animation: zzFloatHeart 3.4s ease-in-out infinite;
+    }
+
+    .zz-stage-container.is-open .zz-mini-heart.h2 {
+      top: 72px;
+      left: 46px;
+      font-size: 11px;
+      color: #38bdf8;
+      opacity: 0.8;
+      animation: zzFloatHeart 3.8s ease-in-out infinite 0.5s;
+    }
+
+    .zz-stage-container.is-open .zz-mini-heart.h3 {
+      top: 125px;
+      right: 38px;
+      font-size: 10px;
+      color: #0284c7;
+      opacity: 0.7;
+      animation: zzFloatHeart 3.2s ease-in-out infinite 1s;
+    }
+
+    @keyframes zzFloatHeart {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.12); }
+    }
+
+    .zz-envelope-box {
+      position: relative;
+      width: 236px;
+      height: 154px;
+      perspective: 1000px;
+      z-index: 2;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zz-envelope-box:active {
+      transform: scale(0.98);
+    }
+
+    .zz-env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #7dd3fc, #38bdf8);
+      box-shadow: 10px 10px 22px #b6d0e6, -10px -10px 22px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      z-index: 1;
+    }
+
+    .zz-env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 98px;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.75s cubic-bezier(0.34, 1.35, 0.64, 1), z-index 0s linear 0.35s;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .zz-stage-container.is-open .zz-env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+      transition: transform 0.75s cubic-bezier(0.34, 1.35, 0.64, 1), z-index 0s linear 0.2s;
+    }
+
+    .zz-env-flap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 4px 6px rgba(2, 132, 199, 0.18));
+    }
+
+    .zz-env-seal {
+      position: absolute;
+      top: 68px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      box-shadow: 4px 4px 10px rgba(3, 105, 161, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 13px;
+      z-index: 7;
+      opacity: 1;
+      transition: opacity 0.28s ease, transform 0.35s ease;
+    }
+
+    .zz-stage-container.is-open .zz-env-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+    }
+
+    .zz-letter-card {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      height: 162px;
+      background: linear-gradient(145deg, #f8fcff, #eef6fd);
+      border-radius: 14px;
+      padding: 13px 15px 14px;
+      box-shadow: 6px 6px 16px rgba(130, 175, 212, 0.32), -4px -4px 12px rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      z-index: 3;
+      transform: translateY(14px) scale(0.95);
+      opacity: 0;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .zz-stage-container.is-open .zz-letter-card {
+      transform: translateY(-76px) scale(1);
+      opacity: 1;
+      transition-delay: 0.18s;
+    }
+
+    .zz-letter-watermark {
+      align-self: flex-end;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #6b93b5;
+      margin-bottom: 4px;
+    }
+
+    .zz-letter-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 2px;
+    }
+
+    .zz-letter-line {
+      font-family: 'Times New Roman', Times, 'Noto Sans Myanmar', serif;
+      font-style: italic;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--sky-ink);
+      border-bottom: 1px solid #d7e8f7;
+      padding-bottom: 3px;
+      min-height: 26px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zz-letter-line.empty-rule {
+      border-bottom: 1px solid #d7e8f7;
+      min-height: 24px;
+    }
+
+    .zz-env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .zz-env-pocket svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .zz-polaroid {
+      position: absolute;
+      width: 96px;
+      background: linear-gradient(145deg, #f3f9ff, #e3f0fc);
+      padding: 6px 6px 8px;
+      border-radius: 12px;
+      box-shadow: 7px 7px 16px #b5cfe6, -6px -6px 14px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      z-index: 5;
+      opacity: 0;
+      transition: transform 0.72s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .zz-polaroid.left {
+      left: -30px;
+      bottom: 14px;
+      transform: translate(35px, 20px) rotate(0deg) scale(0.5);
+    }
+
+    .zz-polaroid.right {
+      right: -30px;
+      bottom: 14px;
+      transform: translate(-35px, 20px) rotate(0deg) scale(0.5);
+    }
+
+    .zz-stage-container.is-open .zz-polaroid.left {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-7deg) scale(1);
+      transition-delay: 0.32s;
+    }
+
+    .zz-stage-container.is-open .zz-polaroid.right {
+      opacity: 1;
+      transform: translate(0, 0) rotate(7deg) scale(1);
+      transition-delay: 0.4s;
+    }
+
+    .zz-polaroid-img {
+      width: 100%;
+      height: 70px;
+      border-radius: 7px;
+      overflow: hidden;
+      position: relative;
+      background: #dceefb;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .zz-polaroid-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 400%;
+      height: 400%;
+      transform: scale(0.25);
+      transform-origin: top left;
+      border: 0;
+      pointer-events: none;
+      background: #ffffff;
+    }
+
+    .zz-polaroid-caption {
+      font-family: 'Times New Roman', Times, 'Noto Sans Myanmar', serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sky-accent-deep);
+      text-align: center;
+      margin-top: 5px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zz-audio-pill {
+      position: absolute;
+      top: 66px;
+      right: -34px;
+      background: linear-gradient(145deg, #f1f8fe, #dfeefb);
+      border-radius: 999px;
+      padding: 5px 10px 5px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 5px 5px 12px #b6d0e6, -4px -4px 10px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      z-index: 6;
+      opacity: 0;
+      transform: translateY(10px) scale(0.75);
+      transition: all 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .zz-audio-pill.align-left {
+      right: auto;
+      left: -34px;
+      top: 84px;
+    }
+
+    .zz-stage-container.is-open .zz-audio-pill {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition-delay: 0.52s;
+    }
+
+    .zz-audio-play-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 8px;
+      padding-left: 1.5px;
+    }
+
+    .zz-waveform {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .zz-waveform span {
+      display: block;
+      width: 2px;
+      background: #0ea5e9;
+      border-radius: 2px;
+      animation: zzWavePulse 1.1s ease-in-out infinite;
+    }
+
+    .zz-waveform span:nth-child(1) { height: 5px; animation-delay: 0.0s; }
+    .zz-waveform span:nth-child(2) { height: 11px; animation-delay: 0.15s; }
+    .zz-waveform span:nth-child(3) { height: 7px; animation-delay: 0.3s; }
+    .zz-waveform span:nth-child(4) { height: 13px; animation-delay: 0.45s; }
+    .zz-waveform span:nth-child(5) { height: 8px; animation-delay: 0.6s; }
+    .zz-waveform span:nth-child(6) { height: 12px; animation-delay: 0.75s; }
+    .zz-waveform span:nth-child(7) { height: 6px; animation-delay: 0.9s; }
+    .zz-waveform span:nth-child(8) { height: 10px; animation-delay: 0.2s; }
+
+    @keyframes zzWavePulse {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.65; }
+      50% { transform: scaleY(1.1); opacity: 1; }
+    }
+
+    .zz-actions-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 6px 0 12px;
+      z-index: 3;
+    }
+
+    .zz-btn-create {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 230px;
+      padding: 15px 36px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 7px 7px 16px #b4cee4, -7px -7px 16px #ffffff;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .zz-btn-create:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, #38bdf8, #0369a1);
+      box-shadow: 9px 9px 20px #abc8e0, -8px -8px 18px #ffffff;
+    }
+
+    .zz-btn-create:active {
+      transform: scale(0.97);
+      box-shadow: inset 3px 3px 7px #035382, inset -2px -2px 6px #38bdf8;
+    }
+
+    .zz-btn-create .arrow {
+      font-size: 15px;
+      transition: transform 0.22s ease;
+    }
+
+    .zz-btn-create:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .zz-social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .zz-store-badge-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #eef6fe, #daeafa);
+      color: var(--sky-ink);
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 5px 5px 12px #b9d3e8, -5px -5px 12px #ffffff;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .zz-store-badge-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 7px 7px 15px #b2cde4, -7px -7px 15px #ffffff;
+    }
+
+    .zz-store-badge-btn:active {
+      transform: scale(0.97);
+      box-shadow: inset 3px 3px 7px #bad2e7, inset -3px -3px 7px #ffffff;
+    }
+
+    .zz-badge-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zz-badge-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 1.1;
+    }
+
+    .zz-badge-sub {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sky-muted);
+      margin-bottom: 2px;
+    }
+
+    .zz-badge-main {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sky-ink);
+    }
+
+    .zz-stats-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+      z-index: 2;
+    }
+
+    .zz-stat-block {
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 18px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #ecf6fe, #dcedfb);
+      box-shadow: 7px 7px 16px #bdd6eb, -7px -7px 16px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .zz-stat-number {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.08;
+      color: var(--sky-accent-deep);
+    }
+
+    .zz-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sky-muted);
+      margin-top: 4px;
+    }
+
+    .zz-avatars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .zz-avatar-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .zz-avatar {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: -7px;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.18);
+      overflow: hidden;
+      background: #0284c7;
+    }
+
+    .zz-avatar:first-child { margin-left: 0; }
+    .zz-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .zz-growing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #dfeef9;
+      box-shadow: inset 2px 2px 5px #bed6ea, inset -2px -2px 5px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--sky-accent-deep);
+    }
+
+    .zz-green-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      animation: zzPulseDot 2s infinite;
+    }
+
+    @keyframes zzPulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.75; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- ZZ LANDING VIEW (SHOWN AFTER INITIAL LOADING UNTIL USER CLICKS CREATE) -->
+  <div id="zz-landing-view" class="hidden">
+    <div class="zz-page-wrapper">
+      <header class="zz-hero-header">
+        <p class="zz-kicker">A LITTLE PAGE MADE WITH A LOT OF HEART</p>
+        <h1 class="zz-main-title">Create with <span class="zz-brand">Epostcard MM</span></h1>
+      </header>
+
+      <section class="zz-stage-container" id="zzEnvelopeStage" title="Tap to switch template preview">
+        <div class="zz-stage-glow"></div>
+
+        <div class="zz-floating-hearts">
+          <span class="zz-mini-heart h1">♥</span>
+          <span class="zz-mini-heart h2">♥</span>
+          <span class="zz-mini-heart h3">♥</span>
+        </div>
+
+        <div class="zz-envelope-box">
+          <div class="zz-env-back"></div>
+
+          <div class="zz-env-flap">
+            <svg viewBox="0 0 232 98" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="zzFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#bae6fd" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
+              <path d="M4,6 Q116,96 116,96 Q116,96 228,6 L220,0 L12,0 Z" fill="url(#zzFlapGrad)" />
+            </svg>
+          </div>
+
+          <div class="zz-env-seal">♥</div>
+
+          <div class="zz-letter-card">
+            <span class="zz-letter-watermark">EPOSTCARD MM</span>
+            <div class="zz-letter-lines">
+              <div class="zz-letter-line" id="zzLine1"></div>
+              <div class="zz-letter-line" id="zzLine2"></div>
+              <div class="zz-letter-line" id="zzLine3"></div>
+              <div class="zz-letter-line empty-rule"></div>
+            </div>
+          </div>
+
+          <div class="zz-polaroid left">
+            <div class="zz-polaroid-img" id="zzLeftPhoto"></div>
+            <div class="zz-polaroid-caption" id="zzLeftCaption">Template Preview</div>
+          </div>
+
+          <div class="zz-polaroid right">
+            <div class="zz-polaroid-img" id="zzRightPhoto"></div>
+            <div class="zz-polaroid-caption" id="zzRightCaption">Template Preview</div>
+          </div>
+
+          <div class="zz-audio-pill" id="zzAudioPill">
+            <div class="zz-audio-play-btn">▶</div>
+            <div class="zz-waveform">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="zz-env-pocket">
+            <svg viewBox="0 0 232 152" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="zzLeftFold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#bae6fd" />
+                  <stop offset="100%" stop-color="#7dd3fc" />
+                </linearGradient>
+                <linearGradient id="zzRightFold" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#a5dcfa" />
+                  <stop offset="100%" stop-color="#67c7f9" />
+                </linearGradient>
+                <linearGradient id="zzBottomFold" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#7dd3fc" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
+              <polygon points="0,8 122,82 0,152" fill="url(#zzLeftFold)" />
+              <polygon points="232,8 110,82 232,152" fill="url(#zzRightFold)" />
+              <path d="M0,152 L106,78 Q116,71 126,78 L232,152 Z" fill="url(#zzBottomFold)" />
+              <path d="M2,151 L106,79 Q116,72 126,79 L230,151" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="zz-actions-section">
+        <button type="button" onclick="enterAppFromLanding()" class="zz-btn-create">
+          <span>CREATE NOW</span>
+          <span class="arrow">→</span>
+        </button>
+
+        <div class="zz-social-row">
+          <a id="zz-telegram-link" href="https://t.me/epostcardmm" target="_blank" rel="noopener noreferrer" class="zz-store-badge-btn">
+            <div class="zz-badge-icon">
+              <svg viewBox="0 0 32 32" width="24" height="24">
+                <defs>
+                  <linearGradient id="zzTgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#0284c7" />
+                  </linearGradient>
+                </defs>
+                <circle cx="16" cy="16" r="15" fill="url(#zzTgGrad)" />
+                <path d="M22.9 9.6L7.4 15.6c-1.1.4-1.1 1-.2 1.3l4 1.2 9.2-5.8c.4-.3.8-.1.5.2l-7.5 6.8-.3 4.1c.4 0 .6-.2.8-.4l1.9-1.9 4 2.9c.7.4 1.3.2 1.4-.7l2.6-12.2c.3-1.1-.4-1.6-1.2-1.3z" fill="#ffffff" />
+              </svg>
+            </div>
+            <div class="zz-badge-text">
+              <span class="zz-badge-sub">JOIN US ON</span>
+              <span class="zz-badge-main">Telegram</span>
+            </div>
+          </a>
+
+          <a id="zz-tiktok-link" href="https://www.tiktok.com/@epostcardmm" target="_blank" rel="noopener noreferrer" class="zz-store-badge-btn">
+            <div class="zz-badge-icon">
+              <svg viewBox="0 0 32 32" width="23" height="23">
+                <circle cx="16" cy="16" r="15" fill="#0f2942" />
+                <path d="M20.4 8.5h-2.5v10c0 1.4-1.1 2.5-2.5 2.5-1.4 0-2.5-1.1-2.5-2.5 0-1.4 1.1-2.5 2.5-2.5.2 0 .5.1.7.1v-2.6c-.2 0-.5-.1-.7-.1-2.8 0-5.1 2.3-5.1 5.1s2.3 5.1 5.1 5.1 5.1-2.3 5.1-5.1v-5.1c1 .7 2.3 1.2 3.6 1.2v-2.5c-2 0-3.7-1.6-3.7-3.6z" fill="#38bdf8" transform="translate(-0.6, -0.5)" />
+                <path d="M20.4 8.5h-2.5v10c0 1.4-1.1 2.5-2.5 2.5-1.4 0-2.5-1.1-2.5-2.5 0-1.4 1.1-2.5 2.5-2.5.2 0 .5.1.7.1v-2.6c-.2 0-.5-.1-.7-.1-2.8 0-5.1 2.3-5.1 5.1s2.3 5.1 5.1 5.1 5.1-2.3 5.1-5.1v-5.1c1 .7 2.3 1.2 3.6 1.2v-2.5c-2 0-3.7-1.6-3.7-3.6z" fill="#ffffff" />
+              </svg>
+            </div>
+            <div class="zz-badge-text">
+              <span class="zz-badge-sub">FOLLOW ON</span>
+              <span class="zz-badge-main">TikTok</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <footer class="zz-stats-section">
+        <div class="zz-stat-block">
+          <div class="zz-stat-number" id="zz-stat-users">0</div>
+          <div class="zz-stat-label">TOTAL REGISTERED USERS</div>
+          <div class="zz-avatars-row">
+            <div class="zz-avatar-stack" id="zz-avatar-stack">
+              <span class="zz-avatar">E</span>
+            </div>
+            <div class="zz-growing-pill">
+              <span class="zz-green-dot"></span>
+              <span>LIVE COUNT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="zz-stat-block">
+          <div class="zz-stat-number" id="zz-stat-posts">0</div>
+          <div class="zz-stat-label">TOTAL PAGES CREATED</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER (HIDDEN UNTIL USER CLICKS CREATE NOW) -->
+  <div id="main-app-wrapper" class="hidden min-h-screen flex flex-col">
 
   <!-- Top Navbar (Skyblue Neumorphism) -->
   <header class="sticky top-0 z-30 bg-[#e3f1fc]/90 backdrop-blur-md border-b border-white/70 shadow-[0_6px_16px_rgba(180,208,232,0.55)]">
@@ -221,9 +1023,15 @@
         <button type="button" onclick="switchTab('manage-templates')" id="nav-manage-templates" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           Templates စီမံရန်
         </button>
+        <button type="button" onclick="switchTab('users')" id="nav-users" class="hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
+          Users <span id="users-count-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
+        </button>
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
+        <button type="button" onclick="returnToLanding()" title="Landing Page သို့ ပြန်သွားရန်" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
+          🏠
+        </button>
         <span id="owner-role-pill" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white">
           👑 Admin
         </span>
@@ -259,6 +1067,7 @@
       <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Admin Info</button>
       <button type="button" id="mnav-approve" onclick="switchTab('approve')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Approve (<span id="mpending-approve-badge">0</span>)</button>
       <button type="button" id="mnav-manage-templates" onclick="switchTab('manage-templates')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Upload/Edit</button>
+      <button type="button" id="mnav-users" onclick="switchTab('users')" class="hidden flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Users (<span id="musers-count-badge">0</span>)</button>
     </div>
   </header>
 
@@ -619,7 +1428,33 @@
       </div>
     </section>
 
+    <!-- TAB 7: ADMIN REGISTERED USERS LIST (OWNER ONLY) -->
+    <section id="tab-users" class="hidden space-y-6">
+      <div id="users-workspace" class="hidden space-y-6">
+        <div class="neu-card p-6 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">👥 Login ဝင်ထားသော User များ စာရင်း (Registered Users)</h2>
+              <p class="text-xs text-slate-600 mt-0.5">Website ထဲသို့ Gmail ဖြင့် Login ဝင်ရောက်ထားသော User အားလုံးကို ဤနေရာတွင် ကြည့်ရှုနိုင်ပါသည်။</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="admin-users-total-pill" class="px-3.5 py-1.5 text-xs font-bold text-sky-900 neu-pill rounded-full">Users: 0</span>
+              <span id="admin-posts-total-pill" class="px-3.5 py-1.5 text-xs font-bold text-emerald-800 neu-pill rounded-full">Posts: 0</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input id="admin-user-search" type="text" oninput="renderAdminUsersList()" placeholder="🔍 User အမည် သို့မဟုတ် Gmail ဖြင့် ရှာရန်..."
+              class="neu-input w-full sm:w-80 px-4 py-2 text-sm rounded-xl" />
+          </div>
+
+          <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
+  </div>
 
   <!-- HIGH-RES QR CODE STUDIO MODAL WITH SKYBLUE NEUMORPHISM, COLOR PRESETS & QUICK PHRASES -->
   <div id="qr-studio-modal" class="fixed inset-0 z-50 hidden bg-sky-950/55 backdrop-blur-sm overflow-y-auto">
@@ -1109,6 +1944,11 @@
     let unsubscribeProjects = null;
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
+    let hasEnteredApp = false;
+    let registeredUsersList = JSON.parse(localStorage.getItem("ts_registered_users") || "[]");
+    let siteStats = JSON.parse(localStorage.getItem("ts_site_stats") || '{"totalRegisteredUsers":0,"totalPostsCreated":0}');
+    let zzSlideTimers = [];
+    let zzCycleStarted = false;
 
     // Filter Sub-Tabs State
     let selectedGalleryCategory = "ALL";
@@ -1168,8 +2008,37 @@
     function completeInitialBoot() {
       if (isInitialBootComplete) return;
       isInitialBootComplete = true;
+      const zzView = document.getElementById("zz-landing-view");
+      const mainWrapper = document.getElementById("main-app-wrapper");
+      if (!hasEnteredApp) {
+        if (zzView) zzView.classList.remove("hidden");
+        if (mainWrapper) mainWrapper.classList.add("hidden");
+        startZzEnvelopeShowcase();
+      } else {
+        if (zzView) zzView.classList.add("hidden");
+        if (mainWrapper) mainWrapper.classList.remove("hidden");
+      }
       renderAll();
       hideWaveLoader();
+    }
+
+    function enterAppFromLanding() {
+      hasEnteredApp = true;
+      const zzView = document.getElementById("zz-landing-view");
+      const mainWrapper = document.getElementById("main-app-wrapper");
+      if (zzView) zzView.classList.add("hidden");
+      if (mainWrapper) mainWrapper.classList.remove("hidden");
+      switchTab("gallery");
+    }
+
+    function returnToLanding() {
+      hasEnteredApp = false;
+      const zzView = document.getElementById("zz-landing-view");
+      const mainWrapper = document.getElementById("main-app-wrapper");
+      if (mainWrapper) mainWrapper.classList.add("hidden");
+      if (zzView) zzView.classList.remove("hidden");
+      renderLandingStatsAndLinks();
+      if (!zzCycleStarted) startZzEnvelopeShowcase();
     }
 
     // Safety fallback so initial loader never blocks indefinitely on slow connections
@@ -1709,6 +2578,7 @@
         localStorage.setItem("ts_templates", JSON.stringify(lightTemplates));
         localStorage.setItem("ts_requests", JSON.stringify(lightRequests));
         localStorage.setItem("ts_admin_social", JSON.stringify(adminSocialConfig));
+        localStorage.setItem("ts_site_stats", JSON.stringify(siteStats));
         if (currentUser) localStorage.setItem("ts_user", JSON.stringify(currentUser));
         else localStorage.removeItem("ts_user");
       } catch (e) {
@@ -1986,12 +2856,12 @@
     }
 
     function switchTab(tabName) {
-      const ownerTabs = ["approve", "manage-templates"];
+      const ownerTabs = ["approve", "manage-templates", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
       if (tabName !== "editor") editingProjectId = null;
       currentTab = tabName;
 
-      ["gallery", "editor", "mylinks", "admininfo", "approve", "manage-templates"].forEach(id => {
+      ["gallery", "editor", "mylinks", "admininfo", "approve", "manage-templates", "users"].forEach(id => {
         const section = document.getElementById("tab-" + id);
         if (section) section.classList.add("hidden");
 
@@ -2082,8 +2952,9 @@
         email: demoEmail.trim(),
         photo: "https://ui-avatars.com/api/?background=0284c7&color=fff&name=" + encodeURIComponent(demoEmail[0])
       };
+      recordRegisteredUser(currentUser);
       saveLocal();
-      if (!isOwnerUser() && ["approve", "manage-templates"].includes(currentTab)) switchTab("gallery");
+      if (!isOwnerUser() && ["approve", "manage-templates", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
       showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
     }
@@ -2096,7 +2967,7 @@
       currentUser = null;
       editingProjectId = null;
       saveLocal();
-      if (["approve", "manage-templates"].includes(currentTab)) switchTab("gallery");
+      if (["approve", "manage-templates", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
@@ -2774,8 +3645,15 @@
 
         if (firebaseReady) {
           await saveDocWithChunks("user_projects", projectId, baseReq, customHtml, draftState);
+          try {
+            await fs.setDoc(fs.doc(db, "site_settings", "stats"), {
+              totalPostsCreated: fs.increment(1),
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (e) {}
         } else {
           userRequests.unshift({ ...baseReq, html: customHtml, draftState });
+          siteStats.totalPostsCreated = Math.max(siteStats.totalPostsCreated || 0, userRequests.length);
           saveLocal();
         }
 
@@ -3677,11 +4555,15 @@
       const mnavApprove = document.getElementById("mnav-approve");
       const navManageTpl = document.getElementById("nav-manage-templates");
       const mnavManageTpl = document.getElementById("mnav-manage-templates");
+      const navUsers = document.getElementById("nav-users");
+      const mnavUsers = document.getElementById("mnav-users");
 
       const approveWork = document.getElementById("approve-workspace");
       const manageTplWork = document.getElementById("manage-templates-workspace");
+      const usersWork = document.getElementById("users-workspace");
       const tabApprove = document.getElementById("tab-approve");
       const tabManageTpl = document.getElementById("tab-manage-templates");
+      const tabUsers = document.getElementById("tab-users");
       const galleryOwnerBtn = document.getElementById("btn-gallery-owner");
 
       if (currentUser) {
@@ -3700,21 +4582,28 @@
         mnavApprove.classList.remove("hidden");
         navManageTpl.classList.remove("hidden");
         mnavManageTpl.classList.remove("hidden");
+        navUsers.classList.remove("hidden");
+        mnavUsers.classList.remove("hidden");
         galleryOwnerBtn.classList.remove("hidden");
         ownerPill.classList.remove("hidden");
         approveWork.classList.remove("hidden");
         manageTplWork.classList.remove("hidden");
+        usersWork.classList.remove("hidden");
       } else {
         navApprove.classList.add("hidden");
         mnavApprove.classList.add("hidden");
         navManageTpl.classList.add("hidden");
         mnavManageTpl.classList.add("hidden");
+        navUsers.classList.add("hidden");
+        mnavUsers.classList.add("hidden");
         galleryOwnerBtn.classList.add("hidden");
         ownerPill.classList.add("hidden");
         approveWork.classList.add("hidden");
         manageTplWork.classList.add("hidden");
+        usersWork.classList.add("hidden");
         tabApprove.classList.add("hidden");
         tabManageTpl.classList.add("hidden");
+        tabUsers.classList.add("hidden");
       }
     }
 
@@ -4130,6 +5019,327 @@
       }).join("");
     }
 
+    function getRealStatsCounts() {
+      const uniqueEmails = new Set();
+      registeredUsersList.forEach(u => {
+        if (u && u.email) uniqueEmails.add(u.email.toLowerCase());
+      });
+      userRequests.forEach(r => {
+        if (r && r.userEmail) uniqueEmails.add(r.userEmail.toLowerCase());
+      });
+      const realUsers = Math.max(uniqueEmails.size, registeredUsersList.length, Number(siteStats.totalRegisteredUsers || 0));
+      const realPosts = isOwnerUser()
+        ? userRequests.length
+        : Math.max(Number(siteStats.totalPostsCreated || 0), userRequests.length);
+      return { realUsers, realPosts };
+    }
+
+    function renderLandingStatsAndLinks() {
+      const { realUsers, realPosts } = getRealStatsCounts();
+      const usersEl = document.getElementById("zz-stat-users");
+      const postsEl = document.getElementById("zz-stat-posts");
+      if (usersEl) usersEl.textContent = realUsers.toLocaleString("en-US");
+      if (postsEl) postsEl.textContent = realPosts.toLocaleString("en-US");
+
+      const tgLink = document.getElementById("zz-telegram-link");
+      const ttLink = document.getElementById("zz-tiktok-link");
+      if (tgLink) {
+        const tgUrl = normalizeUrl(adminSocialConfig.telegramChannel || adminSocialConfig.telegramAccount || "https://t.me/epostcardmm");
+        if (tgUrl) tgLink.href = tgUrl;
+      }
+      if (ttLink) {
+        const ttUrl = normalizeUrl(adminSocialConfig.tiktok || "https://www.tiktok.com/@epostcardmm");
+        if (ttUrl) ttLink.href = ttUrl;
+      }
+
+      const avatarStack = document.getElementById("zz-avatar-stack");
+      if (avatarStack) {
+        const topUsers = registeredUsersList.slice(0, 5);
+        if (topUsers.length === 0) {
+          avatarStack.innerHTML = `<span class="zz-avatar">E</span>`;
+        } else {
+          const palette = ["#0284c7", "#0369a1", "#0ea5e9", "#0f766e", "#1d4ed8"];
+          avatarStack.innerHTML = topUsers.map((u, i) => {
+            const initial = escapeHtml((u.name || u.email || "U").trim().charAt(0).toUpperCase());
+            if (u.photo) {
+              return `<span class="zz-avatar" style="background:${palette[i % palette.length]}"><img src="${escapeAttr(u.photo)}" alt="${initial}" /></span>`;
+            }
+            return `<span class="zz-avatar" style="background:${palette[i % palette.length]}">${initial}</span>`;
+          }).join("");
+        }
+      }
+    }
+
+    // --- ZZ ENVELOPE SHOWCASE WITH RANDOM UPLOADED TEMPLATE PREVIEWS ---
+    function clearZzTimers() {
+      zzSlideTimers.forEach(t => clearTimeout(t));
+      zzSlideTimers = [];
+    }
+
+    function zzTypeLine(el, text, startDelay, charSpeed = 34) {
+      if (!el) return;
+      const t = setTimeout(() => {
+        let i = 0;
+        const interval = setInterval(() => {
+          el.textContent = text.slice(0, i + 1);
+          i++;
+          if (i >= text.length) clearInterval(interval);
+        }, charSpeed);
+        zzSlideTimers.push(interval);
+      }, startDelay);
+      zzSlideTimers.push(t);
+    }
+
+    function pickTwoRandomTemplates() {
+      if (!templates || templates.length === 0) return [null, null];
+      if (templates.length === 1) return [templates[0], templates[0]];
+      const idx1 = Math.floor(Math.random() * templates.length);
+      let idx2 = Math.floor(Math.random() * templates.length);
+      while (idx2 === idx1) {
+        idx2 = Math.floor(Math.random() * templates.length);
+      }
+      return [templates[idx1], templates[idx2]];
+    }
+
+    async function renderTemplateInPolaroid(containerEl, captionEl, tpl) {
+      if (!containerEl || !captionEl) return;
+      if (!tpl) {
+        captionEl.textContent = "Skyblue Card";
+        containerEl.innerHTML = `<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-700 bg-sky-100">Epostcard ☁️</div>`;
+        return;
+      }
+      captionEl.textContent = tpl.title || "Template";
+      const normalizedDemo = normalizeUrl(tpl.demoUrl);
+      const iframe = document.createElement("iframe");
+      iframe.className = "zz-polaroid-iframe";
+      iframe.setAttribute("loading", "lazy");
+      containerEl.innerHTML = "";
+      containerEl.appendChild(iframe);
+      if (normalizedDemo) {
+        iframe.src = normalizedDemo;
+      } else {
+        const fullHtml = await loadFullHtmlForItem("templates", tpl);
+        iframe.srcdoc = fullHtml || "<body style='background:#e3f1fc'></body>";
+      }
+    }
+
+    let zzAudioFlip = false;
+    function playZzCycle() {
+      clearZzTimers();
+      const stage = document.getElementById("zzEnvelopeStage");
+      if (!stage) return;
+
+      const l1 = document.getElementById("zzLine1");
+      const l2 = document.getElementById("zzLine2");
+      const l3 = document.getElementById("zzLine3");
+      const leftPhoto = document.getElementById("zzLeftPhoto");
+      const rightPhoto = document.getElementById("zzRightPhoto");
+      const leftCap = document.getElementById("zzLeftCaption");
+      const rightCap = document.getElementById("zzRightCaption");
+      const audioPill = document.getElementById("zzAudioPill");
+
+      [l1, l2, l3].forEach(el => { if (el) el.textContent = ""; });
+
+      const [tplA, tplB] = pickTwoRandomTemplates();
+      renderTemplateInPolaroid(leftPhoto, leftCap, tplA);
+      renderTemplateInPolaroid(rightPhoto, rightCap, tplB);
+
+      zzAudioFlip = !zzAudioFlip;
+      if (audioPill) {
+        audioPill.classList.toggle("align-left", zzAudioFlip);
+      }
+
+      const greetingLines = tplA
+        ? [
+            "Skyblue E-Postcard ☁️",
+            tplA.title ? `Featured: ${tplA.title}` : "Pick your favorite card,",
+            "Customize & share in seconds. ♥"
+          ]
+        : [
+            "Welcome to Epostcard MM,",
+            "Create a heartfelt page",
+            "and share your story. ♥"
+          ];
+
+      zzSlideTimers.push(setTimeout(() => {
+        stage.classList.add("is-open");
+      }, 350));
+
+      zzTypeLine(l1, greetingLines[0], 1100, 36);
+      zzTypeLine(l2, greetingLines[1], 1800, 34);
+      zzTypeLine(l3, greetingLines[2], 2600, 34);
+
+      zzSlideTimers.push(setTimeout(() => {
+        stage.classList.remove("is-open");
+      }, 6900));
+
+      zzSlideTimers.push(setTimeout(() => {
+        if (!hasEnteredApp) playZzCycle();
+      }, 8100));
+    }
+
+    function startZzEnvelopeShowcase() {
+      if (zzCycleStarted) return;
+      zzCycleStarted = true;
+      const stage = document.getElementById("zzEnvelopeStage");
+      if (stage && !stage.dataset.boundTap) {
+        stage.dataset.boundTap = "1";
+        stage.addEventListener("click", () => {
+          stage.classList.remove("is-open");
+          clearZzTimers();
+          setTimeout(() => playZzCycle(), 420);
+        });
+      }
+      playZzCycle();
+    }
+
+    async function recordRegisteredUser(user) {
+      if (!user || !user.email) return;
+      const nowMs = Date.now();
+      const nowStr = formatDateTime(nowMs);
+      const userId = user.uid || ("u_" + btoa(user.email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, "").slice(0, 16));
+
+      const existingIdx = registeredUsersList.findIndex(u => u.uid === userId || (u.email || "").toLowerCase() === user.email.toLowerCase());
+      const isNewLocal = existingIdx === -1;
+      const updatedLocal = {
+        uid: userId,
+        name: user.name || user.email.split("@")[0],
+        email: user.email,
+        photo: user.photo || "",
+        firstLoginAt: isNewLocal ? nowStr : (registeredUsersList[existingIdx].firstLoginAt || nowStr),
+        firstLoginAtMs: isNewLocal ? nowMs : (registeredUsersList[existingIdx].firstLoginAtMs || nowMs),
+        lastLoginAt: nowStr,
+        lastLoginAtMs: nowMs,
+        loginCount: isNewLocal ? 1 : (Number(registeredUsersList[existingIdx].loginCount || 1) + 1)
+      };
+
+      if (isNewLocal) registeredUsersList.unshift(updatedLocal);
+      else registeredUsersList[existingIdx] = updatedLocal;
+
+      try {
+        localStorage.setItem("ts_registered_users", JSON.stringify(registeredUsersList));
+      } catch (e) {}
+
+      if (firebaseReady) {
+        try {
+          const userRef = fs.doc(db, "registered_users", userId);
+          const snap = await fs.getDoc(userRef);
+          if (!snap.exists()) {
+            await fs.setDoc(userRef, {
+              uid: userId,
+              name: user.name || user.email.split("@")[0],
+              email: user.email,
+              photo: user.photo || "",
+              firstLoginAt: nowStr,
+              firstLoginAtMs: nowMs,
+              lastLoginAt: nowStr,
+              lastLoginAtMs: nowMs,
+              loginCount: 1
+            });
+            await fs.setDoc(fs.doc(db, "site_settings", "stats"), {
+              totalRegisteredUsers: fs.increment(1),
+              updatedAt: nowMs
+            }, { merge: true }).catch(() => {});
+          } else {
+            await fs.setDoc(userRef, {
+              name: user.name || user.email.split("@")[0],
+              email: user.email,
+              photo: user.photo || "",
+              lastLoginAt: nowStr,
+              lastLoginAtMs: nowMs,
+              loginCount: fs.increment(1)
+            }, { merge: true });
+          }
+        } catch (err) {
+          console.warn("Could not record registered user:", err.message);
+        }
+      }
+      renderLandingStatsAndLinks();
+      renderAdminUsersList();
+    }
+
+    function renderAdminUsersList() {
+      if (!isOwnerUser()) return;
+      const badge = document.getElementById("users-count-badge");
+      const mBadge = document.getElementById("musers-count-badge");
+      const totalUsersPill = document.getElementById("admin-users-total-pill");
+      const totalPostsPill = document.getElementById("admin-posts-total-pill");
+      const container = document.getElementById("admin-users-list");
+
+      const { realUsers, realPosts } = getRealStatsCounts();
+      if (badge) badge.textContent = registeredUsersList.length;
+      if (mBadge) mBadge.textContent = registeredUsersList.length;
+      if (totalUsersPill) totalUsersPill.textContent = `Users: ${realUsers}`;
+      if (totalPostsPill) totalPostsPill.textContent = `Total Posts: ${realPosts}`;
+
+      if (!container) return;
+
+      // Merge any historical userEmails from userRequests if not yet in registeredUsersList
+      const mergedMap = new Map();
+      registeredUsersList.forEach(u => {
+        if (u && u.email) mergedMap.set(u.email.toLowerCase(), { ...u });
+      });
+      userRequests.forEach(r => {
+        if (r && r.userEmail) {
+          const key = r.userEmail.toLowerCase();
+          if (!mergedMap.has(key)) {
+            mergedMap.set(key, {
+              uid: r.userUid || key,
+              name: r.userName || r.userEmail.split("@")[0],
+              email: r.userEmail,
+              photo: "",
+              firstLoginAt: r.createdAt || "-",
+              firstLoginAtMs: r.createdAtMs || 0,
+              lastLoginAt: r.createdAt || "-",
+              lastLoginAtMs: r.createdAtMs || 0,
+              loginCount: 1
+            });
+          }
+        }
+      });
+
+      let allUsers = Array.from(mergedMap.values()).sort((a, b) => (b.lastLoginAtMs || 0) - (a.lastLoginAtMs || 0));
+      const queryText = (document.getElementById("admin-user-search")?.value || "").trim().toLowerCase();
+      if (queryText) {
+        allUsers = allUsers.filter(u =>
+          (u.name || "").toLowerCase().includes(queryText) ||
+          (u.email || "").toLowerCase().includes(queryText)
+        );
+      }
+
+      if (allUsers.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">Login ဝင်ထားသော User မတွေ့သေးပါ။</div>`;
+        return;
+      }
+
+      container.innerHTML = allUsers.map(u => {
+        const isAdminAccount = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
+        const postCount = userRequests.filter(r => (r.userEmail || "").toLowerCase() === (u.email || "").toLowerCase()).length;
+        const lastLoginStr = u.lastLoginAtMs ? formatDateTime(u.lastLoginAtMs) : (u.lastLoginAt || "-");
+        const lastRel = formatRelativeTime(u.lastLoginAtMs);
+        const firstLoginStr = u.firstLoginAtMs ? formatDateTime(u.firstLoginAtMs) : (u.firstLoginAt || "-");
+        const avatarSrc = u.photo || `https://ui-avatars.com/api/?background=0284c7&color=fff&name=${encodeURIComponent((u.name || u.email || "U")[0])}`;
+
+        return `
+          <div class="p-4 rounded-2xl neu-inset flex items-start gap-3.5">
+            <img src="${escapeAttr(avatarSrc)}" alt="User" class="w-11 h-11 rounded-full border-2 border-white shadow-xs shrink-0 object-cover" />
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name || "User")}</span>
+                ${isAdminAccount ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-200 text-amber-950">👑 Admin</span>` : ""}
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full neu-pill text-sky-800">${postCount} Posts</span>
+              </div>
+              <div class="text-xs text-sky-900 font-semibold truncate">${escapeHtml(u.email)}</div>
+              <div class="text-[11px] text-slate-600 space-y-0.5 pt-1">
+                <div>🕒 Last Login: <strong>${lastLoginStr}</strong> ${lastRel ? `(${lastRel})` : ""}</div>
+                <div>📅 First Login: ${firstLoginStr} • Logins: <strong>${u.loginCount || 1}</strong></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderAll() {
       renderAuth();
       renderBrandLogo();
@@ -4139,6 +5349,8 @@
       renderMyLinks();
       renderApprovalQueue();
       renderOwnerTemplates();
+      renderAdminUsersList();
+      renderLandingStatsAndLinks();
       updateEditorHeaderInfo();
     }
 
@@ -4154,8 +5366,21 @@
         userRequests = snap.docs
           .map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        if (isOwnerUser() && firebaseReady) {
+          const exactPosts = userRequests.length;
+          const exactUsers = registeredUsersList.length;
+          if (siteStats.totalPostsCreated !== exactPosts || (exactUsers > 0 && siteStats.totalRegisteredUsers !== exactUsers)) {
+            fs.setDoc(fs.doc(db, "site_settings", "stats"), {
+              totalPostsCreated: exactPosts,
+              totalRegisteredUsers: Math.max(exactUsers, Number(siteStats.totalRegisteredUsers || 0)),
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+          }
+        }
         renderMyLinks();
         renderApprovalQueue();
+        renderAdminUsersList();
+        renderLandingStatsAndLinks();
         updateEditorHeaderInfo();
       });
     }
@@ -4225,11 +5450,32 @@
             renderTemplates();
             renderOwnerTemplates();
             updateEditorHeaderInfo();
+            if (!hasEnteredApp && templates.length > 0) {
+              playZzCycle();
+            }
           }
         }, () => {
           templatesReady = true;
           checkInitialReady();
         });
+
+        // Real-time public stats listener
+        fs.onSnapshot(fs.doc(db, "site_settings", "stats"), (snap) => {
+          if (snap.exists()) {
+            siteStats = Object.assign({ totalRegisteredUsers: 0, totalPostsCreated: 0 }, snap.data());
+            try { localStorage.setItem("ts_site_stats", JSON.stringify(siteStats)); } catch (e) {}
+            renderLandingStatsAndLinks();
+            renderAdminUsersList();
+          }
+        }, () => {});
+
+        // Real-time registered users listener
+        fs.onSnapshot(fs.query(fs.collection(db, "registered_users"), fs.orderBy("lastLoginAtMs", "desc")), (snap) => {
+          registeredUsersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          try { localStorage.setItem("ts_registered_users", JSON.stringify(registeredUsersList)); } catch (e) {}
+          renderLandingStatsAndLinks();
+          renderAdminUsersList();
+        }, () => {});
 
         onAuthStateChanged(auth, (user) => {
           if (user) {
@@ -4239,6 +5485,7 @@
               email: user.email,
               photo: user.photoURL || `https://ui-avatars.com/api/?background=0284c7&color=fff&name=${encodeURIComponent(user.email[0])}`
             };
+            recordRegisteredUser(currentUser);
             subscribeUserProjects();
           } else {
             currentUser = null;
@@ -4246,7 +5493,7 @@
             editingProjectId = null;
             if (unsubscribeProjects) unsubscribeProjects();
           }
-          if (!isOwnerUser() && ["approve", "manage-templates"].includes(currentTab)) switchTab("gallery");
+          if (!isOwnerUser() && ["approve", "manage-templates", "users"].includes(currentTab)) switchTab("gallery");
           else renderAll();
         });
       } catch (err) {
