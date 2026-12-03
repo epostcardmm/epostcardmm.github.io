@@ -1581,6 +1581,19 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-white/60">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">🔔 Telegram Bot Token (Noti)</label>
+              <input id="admin-tg-bot-token" type="password" placeholder="123456:ABC-DEF..."
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">💬 Admin Telegram Chat ID (Noti)</label>
+              <input id="admin-tg-chat-id" type="text" placeholder="e.g. 123456789"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+          </div>
+
           <div class="flex justify-end pt-1">
             <button type="button" onclick="saveAdminSocialInfo()" class="neu-btn-sky px-6 py-2.5 text-xs font-bold rounded-xl">
               💾 Save Settings
@@ -2126,6 +2139,8 @@
       telegramAccount: "https://t.me/kyikhantkyaw",
       telegramChannel: "https://t.me/epostcardmm",
       telegramBot: "https://t.me/epostcardmmbot",
+      telegramBotToken: "",
+      telegramChatId: "", 
       tiktok: "https://www.tiktok.com/@epostcardmm",
       brandLogoUrl: "",
       templateCategories: ["Love & Romantic", "Birthday", "Business & Bio"],
@@ -2918,10 +2933,14 @@
       const chEl = document.getElementById("admin-tg-channel");
       const botEl = document.getElementById("admin-tg-bot");
       const ttEl = document.getElementById("admin-tiktok");
+      const tokenEl = document.getElementById("admin-tg-bot-token");
+      const chatIdEl = document.getElementById("admin-tg-chat-id");
       if (accEl && document.activeElement !== accEl) accEl.value = adminSocialConfig.telegramAccount || "";
       if (chEl && document.activeElement !== chEl) chEl.value = adminSocialConfig.telegramChannel || "";
       if (botEl && document.activeElement !== botEl) botEl.value = adminSocialConfig.telegramBot || "";
       if (ttEl && document.activeElement !== ttEl) ttEl.value = adminSocialConfig.tiktok || "";
+      if (tokenEl && document.activeElement !== tokenEl) tokenEl.value = adminSocialConfig.telegramBotToken || "";
+      if (chatIdEl && document.activeElement !== chatIdEl) chatIdEl.value = adminSocialConfig.telegramChatId || "";
 
       const paperWrap = document.getElementById("admin-paper-wrapper");
       const editorView = document.getElementById("admin-paper-editor-view");
@@ -3011,6 +3030,8 @@
         telegramChannel: normalizeUrl(document.getElementById("admin-tg-channel").value),
         telegramBot: normalizeUrl(document.getElementById("admin-tg-bot").value),
         tiktok: normalizeUrl(document.getElementById("admin-tiktok").value),
+        telegramBotToken: (document.getElementById("admin-tg-bot-token")?.value || "").trim(),
+        telegramChatId: (document.getElementById("admin-tg-chat-id")?.value || "").trim(),
         updatedAt: Date.now()
       });
 
@@ -3026,6 +3047,8 @@
             telegramChannel: updated.telegramChannel,
             telegramBot: updated.telegramBot,
             tiktok: updated.tiktok,
+            telegramBotToken: updated.telegramBotToken,
+            telegramChatId: updated.telegramChatId,
             updatedAt: updated.updatedAt
           }, { merge: true });
           renderBrandLogo();
@@ -3925,6 +3948,7 @@
         }
 
         if (!isAdminFree) {
+          const notiHeader = "Noti From Epostcard MM";
           await fetch("/api/request-approval", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -3936,9 +3960,25 @@
               userEmail: currentUser.email,
               userName: currentUser.name,
               publicUrl,
-              previewUrl
+              previewUrl,
+              notiTitle: notiHeader,
+              message: `${notiHeader}\nTitle: ${title}\nUser: ${currentUser.email}\nPrice: ${formatPriceMMK(price)}`
             })
           }).catch(() => {});
+
+          const botToken = (adminSocialConfig.telegramBotToken || "").trim();
+          const chatId = (adminSocialConfig.telegramChatId || "").trim();
+          if (botToken && chatId) {
+            const tgText = `${notiHeader}\n\n📄 Title: ${title}\n👤 User: ${currentUser.name || ""} (${currentUser.email})\n💰 Price: ${formatPriceMMK(price)}\n🔗 Link: ${publicUrl}`;
+            await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text: tgText
+              })
+            }).catch(() => {});
+          }
         }
 
         closePaymentModal();
