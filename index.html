@@ -1171,6 +1171,10 @@
         <button type="button" onclick="returnToLanding()" title="Landing Page" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
           🏠
         </button>
+        <button type="button" onclick="openUserNotificationsModal()" title="Notifications" class="relative neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
+          🔔
+          <span id="user-noti-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
+        </button>
         <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white">
           👑 Admin
         </span>
@@ -1234,7 +1238,12 @@
           <span>🎨</span>
         </button>
 
-        <!-- 5. Users List -->
+        <!-- 5. Send Notifications -->
+        <button type="button" onclick="switchTab('admin-noti')" id="nav-admin-noti" title="Send Notifications" class="island-btn">
+          <span>🔔</span>
+        </button>
+
+        <!-- 6. Users List -->
         <button type="button" onclick="switchTab('users')" id="nav-users" title="Users" class="island-btn">
           <span>👥</span>
           <span id="users-count-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
@@ -1599,6 +1608,50 @@
               💾 Save Settings
             </button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6D: ADMIN SEND NOTIFICATIONS (OWNER ONLY - '🔔' IN DYNAMIC ISLAND) -->
+    <section id="tab-admin-noti" class="hidden space-y-6">
+      <div id="admin-noti-workspace" class="hidden max-w-3xl mx-auto space-y-6">
+        <div class="neu-card p-6 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-900">🔔 Send Notification</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Title</label>
+              <input id="admin-noti-title" type="text" placeholder="Notification title..."
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Target User (Optional)</label>
+              <input id="admin-noti-target" type="email" placeholder="All Users (blank) or user@gmail.com"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Message</label>
+            <textarea id="admin-noti-message" rows="3" placeholder="User များထံ ပို့မည့် စာသား..."
+              class="neu-input w-full p-3.5 text-sm rounded-xl"></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" id="btn-send-admin-noti" onclick="sendAdminNotification()" class="neu-btn-sky px-6 py-2.5 text-xs font-extrabold rounded-xl">
+              🔔 Send Notification
+            </button>
+          </div>
+        </div>
+
+        <div class="neu-card p-6 rounded-3xl space-y-3">
+          <div class="border-b border-white/70 pb-2.5 flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Sent Notifications</h3>
+            <span id="admin-noti-count" class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full">0</span>
+          </div>
+          <div id="admin-sent-noti-list" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
@@ -2115,6 +2168,19 @@
     </div>
   </div>
 
+  <!-- USER NOTIFICATIONS BELL MODAL -->
+  <div id="user-noti-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-md rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <h3 class="text-base font-extrabold">🔔 Notifications</h3>
+          <button type="button" onclick="closeUserNotificationsModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+        <div id="user-noti-list" class="p-4 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm"></div>
 
@@ -2186,6 +2252,8 @@
     let selectedUserDetailEmail = "";
     let templateFeedbackMap = JSON.parse(localStorage.getItem("ts_template_feedback") || "{}");
     let activeCommentTplId = "";
+    let siteNotifications = JSON.parse(localStorage.getItem("ts_site_notifications") || "[]");
+    let lastNotiReadAtMs = Number(localStorage.getItem("ts_last_noti_read_ms") || "0");
 
     // Filter Sub-Tabs State
     let selectedGalleryCategory = "ALL";
@@ -2270,6 +2338,7 @@
     }
 
     function returnToLanding() {
+      stopEditorPreviewMedia();
       hasEnteredApp = false;
       const zzView = document.getElementById("zz-landing-view");
       const mainWrapper = document.getElementById("main-app-wrapper");
@@ -3117,13 +3186,31 @@
       }
     }
 
+    function stopEditorPreviewMedia() {
+      const previewFrame = document.getElementById("live-preview");
+      if (previewFrame) {
+        try {
+          if (previewFrame.contentDocument) {
+            previewFrame.contentDocument.querySelectorAll("audio, video").forEach(m => {
+              try { m.pause(); m.src = ""; } catch (e) {}
+            });
+          }
+        } catch (e) {}
+        previewFrame.removeAttribute("src");
+        previewFrame.srcdoc = "";
+      }
+    }
+
     function switchTab(tabName) {
-      const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "users"];
+      const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
-      if (tabName !== "editor") editingProjectId = null;
+      if (tabName !== "editor") {
+        editingProjectId = null;
+        stopEditorPreviewMedia();
+      }
       currentTab = tabName;
 
-      const allTabs = ["gallery", "popular", "editor", "mylinks", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "users"];
+      const allTabs = ["gallery", "popular", "editor", "mylinks", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       allTabs.forEach(id => {
         const section = document.getElementById("tab-" + id);
         if (section) section.classList.add("hidden");
@@ -3235,12 +3322,13 @@
       };
       recordRegisteredUser(currentUser);
       saveLocal();
-      if (!isOwnerUser() && ["approve", "upload-template", "edit-templates", "brand-settings", "users"].includes(currentTab)) switchTab("gallery");
+      if (!isOwnerUser() && ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
       showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
     }
 
     async function logoutUser() {
+      stopEditorPreviewMedia();
       if (firebaseReady) await fs.signOut(auth);
       if (window.google && window.google.accounts && window.google.accounts.id) {
         window.google.accounts.id.disableAutoSelect();
@@ -3248,7 +3336,7 @@
       currentUser = null;
       editingProjectId = null;
       saveLocal();
-      if (["approve", "upload-template", "edit-templates", "brand-settings", "users"].includes(currentTab)) switchTab("gallery");
+      if (["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
@@ -3285,6 +3373,13 @@
     function closeDemoModal() {
       const modal = document.getElementById("demo-viewer-modal");
       const frame = document.getElementById("demo-modal-iframe");
+      try {
+        if (frame && frame.contentDocument) {
+          frame.contentDocument.querySelectorAll("audio, video").forEach(m => {
+            try { m.pause(); m.src = ""; } catch (e) {}
+          });
+        }
+      } catch (e) {}
       modal.classList.add("hidden");
       frame.removeAttribute("src");
       frame.removeAttribute("srcdoc");
@@ -4920,6 +5015,8 @@
       const uploadTplWork = document.getElementById("upload-template-workspace");
       const editTplWork = document.getElementById("edit-templates-workspace");
       const brandSettingsWork = document.getElementById("brand-settings-workspace");
+      const adminNotiWork = document.getElementById("admin-noti-workspace");
+      const tabAdminNoti = document.getElementById("tab-admin-noti");
       const usersWork = document.getElementById("users-workspace");
       const tabApprove = document.getElementById("tab-approve");
       const tabUploadTpl = document.getElementById("tab-upload-template");
@@ -4945,6 +5042,7 @@
         if (uploadTplWork) uploadTplWork.classList.remove("hidden");
         if (editTplWork) editTplWork.classList.remove("hidden");
         if (brandSettingsWork) brandSettingsWork.classList.remove("hidden");
+        if (adminNotiWork) adminNotiWork.classList.remove("hidden");
         if (usersWork) usersWork.classList.remove("hidden");
       } else {
         if (adminSidebar) adminSidebar.classList.add("hidden");
@@ -4958,6 +5056,8 @@
         if (tabUploadTpl) tabUploadTpl.classList.add("hidden");
         if (tabEditTpl) tabEditTpl.classList.add("hidden");
         if (tabBrandSettings) tabBrandSettings.classList.add("hidden");
+        if (adminNotiWork) adminNotiWork.classList.add("hidden");
+        if (tabAdminNoti) tabAdminNoti.classList.add("hidden");
         if (tabUsers) tabUsers.classList.add("hidden");
       }
     }
@@ -6154,6 +6254,147 @@
       showToast(currentlyBanned ? `✅ "${lower}" ကို Unban လုပ်ပြီးပါပြီ` : `🚫 "${lower}" ကို Ban လိုက်ပါပြီ`);
     }
 
+    function getVisibleUserNotifications() {
+      const myEmail = (currentUser?.email || "").trim().toLowerCase();
+      return siteNotifications
+        .filter(n => {
+          const target = (n.targetEmail || "").trim().toLowerCase();
+          return !target || (myEmail && target === myEmail);
+        })
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    }
+
+    function renderNotificationsBell() {
+      const badge = document.getElementById("user-noti-badge");
+      if (!badge) return;
+      const visible = getVisibleUserNotifications();
+      const unreadCount = visible.filter(n => Number(n.createdAtMs || 0) > lastNotiReadAtMs).length;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function openUserNotificationsModal() {
+      const listEl = document.getElementById("user-noti-list");
+      const visible = getVisibleUserNotifications();
+
+      if (visible.length === 0) {
+        listEl.innerHTML = `<div class="neu-card p-6 rounded-2xl text-center text-xs text-slate-500">No notifications yet.</div>`;
+      } else {
+        listEl.innerHTML = visible.map(n => {
+          const isUnread = Number(n.createdAtMs || 0) > lastNotiReadAtMs;
+          return `
+            <div class="p-4 rounded-2xl neu-card space-y-1.5 ${isUnread ? 'ring-2 ring-sky-400' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(n.title || "Notification")}</span>
+                <span class="text-[10px] text-slate-500 shrink-0">${formatDateTime(n.createdAtMs)}</span>
+              </div>
+              <p class="text-xs text-slate-700 whitespace-pre-wrap">${escapeHtml(n.message || "")}</p>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("user-noti-modal").classList.remove("hidden");
+
+      const latestMs = visible.reduce((max, n) => Math.max(max, Number(n.createdAtMs || 0)), Date.now());
+      lastNotiReadAtMs = latestMs;
+      try { localStorage.setItem("ts_last_noti_read_ms", String(lastNotiReadAtMs)); } catch (e) {}
+      renderNotificationsBell();
+    }
+
+    function closeUserNotificationsModal() {
+      document.getElementById("user-noti-modal").classList.add("hidden");
+    }
+
+    async function sendAdminNotification() {
+      if (!isOwnerUser()) return;
+      const title = (document.getElementById("admin-noti-title")?.value || "").trim();
+      const message = (document.getElementById("admin-noti-message")?.value || "").trim();
+      const targetEmail = (document.getElementById("admin-noti-target")?.value || "").trim().toLowerCase();
+
+      if (!title || !message) {
+        alert("Title နှင့် Message ဖြည့်ပေးပါ။");
+        return;
+      }
+
+      const notiId = "noti_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const nowMs = Date.now();
+      const notiObj = {
+        id: notiId,
+        title,
+        message,
+        targetEmail,
+        createdAt: formatDateTime(nowMs),
+        createdAtMs: nowMs
+      };
+
+      siteNotifications.unshift(notiObj);
+      try { localStorage.setItem("ts_site_notifications", JSON.stringify(siteNotifications)); } catch (e) {}
+
+      document.getElementById("admin-noti-title").value = "";
+      document.getElementById("admin-noti-message").value = "";
+      document.getElementById("admin-noti-target").value = "";
+
+      renderAdminSentNotifications();
+      renderNotificationsBell();
+
+      if (firebaseReady) {
+        try {
+          await fs.setDoc(fs.doc(db, "notifications", notiId), notiObj);
+        } catch (err) {
+          alert("Send Error: " + err.message);
+          return;
+        }
+      }
+      showToast("🔔 Notification ပို့ပြီးပါပြီ!");
+    }
+
+    async function deleteAdminNotification(notiId) {
+      if (!isOwnerUser()) return;
+      siteNotifications = siteNotifications.filter(n => n.id !== notiId);
+      try { localStorage.setItem("ts_site_notifications", JSON.stringify(siteNotifications)); } catch (e) {}
+      renderAdminSentNotifications();
+      renderNotificationsBell();
+      if (firebaseReady) {
+        await fs.deleteDoc(fs.doc(db, "notifications", notiId)).catch(() => {});
+      }
+      showToast("Notification ကို ဖျက်လိုက်ပါပြီ");
+    }
+
+    function renderAdminSentNotifications() {
+      if (!isOwnerUser()) return;
+      const countEl = document.getElementById("admin-noti-count");
+      const listEl = document.getElementById("admin-sent-noti-list");
+      const sorted = [...siteNotifications].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      if (countEl) countEl.textContent = sorted.length;
+      if (!listEl) return;
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-6">No notifications sent yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(n => `
+        <div class="p-4 rounded-2xl neu-inset flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(n.title)}</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full neu-pill text-sky-800">${n.targetEmail ? escapeHtml(n.targetEmail) : "All Users"}</span>
+            </div>
+            <p class="text-xs text-slate-700 whitespace-pre-wrap">${escapeHtml(n.message)}</p>
+            <div class="text-[10px] text-slate-500">${formatDateTime(n.createdAtMs)}</div>
+          </div>
+          <button type="button" onclick="deleteAdminNotification('${escapeAttr(n.id)}')" class="text-xs font-bold text-rose-600 hover:text-rose-800 shrink-0">
+            🗑️
+          </button>
+        </div>
+      `).join("");
+    }
+
     function renderAll() {
       renderAuth();
       applyAdminIslandState();
@@ -6166,6 +6407,8 @@
       renderApprovalQueue();
       renderOwnerTemplates();
       renderAdminUsersList();
+      renderAdminSentNotifications();
+      renderNotificationsBell();
       renderLandingStatsAndLinks();
       updateEditorHeaderInfo();
     }
@@ -6293,6 +6536,14 @@
           renderAdminUsersList();
         }, () => {});
 
+        // Real-time notifications listener
+        fs.onSnapshot(fs.query(fs.collection(db, "notifications"), fs.orderBy("createdAtMs", "desc")), (snap) => {
+          siteNotifications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          try { localStorage.setItem("ts_site_notifications", JSON.stringify(siteNotifications)); } catch (e) {}
+          renderNotificationsBell();
+          renderAdminSentNotifications();
+        }, () => {});
+
         // Real-time template likes/dislikes/comments listener
         fs.onSnapshot(fs.collection(db, "template_feedback"), (snap) => {
           const nextMap = {};
@@ -6342,7 +6593,7 @@
             editingProjectId = null;
             if (unsubscribeProjects) unsubscribeProjects();
           }
-          if (!isOwnerUser() && ["approve", "upload-template", "edit-templates", "brand-settings", "users"].includes(currentTab)) switchTab("gallery");
+          if (!isOwnerUser() && ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"].includes(currentTab)) switchTab("gallery");
           else renderAll();
         });
       } catch (err) {
