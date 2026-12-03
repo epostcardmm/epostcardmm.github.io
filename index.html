@@ -198,14 +198,90 @@
       display: none !important;
     }
 
-    /* Admin Vertical Left Sidebar */
+    /* Admin Dynamic Island (Floating Left Capsule) */
     #admin-vertical-sidebar {
-      width: 68px;
-      flex-shrink: 0;
+      position: fixed;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      width: 62px;
+      padding: 12px 8px;
+      border-radius: 9999px;
+      background: rgba(15, 41, 66, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 38px rgba(15, 41, 66, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    #admin-vertical-sidebar:hover {
+      box-shadow: 0 22px 44px rgba(2, 132, 199, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .island-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .island-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      transform: scale(1.08);
+      color: #ffffff;
+    }
+    .island-btn.island-active {
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.55);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .island-plus-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .island-plus-btn:hover {
+      transform: scale(1.1);
+      background: linear-gradient(145deg, #7dd3fc, #0ea5e9);
     }
     @media (max-width: 767px) {
       #admin-vertical-sidebar {
-        width: 56px;
+        left: 8px;
+        width: 52px;
+        padding: 10px 6px;
+        gap: 10px;
+      }
+      .island-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+      }
+      .island-plus-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 21px;
       }
     }
 
@@ -861,7 +937,7 @@
     <div class="zz-page-wrapper">
       <header class="zz-hero-header">
         <p class="zz-kicker">A LITTLE PAGE MADE WITH A LOT OF HEART</p>
-        <h1 class="zz-main-title">Create with <span class="zz-brand">Epostcard MM</span></h1>
+        <h1 class="zz-main-title">Create with <span class="zz-brand" id="zz-brand-name">Epostcard MM</span></h1>
       </header>
 
       <section class="zz-stage-container" id="zzEnvelopeStage" title="Tap to switch template preview">
@@ -891,7 +967,7 @@
           <div class="zz-env-seal">♥</div>
 
           <div class="zz-letter-card">
-            <span class="zz-letter-watermark">EPOSTCARD MM</span>
+            <span class="zz-letter-watermark" id="zz-letter-watermark">EPOSTCARD MM</span>
             <div class="zz-letter-lines">
               <div class="zz-letter-line" id="zzLine1"></div>
               <div class="zz-letter-line" id="zzLine2"></div>
@@ -1017,14 +1093,17 @@
       <div onclick="switchTab('gallery')" class="flex items-center gap-2.5 shrink-0 cursor-pointer group">
         <div id="navbar-brand-logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-base sm:text-lg overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff] border border-white/60 transition group-hover:scale-105">E</div>
         <div>
-          <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight tracking-tight">Epostcard MM</h1>
+          <h1 id="navbar-brand-name" class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight tracking-tight">Epostcard MM</h1>
         </div>
       </div>
 
-      <!-- Desktop Navigation Bar (Public Tabs Only — Admin Tabs are on Left Vertical Bar) -->
+      <!-- Desktop Navigation Bar (Public Tabs Only — Admin Tabs are in Left Dynamic Island) -->
       <nav id="desktop-nav" class="hidden md:flex items-center gap-2">
         <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium neu-tab-active transition">
           Templates များ
+        </button>
+        <button type="button" onclick="switchTab('popular')" id="nav-popular" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
+          🔥 Popular
         </button>
         <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
@@ -1069,6 +1148,7 @@
     <!-- Mobile Nav (Public Tabs) -->
     <div id="mobile-nav" class="md:hidden flex border-t border-white/60 bg-[#e3f1fc] px-2 py-2 gap-1.5 overflow-x-auto">
       <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl neu-tab-active">Templates</button>
+      <button type="button" id="mnav-popular" onclick="switchTab('popular')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">🔥 Popular</button>
       <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">My Links</button>
       <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Admin Info</button>
     </div>
@@ -1076,28 +1156,33 @@
 
   <!-- App Body with Vertical Left Admin Sidebar -->
   <div class="flex-1 flex w-full">
-    <!-- ADMIN ONLY VERTICAL LEFT SIDEBAR (Middle Circular '+' for Template Upload) -->
-    <aside id="admin-vertical-sidebar" class="hidden sticky top-16 h-[calc(100vh-4rem)] z-20 flex flex-col items-center justify-between py-6 px-2 bg-[#e3f1fc]/90 border-r border-white/70 shadow-[6px_0_16px_rgba(180,208,232,0.45)]">
-      <!-- Top: Admin Approve -->
-      <button type="button" onclick="switchTab('approve')" id="nav-approve" title="Approve"
-        class="relative w-12 h-12 rounded-2xl neu-btn flex flex-col items-center justify-center gap-0.5 text-slate-700 transition">
-        <span class="text-base leading-none">✅</span>
-        <span class="text-[9px] font-bold leading-none">Approve</span>
-        <span id="pending-approve-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-300 text-amber-950 text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
+    <!-- ADMIN ONLY DYNAMIC ISLAND (FLOATING LEFT CAPSULE) -->
+    <aside id="admin-vertical-sidebar" class="hidden">
+      <!-- 1. Approve -->
+      <button type="button" onclick="switchTab('approve')" id="nav-approve" title="Admin Approve" class="island-btn">
+        <span>✅</span>
+        <span id="pending-approve-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-amber-950 text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
       </button>
 
-      <!-- Middle: Circular '+' Button for Template Upload / Manage -->
-      <button type="button" onclick="switchTab('manage-templates')" id="nav-manage-templates" title="Upload Template"
-        class="w-12 h-12 sm:w-14 sm:h-14 rounded-full neu-btn-sky flex items-center justify-center text-white text-2xl font-extrabold shadow-[5px_5px_12px_#b2cde4,-5px_-5px_12px_#ffffff] transition hover:scale-105">
+      <!-- 2. Edit Templates -->
+      <button type="button" onclick="switchTab('edit-templates')" id="nav-edit-templates" title="Edit Templates" class="island-btn">
+        <span>✏️</span>
+      </button>
+
+      <!-- 3. Middle: Circular '+' Button for Template Upload -->
+      <button type="button" onclick="switchTab('upload-template')" id="nav-upload-template" title="Upload Template" class="island-plus-btn">
         +
       </button>
 
-      <!-- Bottom: Registered Users List -->
-      <button type="button" onclick="switchTab('users')" id="nav-users" title="Users"
-        class="relative w-12 h-12 rounded-2xl neu-btn flex flex-col items-center justify-center gap-0.5 text-slate-700 transition">
-        <span class="text-base leading-none">👥</span>
-        <span class="text-[9px] font-bold leading-none">Users</span>
-        <span id="users-count-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full neu-pill text-sky-900 text-[10px] font-extrabold flex items-center justify-center">0</span>
+      <!-- 4. Brand Logo, Name & Social Settings -->
+      <button type="button" onclick="switchTab('brand-settings')" id="nav-brand-settings" title="Brand & Social Settings" class="island-btn">
+        <span>🎨</span>
+      </button>
+
+      <!-- 5. Users List -->
+      <button type="button" onclick="switchTab('users')" id="nav-users" title="Users" class="island-btn">
+        <span>👥</span>
+        <span id="users-count-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-sky-300 text-sky-950 text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
       </button>
     </aside>
 
@@ -1106,25 +1191,22 @@
 
     <!-- TAB 1: TEMPLATE GALLERY -->
     <section id="tab-gallery" class="space-y-6">
-      <div class="neu-card p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-sky-800 neu-inset mb-1">
-            <span>☁️ Skyblue Edition</span>
-            <span>•</span>
-            <span>No-Code Customizer</span>
-          </div>
-          <h2 class="text-xl font-extrabold text-slate-900">အသင့်သုံး Template များ</h2>
-          <p class="text-sm text-slate-600">Code ရေးစရာမလိုဘဲ စာသား၊ ဓာတ်ပုံနှင့် Link များကို စိတ်ကြိုက်ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။</p>
-        </div>
-        <button type="button" id="btn-gallery-owner" onclick="switchTab('manage-templates')" class="hidden self-start sm:self-auto neu-btn-sky text-sm font-bold px-5 py-2.5 rounded-2xl">
-          + Owner Template တင်ရန်
-        </button>
+      <div class="neu-card p-5 rounded-3xl flex items-center justify-between gap-4">
+        <h2 class="text-xl font-extrabold text-slate-900">Templates များ</h2>
       </div>
 
       <!-- Category Tabs Bar -->
       <div id="gallery-category-tabs" class="flex items-center gap-2.5 overflow-x-auto py-1 px-0.5"></div>
 
       <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </section>
+
+    <!-- TAB 1B: POPULAR TOP 3 TEMPLATES -->
+    <section id="tab-popular" class="hidden space-y-6">
+      <div class="neu-card p-5 rounded-3xl flex items-center justify-between gap-4">
+        <h2 class="text-xl font-extrabold text-slate-900">🔥 Popular Templates (Top 3)</h2>
+      </div>
+      <div id="popular-templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
     </section>
 
     <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
@@ -1177,11 +1259,9 @@
 
     <!-- TAB 3: USER SAVED LINKS (SPLIT INTO APPROVED / PENDING / REJECTED) -->
     <section id="tab-mylinks" class="hidden space-y-6">
-      <div class="neu-card p-6 rounded-3xl">
-        <h2 class="text-lg font-extrabold text-slate-900">ကျွန်ုပ်၏ Link များ (My Saved Links)</h2>
-        <p id="mylinks-subtitle" class="text-sm text-slate-600 mt-1">
-          Admin မှ ငွေလွှဲစစ်ဆေးပြီး <span class="font-bold text-emerald-700">Approved</span> ပေးလိုက်သည်နှင့် သင့် Gmail အကောင့်ထဲတွင် Link ကို အမြဲတမ်း သိမ်းဆည်းပေးထားမည်ဖြစ်ပါသည်။ Approved ဖြစ်ပြီးသည့်အချိန်မှစ၍ <strong>၂၄ နာရီအတွင်း</strong> ပြန်လည် Edit ၍ Save လုပ်နိုင်ပါသည်။
-        </p>
+      <div class="neu-card p-5 rounded-3xl">
+        <h2 class="text-lg font-extrabold text-slate-900">ကျွန်ုပ်၏ Link များ</h2>
+        <p id="mylinks-subtitle" class="hidden"></p>
       </div>
 
       <!-- Status Filter Tabs for User My Links -->
@@ -1251,66 +1331,7 @@
         </div>
       </div>
 
-      <!-- OWNER ONLY: EDIT BRAND LOGO & ADMIN SOCIAL LINKS -->
-      <div id="admin-social-editor-card" class="hidden neu-card p-6 rounded-3xl space-y-5">
-        <div class="border-b border-white/70 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">👑 Brand Logo & Admin Social Links ပြင်ဆင်ရန်</h2>
-            <p class="text-xs text-slate-600 mt-0.5">Website ထိပ်ဆုံးမှ E Logo နေရာတွင် ကိုယ်ပိုင် Logo ပုံ Upload တင်နိုင်ပြီး Social Link များကို ပြင်ဆင်နိုင်ပါသည်။</p>
-          </div>
-          <span class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full self-start sm:self-auto">Admin Edit Mode</span>
-        </div>
 
-        <!-- Brand Logo Upload Row -->
-        <div class="p-4 rounded-2xl neu-inset flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div id="admin-logo-settings-preview" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-xl overflow-hidden border border-white shrink-0">E</div>
-            <div>
-              <div class="text-sm font-bold text-slate-900">Website Brand Logo (E Logo နေရာ)</div>
-              <div class="text-xs text-slate-600">စတုရန်းပုံ (Square PNG/JPG) တင်ပါက အလှဆုံးဖြစ်ပါမည်</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <label class="cursor-pointer px-4 py-2 rounded-xl neu-btn-sky text-xs font-bold">
-              📷 Logo ပုံ Upload တင်မည်
-              <input type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
-            </label>
-            <button type="button" id="btn-reset-brand-logo" onclick="resetBrandLogo()" class="hidden px-3.5 py-2 rounded-xl neu-btn text-slate-700 text-xs font-bold">
-              မူလ E ပြန်ထားမည်
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">✈️ Telegram Account URL</label>
-            <input id="admin-tg-acc" type="url" placeholder="https://t.me/username"
-              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">📢 Telegram Channel URL</label>
-            <input id="admin-tg-channel" type="url" placeholder="https://t.me/channelname"
-              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">🤖 Telegram Bot URL</label>
-            <input id="admin-tg-bot" type="url" placeholder="https://t.me/epostcardmmbot"
-              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">🎵 TikTok Profile URL</label>
-            <input id="admin-tiktok" type="url" placeholder="https://www.tiktok.com/@username"
-              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <span class="text-xs text-slate-600">💡 Link များကို <code class="bg-white/70 px-1.5 py-0.5 rounded">https://...</code> ဖြင့် ထည့်သွင်းပါက နှိပ်လိုက်သည်နှင့် သက်ဆိုင်ရာ App ထဲသို့ တန်းရောက်သွားပါမည်။</span>
-          <button type="button" onclick="saveAdminSocialInfo()" class="neu-btn-sky px-5 py-2.5 text-xs font-bold rounded-xl shrink-0">
-            💾 Admin Info သိမ်းဆည်းမည်
-          </button>
-        </div>
-      </div>
 
       <!-- PUBLIC VIEW: OFFICIAL CHANNELS -->
       <div class="neu-card p-6 rounded-3xl space-y-5">
@@ -1318,8 +1339,7 @@
           <div class="flex items-center gap-3.5">
             <div id="admininfo-card-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-xl overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff]">E</div>
             <div>
-              <h2 class="text-lg font-extrabold text-slate-900">Epostcard MM • Admin Info & Official Channels</h2>
-              <p class="text-sm text-slate-600 mt-0.5">အကူအညီလိုအပ်ပါက အောက်ပါ Telegram နှင့် TikTok Channel များသို့ တိုက်ရိုက်နှိပ်၍ ဆက်သွယ်နိုင်ပါသည်။</p>
+              <h2 id="admininfo-brand-title" class="text-lg font-extrabold text-slate-900">Epostcard MM • Official Channels</h2>
             </div>
           </div>
           <span class="self-start sm:self-auto px-3.5 py-1.5 text-xs font-bold text-sky-800 neu-pill rounded-full">
@@ -1361,85 +1381,149 @@
       </div>
     </section>
 
-    <!-- TAB 6: TEMPLATE UPLOAD & EDIT MANAGEMENT (OWNER ONLY) -->
-    <section id="tab-manage-templates" class="hidden space-y-6">
-      <div id="manage-templates-workspace" class="hidden space-y-6">
-        <!-- Category Tabs Management Card -->
+    <!-- TAB 6A: ADMIN UPLOAD TEMPLATE (OWNER ONLY - '+' IN DYNAMIC ISLAND) -->
+    <section id="tab-upload-template" class="hidden space-y-6">
+      <div id="upload-template-workspace" class="hidden max-w-2xl mx-auto space-y-6">
+        <div class="neu-card p-6 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-900">📤 Upload Template</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
+              <input id="tpl-title" type="text" placeholder="Skyblue Love Letter"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
+              <input id="tpl-price" type="number" min="0" step="500" placeholder="3000" value="3000"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+            <select id="tpl-category-select" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+            <input id="tpl-desc" type="text" placeholder="Template description..."
+              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Demo Link (URL)</label>
+            <input id="tpl-demo-url" type="url" placeholder="https://..."
+              class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">HTML File (.html)</label>
+            <input id="tpl-file-input" type="file" accept=".html,.htm" onchange="handleOwnerFileUpload(event)"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-600 file:text-white hover:file:bg-sky-700 cursor-pointer" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">HTML Source</label>
+            <textarea id="tpl-code" rows="6" placeholder="<!DOCTYPE html><html>...</html>"
+              class="code-area neu-input w-full p-3 text-xs rounded-xl"></textarea>
+          </div>
+
+          <button type="button" id="btn-upload-tpl" onclick="uploadOwnerTemplate()" class="w-full neu-btn-sky font-bold text-sm py-3 rounded-2xl">
+            Upload Template
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6B: ADMIN EDIT TEMPLATES & CATEGORIES (OWNER ONLY - '✏️' IN DYNAMIC ISLAND) -->
+    <section id="tab-edit-templates" class="hidden space-y-6">
+      <div id="edit-templates-workspace" class="hidden space-y-6">
         <div class="neu-card p-5 rounded-3xl space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 class="text-base font-extrabold text-slate-900">🏷️ Categories</h3>
             <div class="flex items-center gap-2">
-              <input id="new-category-input" type="text" placeholder="Tab အမည်သစ် (ဥပမာ - Anniversary, Birthday)"
-                class="neu-input w-60 sm:w-64 px-3.5 py-2 text-xs rounded-xl" />
+              <input id="new-category-input" type="text" placeholder="New Category..."
+                class="neu-input w-52 sm:w-64 px-3.5 py-2 text-xs rounded-xl" />
               <button type="button" onclick="addTemplateCategory()" class="neu-btn-sky px-4 py-2 text-xs font-bold rounded-xl shrink-0">
-                + Tab ထည့်မည်
+                + Add
               </button>
             </div>
           </div>
           <div id="owner-categories-list" class="flex flex-wrap items-center gap-2 pt-1"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Upload New Editable HTML Template -->
-          <div class="lg:col-span-5 neu-card p-6 rounded-3xl space-y-4 self-start">
-            <div class="border-b border-white/70 pb-3">
-              <h2 class="text-lg font-extrabold text-slate-900">📤 Upload Template</h2>
-            </div>
+        <div class="neu-card p-6 rounded-3xl space-y-4">
+          <div class="border-b border-white/70 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-slate-900">✏️ Edit Templates</h2>
+            <span id="owner-templates-count" class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full">0 Templates</span>
+          </div>
+          <div id="owner-templates-list" class="divide-y divide-white/70"></div>
+        </div>
+      </div>
+    </section>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
-                <input id="tpl-title" type="text" placeholder="ဥပမာ - Skyblue Love Letter"
-                  class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
-                <input id="tpl-price" type="number" min="0" step="500" placeholder="ဥပမာ - 3000" value="3000"
-                  class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
-              <select id="tpl-category-select" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl"></select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">အကြောင်းအရာ အကျဉ်း (Description)</label>
-              <input id="tpl-desc" type="text" placeholder="လုပ်ငန်းသုံး Website / Bio Card Template..."
-                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Owner ထည့်ပေးထားမည့် Demo Link (URL)</label>
-              <input id="tpl-demo-url" type="url" placeholder="ထည့်ထားပါက Template Preview တွင် ဤ Link ကို တိုက်ရိုက်ပြပါမည်"
-                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">HTML File Upload လုပ်ရန် (.html)</label>
-              <input id="tpl-file-input" type="file" accept=".html,.htm" onchange="handleOwnerFileUpload(event)"
-                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-600 file:text-white hover:file:bg-sky-700 cursor-pointer" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">HTML Source (Owner သာ မြင်ရပါမည်)</label>
-              <textarea id="tpl-code" rows="5" placeholder="<!DOCTYPE html><html>...</html>"
-                class="code-area neu-input w-full p-3 text-xs rounded-xl"></textarea>
-            </div>
-
-            <button type="button" id="btn-upload-tpl" onclick="uploadOwnerTemplate()" class="w-full neu-btn-sky font-bold text-sm py-3 rounded-2xl">
-              Template ကို Upload တင်မည်
-            </button>
+    <!-- TAB 6C: ADMIN BRAND LOGO, NAME & SOCIAL SETTINGS (OWNER ONLY - '🎨' IN DYNAMIC ISLAND) -->
+    <section id="tab-brand-settings" class="hidden space-y-6">
+      <div id="brand-settings-workspace" class="hidden max-w-4xl mx-auto">
+        <div id="admin-social-editor-card" class="neu-card p-6 rounded-3xl space-y-5">
+          <div class="border-b border-white/70 pb-3 flex items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-slate-900">🎨 Brand Logo, Name & Social Links</h2>
           </div>
 
-          <!-- Manage & Edit Uploaded Templates -->
-          <div class="lg:col-span-7 neu-card p-6 rounded-3xl space-y-4">
-            <div class="border-b border-white/70 pb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold text-slate-900">✏️ Templates List</h2>
-              <span id="owner-templates-count" class="px-3 py-1 text-xs font-bold text-sky-800 neu-pill rounded-full">0 Templates</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl neu-inset flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="admin-logo-settings-preview" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-xl overflow-hidden border border-white shrink-0">E</div>
+                <div class="text-sm font-bold text-slate-900">Brand Logo</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer px-3.5 py-2 rounded-xl neu-btn-sky text-xs font-bold">
+                  📷 Upload
+                  <input type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
+                </label>
+                <button type="button" id="btn-reset-brand-logo" onclick="resetBrandLogo()" class="hidden px-3 py-2 rounded-xl neu-btn text-slate-700 text-xs font-bold">
+                  Reset
+                </button>
+              </div>
             </div>
-            <div id="owner-templates-list" class="divide-y divide-white/70"></div>
+
+            <div class="p-4 rounded-2xl neu-inset flex flex-col justify-center">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Website Brand Name</label>
+              <input id="admin-brand-name" type="text" placeholder="Epostcard MM"
+                class="neu-input w-full px-3.5 py-2 text-sm font-bold rounded-xl" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">✈️ Telegram Account URL</label>
+              <input id="admin-tg-acc" type="url" placeholder="https://t.me/username"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">📢 Telegram Channel URL</label>
+              <input id="admin-tg-channel" type="url" placeholder="https://t.me/channelname"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">🤖 Telegram Bot URL</label>
+              <input id="admin-tg-bot" type="url" placeholder="https://t.me/epostcardmmbot"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">🎵 TikTok Profile URL</label>
+              <input id="admin-tiktok" type="url" placeholder="https://www.tiktok.com/@username"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="saveAdminSocialInfo()" class="neu-btn-sky px-6 py-2.5 text-xs font-bold rounded-xl">
+              💾 Save Settings
+            </button>
           </div>
         </div>
       </div>
@@ -1692,7 +1776,12 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Demo Link (URL)</label>
-            <input id="edit-tpl-demo-url" type="url" placeholder="ထည့်ထားပါက Template Preview တွင် ဤ Link ကို တိုက်ရိုက်ပြပါမည်" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+            <input id="edit-tpl-demo-url" type="url" placeholder="https://..." class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <input id="edit-tpl-hide-new" type="checkbox" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
+            <label for="edit-tpl-hide-new" class="text-xs font-bold text-slate-800 cursor-pointer">Hide "NEW" Badge (72h)</label>
           </div>
 
           <div>
@@ -1928,6 +2017,30 @@
     </div>
   </div>
 
+  <!-- TEMPLATE COMMENTS MODAL -->
+  <div id="template-comments-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-lg rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <div>
+            <h3 id="tcm-title" class="text-base font-extrabold">💬 Comments</h3>
+          </div>
+          <button type="button" onclick="closeTemplateCommentsModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+
+        <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+          <div class="flex items-center gap-2">
+            <input id="tcm-input" type="text" placeholder="Comment ရေးရန်..." class="neu-input flex-1 px-3.5 py-2 text-sm rounded-xl" />
+            <button type="button" onclick="submitTemplateComment()" class="neu-btn-sky px-4 py-2 text-xs font-bold rounded-xl shrink-0">
+              Post
+            </button>
+          </div>
+          <div id="tcm-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm"></div>
 
@@ -1948,6 +2061,7 @@
     };
 
     const DEFAULT_ADMIN_SOCIAL = {
+      brandName: "Epostcard MM",
       telegramAccount: "https://t.me/kyikhantkyaw",
       telegramChannel: "https://t.me/epostcardmm",
       telegramBot: "https://t.me/epostcardmmbot",
@@ -1994,6 +2108,8 @@
     let zzCycleStarted = false;
     let bannedEmails = JSON.parse(localStorage.getItem("ts_banned_emails") || "[]");
     let selectedUserDetailEmail = "";
+    let templateFeedbackMap = JSON.parse(localStorage.getItem("ts_template_feedback") || "{}");
+    let activeCommentTplId = "";
 
     // Filter Sub-Tabs State
     let selectedGalleryCategory = "ALL";
@@ -2139,6 +2255,22 @@
       const resetBtn = document.getElementById("btn-reset-brand-logo");
       if (resetBtn) {
         resetBtn.classList.toggle("hidden", !logoUrl);
+      }
+
+      const brandName = (adminSocialConfig.brandName || "Epostcard MM").trim() || "Epostcard MM";
+      const navBrandName = document.getElementById("navbar-brand-name");
+      const zzBrandName = document.getElementById("zz-brand-name");
+      const zzWatermark = document.getElementById("zz-letter-watermark");
+      const adminInfoTitle = document.getElementById("admininfo-brand-title");
+      if (navBrandName) navBrandName.textContent = brandName;
+      if (zzBrandName) zzBrandName.textContent = brandName;
+      if (zzWatermark) zzWatermark.textContent = brandName.toUpperCase();
+      if (adminInfoTitle) adminInfoTitle.textContent = `${brandName} • Official Channels`;
+      document.title = brandName;
+
+      const brandNameInput = document.getElementById("admin-brand-name");
+      if (brandNameInput && document.activeElement !== brandNameInput) {
+        brandNameInput.value = brandName;
       }
     }
 
@@ -2667,11 +2799,7 @@
 
     function renderAdminSocialLinks() {
       const adminMode = isOwnerUser();
-      const editorCard = document.getElementById("admin-social-editor-card");
-      if (editorCard) {
-        if (adminMode) editorCard.classList.remove("hidden");
-        else editorCard.classList.add("hidden");
-      }
+
 
       const container = document.getElementById("public-admin-links");
       if (container) {
@@ -2815,7 +2943,9 @@
 
     async function saveAdminSocialInfo() {
       if (!isOwnerUser()) return;
+      const brandNameVal = (document.getElementById("admin-brand-name")?.value || "").trim() || "Epostcard MM";
       const updated = Object.assign({}, adminSocialConfig, {
+        brandName: brandNameVal,
         telegramAccount: normalizeUrl(document.getElementById("admin-tg-acc").value),
         telegramChannel: normalizeUrl(document.getElementById("admin-tg-channel").value),
         telegramBot: normalizeUrl(document.getElementById("admin-tg-bot").value),
@@ -2830,12 +2960,14 @@
       if (firebaseReady) {
         try {
           await fs.setDoc(fs.doc(db, "site_settings", "admin_info"), {
+            brandName: updated.brandName,
             telegramAccount: updated.telegramAccount,
             telegramChannel: updated.telegramChannel,
             telegramBot: updated.telegramBot,
             tiktok: updated.tiktok,
             updatedAt: updated.updatedAt
           }, { merge: true });
+          renderBrandLogo();
         } catch (err) {
           alert("Cloud Save Error: " + err.message);
           return;
@@ -2902,19 +3034,24 @@
     }
 
     function switchTab(tabName) {
-      const ownerTabs = ["approve", "manage-templates", "users"];
+      const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
       if (tabName !== "editor") editingProjectId = null;
       currentTab = tabName;
 
-      ["gallery", "editor", "mylinks", "admininfo", "approve", "manage-templates", "users"].forEach(id => {
+      const allTabs = ["gallery", "popular", "editor", "mylinks", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "users"];
+      allTabs.forEach(id => {
         const section = document.getElementById("tab-" + id);
         if (section) section.classList.add("hidden");
 
         const nav = document.getElementById("nav-" + id);
         if (nav) {
-          nav.classList.remove("neu-tab-active");
-          nav.classList.add("text-slate-700");
+          if (ownerTabs.includes(id)) {
+            nav.classList.remove("island-active", "ring-4", "ring-sky-300/70");
+          } else {
+            nav.classList.remove("neu-tab-active");
+            nav.classList.add("text-slate-700");
+          }
         }
 
         const mnav = document.getElementById("mnav-" + id);
@@ -2933,16 +3070,14 @@
 
       const activeNav = document.getElementById("nav-" + navHighlightTab);
       if (activeNav) {
-        if (navHighlightTab === "manage-templates") {
+        if (navHighlightTab === "upload-template") {
           activeNav.classList.add("ring-4", "ring-sky-300/70");
+        } else if (ownerTabs.includes(navHighlightTab)) {
+          activeNav.classList.add("island-active");
         } else {
           activeNav.classList.add("neu-tab-active");
           activeNav.classList.remove("text-slate-700");
         }
-      }
-      const manageBtn = document.getElementById("nav-manage-templates");
-      if (manageBtn && navHighlightTab !== "manage-templates") {
-        manageBtn.classList.remove("ring-4", "ring-sky-300/70");
       }
 
       const activeMnav = document.getElementById("mnav-" + navHighlightTab);
@@ -3012,7 +3147,7 @@
       };
       recordRegisteredUser(currentUser);
       saveLocal();
-      if (!isOwnerUser() && ["approve", "manage-templates", "users"].includes(currentTab)) switchTab("gallery");
+      if (!isOwnerUser() && ["approve", "upload-template", "edit-templates", "brand-settings", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
       showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
     }
@@ -3025,7 +3160,7 @@
       currentUser = null;
       editingProjectId = null;
       saveLocal();
-      if (["approve", "manage-templates", "users"].includes(currentTab)) switchTab("gallery");
+      if (["approve", "upload-template", "edit-templates", "brand-settings", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
       showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ");
     }
@@ -3712,6 +3847,11 @@
               totalPostsCreated: fs.increment(1),
               updatedAt: Date.now()
             }, { merge: true });
+            if (activeTemplate && activeTemplate.id) {
+              await fs.setDoc(fs.doc(db, "templates", activeTemplate.id), {
+                useCount: fs.increment(1)
+              }, { merge: true });
+            }
           } catch (e) {}
         } else {
           userRequests.unshift({ ...baseReq, html: customHtml, draftState });
@@ -4457,6 +4597,8 @@
         document.getElementById("edit-tpl-category").value = tpl.category || "";
         document.getElementById("edit-tpl-desc").value = tpl.description || "";
         document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
+        const hideNewChk = document.getElementById("edit-tpl-hide-new");
+        if (hideNewChk) hideNewChk.checked = Boolean(tpl.hideNewBadge);
         document.getElementById("edit-tpl-code").value = fullHtml || "";
 
         document.getElementById("edit-template-modal").classList.remove("hidden");
@@ -4503,12 +4645,14 @@
       try {
         rawHtml = await compressAllEmbeddedImages(rawHtml);
         const html = injectSocialPreviewMeta(rawHtml, title, description, demoUrl);
+        const hideNewBadge = Boolean(document.getElementById("edit-tpl-hide-new")?.checked);
         const updatedFields = {
           title,
           price,
           category,
           description,
           demoUrl,
+          hideNewBadge,
           updatedAt: Date.now()
         };
 
@@ -4539,6 +4683,20 @@
           btn.textContent = "💾 ပြင်ဆင်မှုများ သိမ်းဆည်းမည်";
         }
       }
+    }
+
+    async function toggleHideNewBadge(tplId) {
+      if (!isOwnerUser()) return;
+      const idx = templates.findIndex(t => t.id === tplId);
+      if (idx === -1) return;
+      const nextVal = !Boolean(templates[idx].hideNewBadge);
+      templates[idx].hideNewBadge = nextVal;
+      saveLocal();
+      if (firebaseReady) {
+        await fs.setDoc(fs.doc(db, "templates", tplId), { hideNewBadge: nextVal }, { merge: true });
+      }
+      renderAll();
+      showToast(nextVal ? "NEW badge ကို ဖျောက်လိုက်ပါပြီ" : "NEW badge ကို ပြန်ဖော်လိုက်ပါပြီ");
     }
 
     async function deleteOwnerTemplate(tplId) {
@@ -4615,12 +4773,15 @@
       const adminSidebar = document.getElementById("admin-vertical-sidebar");
 
       const approveWork = document.getElementById("approve-workspace");
-      const manageTplWork = document.getElementById("manage-templates-workspace");
+      const uploadTplWork = document.getElementById("upload-template-workspace");
+      const editTplWork = document.getElementById("edit-templates-workspace");
+      const brandSettingsWork = document.getElementById("brand-settings-workspace");
       const usersWork = document.getElementById("users-workspace");
       const tabApprove = document.getElementById("tab-approve");
-      const tabManageTpl = document.getElementById("tab-manage-templates");
+      const tabUploadTpl = document.getElementById("tab-upload-template");
+      const tabEditTpl = document.getElementById("tab-edit-templates");
+      const tabBrandSettings = document.getElementById("tab-brand-settings");
       const tabUsers = document.getElementById("tab-users");
-      const galleryOwnerBtn = document.getElementById("btn-gallery-owner");
 
       if (currentUser) {
         outEl.classList.add("hidden");
@@ -4635,91 +4796,298 @@
 
       if (isOwnerUser()) {
         if (adminSidebar) adminSidebar.classList.remove("hidden");
-        galleryOwnerBtn.classList.remove("hidden");
         ownerPill.classList.remove("hidden");
-        approveWork.classList.remove("hidden");
-        manageTplWork.classList.remove("hidden");
-        usersWork.classList.remove("hidden");
+        if (approveWork) approveWork.classList.remove("hidden");
+        if (uploadTplWork) uploadTplWork.classList.remove("hidden");
+        if (editTplWork) editTplWork.classList.remove("hidden");
+        if (brandSettingsWork) brandSettingsWork.classList.remove("hidden");
+        if (usersWork) usersWork.classList.remove("hidden");
       } else {
         if (adminSidebar) adminSidebar.classList.add("hidden");
-        galleryOwnerBtn.classList.add("hidden");
         ownerPill.classList.add("hidden");
-        approveWork.classList.add("hidden");
-        manageTplWork.classList.add("hidden");
-        usersWork.classList.add("hidden");
-        tabApprove.classList.add("hidden");
-        tabManageTpl.classList.add("hidden");
-        tabUsers.classList.add("hidden");
+        if (approveWork) approveWork.classList.add("hidden");
+        if (uploadTplWork) uploadTplWork.classList.add("hidden");
+        if (editTplWork) editTplWork.classList.add("hidden");
+        if (brandSettingsWork) brandSettingsWork.classList.add("hidden");
+        if (usersWork) usersWork.classList.add("hidden");
+        if (tabApprove) tabApprove.classList.add("hidden");
+        if (tabUploadTpl) tabUploadTpl.classList.add("hidden");
+        if (tabEditTpl) tabEditTpl.classList.add("hidden");
+        if (tabBrandSettings) tabBrandSettings.classList.add("hidden");
+        if (tabUsers) tabUsers.classList.add("hidden");
       }
     }
 
-    function renderTemplates() {
-      const grid = document.getElementById("templates-grid");
-      if (!isInitialBootComplete) {
-        grid.innerHTML = "";
+    const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000;
+
+    function isTemplateNew(tpl) {
+      if (!tpl || tpl.hideNewBadge) return false;
+      const created = Number(tpl.createdAt || 0);
+      if (!created) return false;
+      return (Date.now() - created) <= SEVENTY_TWO_HOURS_MS;
+    }
+
+    function getTemplateUsageCount(tpl) {
+      if (!tpl) return 0;
+      const fromRequests = userRequests.filter(r =>
+        (r.templateId && r.templateId === tpl.id) ||
+        (r.templateTitle && r.templateTitle === tpl.title)
+      ).length;
+      return Math.max(Number(tpl.useCount || 0), fromRequests);
+    }
+
+    function getTemplateFeedback(tplId) {
+      const fb = templateFeedbackMap[tplId] || {};
+      return {
+        likes: Array.isArray(fb.likes) ? fb.likes : [],
+        dislikes: Array.isArray(fb.dislikes) ? fb.dislikes : [],
+        comments: Array.isArray(fb.comments) ? fb.comments : []
+      };
+    }
+
+    async function saveTemplateFeedbackToCloud(tplId, fbData) {
+      templateFeedbackMap[tplId] = fbData;
+      try {
+        localStorage.setItem("ts_template_feedback", JSON.stringify(templateFeedbackMap));
+      } catch (e) {}
+      if (firebaseReady) {
+        await fs.setDoc(fs.doc(db, "template_feedback", tplId), fbData, { merge: true });
+      }
+    }
+
+    async function reactToTemplate(tplId, type) {
+      if (!currentUser || !currentUser.email) {
+        showToast("Like / Dislike ပေးရန် Gmail ဖြင့် Login ဝင်ပေးပါ");
+        await loginWithGoogle();
         return;
       }
-      const adminMode = isOwnerUser();
-
-      const filteredTemplates = selectedGalleryCategory === "ALL"
-        ? templates
-        : templates.filter(t => (t.category || "").trim() === selectedGalleryCategory);
-
-      if (filteredTemplates.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full neu-card p-12 rounded-3xl text-center space-y-3">
-            <div class="text-4xl">☁️</div>
-            <h3 class="text-base font-extrabold text-slate-900">${selectedGalleryCategory === "ALL" ? "Template များ မတင်ရသေးပါ" : `"${escapeHtml(selectedGalleryCategory)}" အောက်တွင် Template မရှိသေးပါ`}</h3>
-            <p class="text-sm text-slate-600 max-w-md mx-auto">အခြား Category Tab များကို နှိပ်၍ ကြည့်ရှုနိုင်ပါသည်။</p>
-            ${adminMode ? `
-              <button type="button" onclick="switchTab('manage-templates')" class="mt-2 inline-flex items-center gap-1.5 neu-btn-sky text-xs font-bold px-5 py-2.5 rounded-2xl">
-                + Owner Template အသစ်တင်ရန်
-              </button>
-            ` : ""}
-          </div>
-        `;
+      if (isEmailBanned(currentUser.email)) {
+        alert("🚫 သင့် Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
         return;
       }
 
-      grid.innerHTML = filteredTemplates.map((tpl, idx) => {
-        const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(tpl.price);
-        const isFree = adminMode || Number(tpl.price || 0) <= 0;
-        const catBadge = (tpl.category || "").trim();
+      const emailLower = currentUser.email.trim().toLowerCase();
+      const fb = getTemplateFeedback(tplId);
+      const likes = [...fb.likes];
+      const dislikes = [...fb.dislikes];
+
+      if (type === "like") {
+        // Like cannot be removed once given!
+        if (likes.includes(emailLower)) {
+          showToast("❤️ Like ပေးပြီးသားဖြစ်ပါသည် (ပြန်ဖျက်၍မရပါ)");
+          return;
+        }
+        likes.push(emailLower);
+        const dIdx = dislikes.indexOf(emailLower);
+        if (dIdx !== -1) dislikes.splice(dIdx, 1);
+        showToast("👍 Like ပေးပြီးပါပြီ!");
+      } else if (type === "dislike") {
+        // If user already liked, they cannot remove their Like by switching to dislike
+        if (likes.includes(emailLower)) {
+          showToast("❤️ Like ပေးထားပြီးသားဖြစ်၍ Like ကို ဖျက်၍မရပါ");
+          return;
+        }
+        const dIdx = dislikes.indexOf(emailLower);
+        if (dIdx === -1) {
+          dislikes.push(emailLower);
+          showToast("👎 Dislike ပေးပြီးပါပြီ");
+        } else {
+          dislikes.splice(dIdx, 1);
+          showToast("Dislike ပြန်ရုပ်သိမ်းပြီးပါပြီ");
+        }
+      }
+
+      await saveTemplateFeedbackToCloud(tplId, {
+        likes,
+        dislikes,
+        comments: fb.comments
+      });
+      renderTemplates();
+      renderPopularTemplates();
+    }
+
+    function openTemplateCommentsModal(tplId) {
+      activeCommentTplId = tplId;
+      const tpl = templates.find(t => t.id === tplId);
+      document.getElementById("tcm-title").textContent = `💬 ${tpl ? tpl.title : "Template"} — Comments`;
+      document.getElementById("tcm-input").value = "";
+      renderTemplateCommentsList();
+      document.getElementById("template-comments-modal").classList.remove("hidden");
+    }
+
+    function closeTemplateCommentsModal() {
+      document.getElementById("template-comments-modal").classList.add("hidden");
+      activeCommentTplId = "";
+    }
+
+    function renderTemplateCommentsList() {
+      const listEl = document.getElementById("tcm-list");
+      if (!listEl || !activeCommentTplId) return;
+      const fb = getTemplateFeedback(activeCommentTplId);
+      const comments = [...fb.comments].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+      if (comments.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-6">No comments yet.</div>`;
+        return;
+      }
+
+      const myEmail = (currentUser?.email || "").toLowerCase();
+      listEl.innerHTML = comments.map(cm => {
+        const canDelete = isOwnerUser() || (myEmail && (cm.userEmail || "").toLowerCase() === myEmail);
+        const avatarSrc = cm.userPhoto || `https://ui-avatars.com/api/?background=0284c7&color=fff&name=${encodeURIComponent((cm.userName || "U")[0])}`;
         return `
-          <div oncontextmenu="return false;" class="neu-card rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
-            <div class="h-44 bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
-              <iframe id="tpl-frame-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
-              ${catBadge ? `
-                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-sky-900/85 text-white backdrop-blur-xs shadow-xs">
-                  ${escapeHtml(catBadge)}
-                </span>
-              ` : ""}
-              <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${adminMode ? 'bg-amber-400 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
-                ${priceText}
-              </span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-              <div>
-                <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(tpl.title)}</h3>
-                <p class="text-xs text-slate-600 mt-1">${escapeHtml(tpl.description || "အသင့်သုံး Template")}</p>
+          <div class="p-3.5 rounded-2xl neu-card flex items-start gap-3">
+            <img src="${escapeAttr(avatarSrc)}" alt="User" class="w-8 h-8 rounded-full border border-white shrink-0 object-cover" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(cm.userName || "User")}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10px] text-slate-500">${formatDateTime(cm.createdAtMs)}</span>
+                  ${canDelete ? `
+                    <button type="button" onclick="deleteTemplateComment('${escapeAttr(cm.id)}')" class="text-xs font-bold text-rose-600 hover:text-rose-800" title="Delete Comment">
+                      🗑️
+                    </button>
+                  ` : ""}
+                </div>
               </div>
-              <div class="flex items-center gap-2.5 pt-2 border-t border-white/70">
-                <button type="button" onclick="openDemoModal('${tpl.id}')" oncontextmenu="return false;"
-                  class="flex-1 text-center py-2.5 px-3 text-xs font-bold rounded-xl neu-btn select-none">
-                  Demo ကြည့်မည်
-                </button>
-                <button type="button" onclick="useTemplate('${tpl.id}')"
-                  class="flex-1 py-2.5 px-3 text-xs font-extrabold rounded-xl neu-btn-sky">
-                  ရွေးချယ် & ပြင်မည်
-                </button>
-              </div>
+              <p class="text-xs text-slate-800 mt-1 break-words">${escapeHtml(cm.text)}</p>
             </div>
           </div>
         `;
       }).join("");
+    }
 
-      filteredTemplates.forEach(async (tpl, idx) => {
-        const frame = document.getElementById("tpl-frame-" + idx);
+    async function submitTemplateComment() {
+      if (!activeCommentTplId) return;
+      if (!currentUser || !currentUser.email) {
+        showToast("Comment ရေးရန် Gmail ဖြင့် Login ဝင်ပေးပါ");
+        await loginWithGoogle();
+        return;
+      }
+      if (isEmailBanned(currentUser.email)) {
+        alert("🚫 သင့် Gmail အကောင့်ကို Admin မှ Ban ထားပါသည်။");
+        return;
+      }
+      const input = document.getElementById("tcm-input");
+      const text = (input.value || "").trim();
+      if (!text) return;
+
+      const fb = getTemplateFeedback(activeCommentTplId);
+      const newComment = {
+        id: "cm_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        userEmail: currentUser.email,
+        userName: currentUser.name || currentUser.email.split("@")[0],
+        userPhoto: currentUser.photo || "",
+        text,
+        createdAtMs: Date.now()
+      };
+
+      const updatedComments = [newComment, ...fb.comments];
+      input.value = "";
+      await saveTemplateFeedbackToCloud(activeCommentTplId, {
+        likes: fb.likes,
+        dislikes: fb.dislikes,
+        comments: updatedComments
+      });
+      renderTemplateCommentsList();
+      renderTemplates();
+      renderPopularTemplates();
+      showToast("💬 Comment တင်ပြီးပါပြီ!");
+    }
+
+    async function deleteTemplateComment(commentId) {
+      if (!activeCommentTplId || !currentUser) return;
+      const fb = getTemplateFeedback(activeCommentTplId);
+      const target = fb.comments.find(c => c.id === commentId);
+      if (!target) return;
+      const myEmail = (currentUser.email || "").toLowerCase();
+      if (!isOwnerUser() && (target.userEmail || "").toLowerCase() !== myEmail) return;
+
+      const updatedComments = fb.comments.filter(c => c.id !== commentId);
+      await saveTemplateFeedbackToCloud(activeCommentTplId, {
+        likes: fb.likes,
+        dislikes: fb.dislikes,
+        comments: updatedComments
+      });
+      renderTemplateCommentsList();
+      renderTemplates();
+      renderPopularTemplates();
+      showToast("Comment ကို ဖျက်လိုက်ပါပြီ");
+    }
+
+    function buildTemplateCardHtml(tpl, framePrefix, idx, rankBadgeHtml = "") {
+      const adminMode = isOwnerUser();
+      const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(tpl.price);
+      const isFree = adminMode || Number(tpl.price || 0) <= 0;
+      const catBadge = (tpl.category || "").trim();
+      const showNew = isTemplateNew(tpl);
+      const fb = getTemplateFeedback(tpl.id);
+      const myEmail = (currentUser?.email || "").toLowerCase();
+      const hasLiked = myEmail && fb.likes.includes(myEmail);
+      const hasDisliked = myEmail && fb.dislikes.includes(myEmail);
+
+      return `
+        <div oncontextmenu="return false;" class="neu-card rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
+          <div class="h-44 bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
+            <iframe id="${framePrefix}-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
+            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+              ${rankBadgeHtml}
+              ${showNew ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-sm animate-pulse">NEW</span>` : ""}
+              ${catBadge ? `
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-900/85 text-white backdrop-blur-xs shadow-xs">
+                  ${escapeHtml(catBadge)}
+                </span>
+              ` : ""}
+            </div>
+            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${adminMode ? 'bg-amber-400 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
+              ${priceText}
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3.5">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(tpl.title)}</h3>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(tpl.description || "")}</p>
+            </div>
+
+            <!-- Like / Dislike / Comment Bar -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="reactToTemplate('${tpl.id}', 'like')"
+                  class="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 transition ${hasLiked ? 'neu-btn-sky' : 'neu-btn text-slate-700'}">
+                  <span>👍</span>
+                  <span>${fb.likes.length}</span>
+                </button>
+                <button type="button" onclick="reactToTemplate('${tpl.id}', 'dislike')"
+                  class="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 transition ${hasDisliked ? 'bg-rose-600 text-white shadow-xs' : 'neu-btn text-slate-700'}">
+                  <span>👎</span>
+                  <span>${fb.dislikes.length}</span>
+                </button>
+              </div>
+              <button type="button" onclick="openTemplateCommentsModal('${tpl.id}')"
+                class="px-3 py-1 rounded-xl text-xs font-bold neu-btn text-sky-900 flex items-center gap-1">
+                <span>💬</span>
+                <span>${fb.comments.length}</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2.5 pt-2 border-t border-white/70">
+              <button type="button" onclick="openDemoModal('${tpl.id}')" oncontextmenu="return false;"
+                class="flex-1 text-center py-2.5 px-3 text-xs font-bold rounded-xl neu-btn select-none">
+                Demo ကြည့်မည်
+              </button>
+              <button type="button" onclick="useTemplate('${tpl.id}')"
+                class="flex-1 py-2.5 px-3 text-xs font-extrabold rounded-xl neu-btn-sky">
+                ရွေးချယ် & ပြင်မည်
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function hydrateTemplateFrames(list, framePrefix) {
+      list.forEach(async (tpl, idx) => {
+        const frame = document.getElementById(`${framePrefix}-${idx}`);
         if (!frame) return;
         const normalizedDemo = normalizeUrl(tpl.demoUrl);
         if (normalizedDemo) {
@@ -4730,6 +5098,58 @@
           frame.srcdoc = fullHtml;
         }
       });
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("templates-grid");
+      if (!isInitialBootComplete) {
+        grid.innerHTML = "";
+        return;
+      }
+
+      const filteredTemplates = selectedGalleryCategory === "ALL"
+        ? templates
+        : templates.filter(t => (t.category || "").trim() === selectedGalleryCategory);
+
+      if (filteredTemplates.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full neu-card p-12 rounded-3xl text-center space-y-2">
+            <div class="text-4xl">☁️</div>
+            <h3 class="text-base font-extrabold text-slate-900">${selectedGalleryCategory === "ALL" ? "Template များ မတင်ရသေးပါ" : `"${escapeHtml(selectedGalleryCategory)}" အောက်တွင် Template မရှိသေးပါ`}</h3>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredTemplates.map((tpl, idx) => buildTemplateCardHtml(tpl, "tpl-frame", idx)).join("");
+      hydrateTemplateFrames(filteredTemplates, "tpl-frame");
+    }
+
+    function renderPopularTemplates() {
+      const grid = document.getElementById("popular-templates-grid");
+      if (!grid || !isInitialBootComplete) return;
+
+      if (templates.length === 0) {
+        grid.innerHTML = `<div class="col-span-full neu-card p-12 rounded-3xl text-center text-sm text-slate-500">No templates yet.</div>`;
+        return;
+      }
+
+      const ranked = [...templates]
+        .map(tpl => ({
+          tpl,
+          uses: getTemplateUsageCount(tpl),
+          likes: getTemplateFeedback(tpl.id).likes.length
+        }))
+        .sort((a, b) => (b.uses - a.uses) || (b.likes - a.likes))
+        .slice(0, 3);
+
+      const rankLabels = ["🥇 #1", "🥈 #2", "🥉 #3"];
+      grid.innerHTML = ranked.map((item, idx) => {
+        const badge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950 shadow-xs">${rankLabels[idx]} (${item.uses})</span>`;
+        return buildTemplateCardHtml(item.tpl, "pop-frame", idx, badge);
+      }).join("");
+
+      hydrateTemplateFrames(ranked.map(r => r.tpl), "pop-frame");
     }
 
     function renderMyLinks() {
@@ -4910,12 +5330,15 @@
             <div class="text-xs text-slate-600">${escapeHtml(tpl.description || "အကြောင်းအရာ အကျဉ်း မထည့်ရသေးပါ")}</div>
             <div class="text-[11px] text-slate-500">${escapeHtml(tpl.demoUrl || "Auto Demo Link")}</div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleHideNewBadge('${tpl.id}')" class="px-3 py-2 text-xs font-bold neu-btn rounded-xl ${tpl.hideNewBadge ? 'text-slate-500' : 'text-rose-600'}">
+              ${tpl.hideNewBadge ? '👁️ Show NEW' : '🚫 Hide NEW'}
+            </button>
             <button type="button" onclick="openEditTemplateModal('${tpl.id}')" class="px-3.5 py-2 text-xs font-bold text-sky-800 neu-btn rounded-xl">
-              ✏️ Edit လုပ်မည်
+              ✏️ Edit
             </button>
             <button type="button" onclick="deleteOwnerTemplate('${tpl.id}')" class="px-3 py-2 text-xs font-bold text-rose-600 neu-btn rounded-xl">
-              ဖျက်မည်
+              🗑️ Delete
             </button>
           </div>
         </div>
@@ -5547,6 +5970,7 @@
       renderCategoryControls();
       renderAdminSocialLinks();
       renderTemplates();
+      renderPopularTemplates();
       renderMyLinks();
       renderApprovalQueue();
       renderOwnerTemplates();
@@ -5678,6 +6102,19 @@
           renderAdminUsersList();
         }, () => {});
 
+        // Real-time template likes/dislikes/comments listener
+        fs.onSnapshot(fs.collection(db, "template_feedback"), (snap) => {
+          const nextMap = {};
+          snap.forEach(d => { nextMap[d.id] = d.data(); });
+          templateFeedbackMap = nextMap;
+          try { localStorage.setItem("ts_template_feedback", JSON.stringify(templateFeedbackMap)); } catch (e) {}
+          renderTemplates();
+          renderPopularTemplates();
+          if (activeCommentTplId && !document.getElementById("template-comments-modal").classList.contains("hidden")) {
+            renderTemplateCommentsList();
+          }
+        }, () => {});
+
         // Real-time banned emails listener
         fs.onSnapshot(fs.doc(db, "site_settings", "banned"), (snap) => {
           if (snap.exists() && Array.isArray(snap.data().emails)) {
@@ -5715,7 +6152,7 @@
             editingProjectId = null;
             if (unsubscribeProjects) unsubscribeProjects();
           }
-          if (!isOwnerUser() && ["approve", "manage-templates", "users"].includes(currentTab)) switchTab("gallery");
+          if (!isOwnerUser() && ["approve", "upload-template", "edit-templates", "brand-settings", "users"].includes(currentTab)) switchTab("gallery");
           else renderAll();
         });
       } catch (err) {
