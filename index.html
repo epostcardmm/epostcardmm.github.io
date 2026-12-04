@@ -1396,7 +1396,7 @@
           <div class="px-5 sm:px-8 py-3.5 bg-sky-100/80 border-b border-sky-200/80 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-base">📌</span>
-              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Admin Note & Announcement</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Privacy Policy</span>
             </div>
             <span id="admin-note-updated-label" class="text-[11px] text-sky-800 font-semibold"></span>
           </div>
@@ -1623,7 +1623,7 @@
           <div class="px-5 sm:px-8 py-3.5 bg-sky-100/80 border-b border-sky-200/80 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-base">📌</span>
-              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Admin Note & Announcement</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Privacy Policy</span>
             </div>
           </div>
           <div id="admin-paper-editor-view" class="pl-14 pr-5 sm:pr-8 py-5 space-y-3">
@@ -1632,12 +1632,12 @@
                 class="w-full bg-transparent border-b border-dashed border-sky-300 focus:border-sky-600 focus:outline-none text-base font-extrabold text-slate-900 py-1.5 placeholder:text-slate-400" />
             </div>
             <div>
-              <textarea id="admin-note-content-input" rows="5" placeholder="Admin Note & Announcement စာသား..."
+              <textarea id="admin-note-content-input" rows="5" placeholder="Privacy Policy စာသား..."
                 class="w-full bg-transparent focus:outline-none text-sm text-slate-800 paper-lines-text resize-y placeholder:text-slate-400"></textarea>
             </div>
             <div class="pt-2 flex justify-end border-t border-sky-200/60">
               <button type="button" onclick="saveAdminNote()" class="neu-btn-sky px-5 py-2 text-xs font-bold rounded-xl">
-                💾 Save Note
+                💾 Save Privacy Policy
               </button>
             </div>
           </div>
@@ -2171,6 +2171,7 @@
 
         <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
           <div id="aud-meta" class="flex flex-wrap items-center gap-2 text-xs text-slate-700"></div>
+          <div id="aud-policy-box" class="space-y-2"></div>
           <div id="aud-links-list" class="space-y-3"></div>
         </div>
       </div>
@@ -2220,7 +2221,7 @@
       <div class="paper-sheet w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl my-auto">
         <div class="px-6 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center gap-2">
           <span class="text-lg">📌</span>
-          <h3 class="text-base font-extrabold">Admin Note & Announcement</h3>
+          <h3 class="text-base font-extrabold">Privacy Policy</h3>
         </div>
         <div class="pl-14 pr-6 py-6 space-y-3 max-h-[65vh] overflow-y-auto">
           <h4 id="aam-title" class="text-base font-extrabold text-slate-900"></h4>
@@ -2401,9 +2402,43 @@
       if (modal) modal.classList.remove("hidden");
     }
 
-    function acceptAdminAnnouncement() {
+    let pendingPolicyAcceptance = JSON.parse(localStorage.getItem("ts_pending_policy_acceptance") || "null");
+
+    async function acceptAdminAnnouncement() {
       const modal = document.getElementById("admin-announcement-modal");
       if (modal) modal.classList.add("hidden");
+
+      const acceptedTitle = (adminSocialConfig.adminNoteTitle || "").trim();
+      const acceptedContent = (adminSocialConfig.adminNoteContent || "").trim();
+      const nowMs = Date.now();
+      const nowStr = formatDateTime(nowMs);
+
+      const acceptanceData = {
+        acceptedPolicyTitle: acceptedTitle,
+        acceptedPolicyContent: acceptedContent,
+        acceptedPolicyAt: nowStr,
+        acceptedPolicyAtMs: nowMs
+      };
+
+      pendingPolicyAcceptance = acceptanceData;
+      try { localStorage.setItem("ts_pending_policy_acceptance", JSON.stringify(acceptanceData)); } catch (e) {}
+
+      if (currentUser && currentUser.email) {
+        const userId = currentUser.uid || ("u_" + btoa(currentUser.email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, "").slice(0, 16));
+        const idx = registeredUsersList.findIndex(u => u.uid === userId || (u.email || "").toLowerCase() === currentUser.email.toLowerCase());
+        if (idx !== -1) {
+          registeredUsersList[idx] = { ...registeredUsersList[idx], ...acceptanceData };
+          try { localStorage.setItem("ts_registered_users", JSON.stringify(registeredUsersList)); } catch (e) {}
+        }
+        if (firebaseReady) {
+          try {
+            await fs.setDoc(fs.doc(db, "registered_users", userId), acceptanceData, { merge: true });
+          } catch (err) {
+            console.warn("Could not save policy acceptance:", err.message);
+          }
+        }
+        renderAdminUsersList();
+      }
     }
 
     function enterAppFromLanding() {
@@ -3161,7 +3196,7 @@
           return;
         }
       }
-      showToast("✅ စာရွက်ပေါ်မှ Admin Note ကို သိမ်းဆည်းပြီးပါပြီ!");
+      showToast("✅ Privacy Policy ကို သိမ်းဆည်းပြီးပါပြီ!");
     }
 
     async function saveAdminSocialInfo() {
@@ -6246,16 +6281,26 @@
 
       const existingIdx = registeredUsersList.findIndex(u => u.uid === userId || (u.email || "").toLowerCase() === user.email.toLowerCase());
       const isNewLocal = existingIdx === -1;
+      const prevLocal = isNewLocal ? {} : registeredUsersList[existingIdx];
+      const policyFields = pendingPolicyAcceptance
+        ? pendingPolicyAcceptance
+        : (prevLocal.acceptedPolicyAtMs ? {
+            acceptedPolicyTitle: prevLocal.acceptedPolicyTitle || "",
+            acceptedPolicyContent: prevLocal.acceptedPolicyContent || "",
+            acceptedPolicyAt: prevLocal.acceptedPolicyAt || "",
+            acceptedPolicyAtMs: prevLocal.acceptedPolicyAtMs || 0
+          } : {});
       const updatedLocal = {
         uid: userId,
         name: user.name || user.email.split("@")[0],
         email: user.email,
         photo: user.photo || "",
-        firstLoginAt: isNewLocal ? nowStr : (registeredUsersList[existingIdx].firstLoginAt || nowStr),
-        firstLoginAtMs: isNewLocal ? nowMs : (registeredUsersList[existingIdx].firstLoginAtMs || nowMs),
+        firstLoginAt: isNewLocal ? nowStr : (prevLocal.firstLoginAt || nowStr),
+        firstLoginAtMs: isNewLocal ? nowMs : (prevLocal.firstLoginAtMs || nowMs),
         lastLoginAt: nowStr,
         lastLoginAtMs: nowMs,
-        loginCount: isNewLocal ? 1 : (Number(registeredUsersList[existingIdx].loginCount || 1) + 1)
+        loginCount: isNewLocal ? 1 : (Number(prevLocal.loginCount || 1) + 1),
+        ...policyFields
       };
 
       const brandName = (adminSocialConfig.brandName || "Epostcard MM").trim() || "Epostcard MM";
@@ -6298,7 +6343,8 @@
               lastLoginAt: nowStr,
               lastLoginAtMs: nowMs,
               loginCount: 1,
-              welcomeNoti: welcomeObj
+              welcomeNoti: welcomeObj,
+              ...policyFields
             });
             await fs.setDoc(fs.doc(db, "site_settings", "stats"), {
               totalRegisteredUsers: fs.increment(1),
@@ -6316,7 +6362,8 @@
               photo: user.photo || "",
               lastLoginAt: nowStr,
               lastLoginAtMs: nowMs,
-              loginCount: fs.increment(1)
+              loginCount: fs.increment(1),
+              ...(pendingPolicyAcceptance || {})
             }, { merge: true });
           }
         } catch (err) {
@@ -6409,10 +6456,12 @@
                 ${isBanned ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white">🚫 Banned</span>` : ""}
                 <span class="px-2 py-0.5 text-[10px] font-bold rounded-full neu-pill text-sky-800">${userPosts.length} Links</span>
                 ${pendingCount > 0 ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-200 text-amber-950">${pendingCount} Pending</span>` : ""}
+                ${u.acceptedPolicyAtMs ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">📜 Policy Accepted</span>` : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-600">📜 Pending</span>`}
               </div>
               <div class="text-xs text-sky-900 font-semibold truncate">${escapeHtml(u.email)}</div>
               <div class="text-[11px] text-slate-600 pt-0.5">
                 🕒 ${lastLoginStr} ${lastRel ? `(${lastRel})` : ""}
+                ${u.acceptedPolicyAtMs ? `<span class="block text-emerald-700 font-semibold mt-0.5">📜 Policy Accepted: ${escapeHtml(u.acceptedPolicyAt || formatDateTime(u.acceptedPolicyAtMs))}</span>` : ""}
               </div>
             </div>
           </div>
@@ -6476,6 +6525,31 @@
         <span class="px-3 py-1 rounded-full neu-pill text-slate-700">Last: ${lastLoginStr}</span>
         ${isBanned ? `<span class="px-3 py-1 rounded-full bg-rose-600 text-white font-bold">🚫 Banned</span>` : ""}
       `;
+
+      const policyBox = document.getElementById("aud-policy-box");
+      if (policyBox) {
+        if (userObj.acceptedPolicyAtMs || userObj.acceptedPolicyAt) {
+          const accTime = userObj.acceptedPolicyAt || formatDateTime(userObj.acceptedPolicyAtMs);
+          const accTitle = (userObj.acceptedPolicyTitle || "").trim();
+          const accContent = (userObj.acceptedPolicyContent || "").trim();
+          policyBox.innerHTML = `
+            <div class="p-4 rounded-2xl neu-card border border-emerald-300/70 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-emerald-800">📜 Privacy Policy Accepted</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🕒 ${escapeHtml(accTime)}</span>
+              </div>
+              ${accTitle ? `<div class="text-xs font-extrabold text-slate-900">${escapeHtml(accTitle)}</div>` : ""}
+              <div class="text-xs text-slate-700 whitespace-pre-wrap neu-inset p-3 rounded-xl max-h-40 overflow-y-auto">${escapeHtml(accContent || "(No text)")}</div>
+            </div>
+          `;
+        } else {
+          policyBox.innerHTML = `
+            <div class="p-3.5 rounded-2xl neu-inset text-xs text-slate-600 flex items-center justify-between">
+              <span>📜 Privacy Policy: <strong>မလက်ခံရသေးပါ</strong></span>
+            </div>
+          `;
+        }
+      }
 
       const listEl = document.getElementById("aud-links-list");
       if (userLinks.length === 0) {
