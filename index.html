@@ -2358,6 +2358,42 @@
     let selectedPaymentScreenshot = "";
     let currentTab = "gallery";
     let hasEnteredApp = false;
+    let pendingTgAdminAction = (() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const action = (params.get("tg_action") || "").trim().toLowerCase();
+        const pid = (params.get("pid") || "").trim();
+        if ((action === "approve" || action === "reject") && pid) {
+          hasEnteredApp = true;
+          return { action, pid };
+        }
+      } catch (e) {}
+      return null;
+    })();
+
+    async function processPendingTgAdminAction() {
+      if (!pendingTgAdminAction) return;
+      if (!currentUser) {
+        showToast("Telegram မှ Approve/Reject လုပ်ရန် Admin Gmail ဖြင့် Login ဝင်ပေးပါ");
+        return;
+      }
+      if (!isOwnerUser()) {
+        pendingTgAdminAction = null;
+        try { window.history.replaceState({}, "", window.location.pathname + window.location.hash); } catch (e) {}
+        showToast("Admin Gmail အကောင့်ဖြင့်သာ Approve/Reject လုပ်နိုင်ပါသည်");
+        return;
+      }
+      const act = pendingTgAdminAction;
+      const targetExists = userRequests.some(r => r.id === act.pid);
+      if (!targetExists) return;
+
+      pendingTgAdminAction = null;
+      try { window.history.replaceState({}, "", window.location.pathname + window.location.hash); } catch (e) {}
+      const newStatus = act.action === "approve" ? "approved" : "rejected";
+      adminApproveSubTab = newStatus;
+      switchTab("approve");
+      await setRequestStatus(act.pid, newStatus);
+    }
     let registeredUsersList = JSON.parse(localStorage.getItem("ts_registered_users") || "[]");
     let siteStats = JSON.parse(localStorage.getItem("ts_site_stats") || '{"totalRegisteredUsers":0,"totalPostsCreated":0}');
     let zzSlideTimers = [];
@@ -2439,6 +2475,14 @@
       }
       renderAll();
       hideWaveLoader();
+      if (pendingTgAdminAction) {
+        if (!currentUser) {
+          switchTab("gallery");
+          showToast("Telegram မှ Approve/Reject လုပ်ရန် Admin Gmail ဖြင့် Login ဝင်ပေးပါ");
+        } else if (!firebaseReady) {
+          processPendingTgAdminAction();
+        }
+      }
     }
 
     function sanitizePolicyHtml(raw) {
@@ -4619,11 +4663,13 @@
           const chatId = (adminSocialConfig.telegramChatId || "").trim();
           if (botToken && chatId) {
             const tgText = `${notiHeader}\n\n📄 Title: ${title}\n👤 User: ${currentUser.name || ""} (${currentUser.email})\n💰 Price: ${formatPriceMMK(price)}\n🔗 Link: ${publicUrl}`;
+            const approveUrl = `${basePath}?tg_action=approve&pid=${encodeURIComponent(projectId)}`;
+            const rejectUrl = `${basePath}?tg_action=reject&pid=${encodeURIComponent(projectId)}`;
             const inlineKeyboard = {
               inline_keyboard: [
                 [
-                  { text: "✅ Approve", callback_data: `approve:${projectId}` },
-                  { text: "❌ Reject", callback_data: `reject:${projectId}` }
+                  { text: "✅ Approve", url: approveUrl },
+                  { text: "❌ Reject", url: rejectUrl }
                 ],
                 [
                   { text: "🔗 Open Link", url: publicUrl }
@@ -7165,6 +7211,7 @@
         renderAdminUsersList();
         renderLandingStatsAndLinks();
         updateEditorHeaderInfo();
+        processPendingTgAdminAction();
       });
     }
 
