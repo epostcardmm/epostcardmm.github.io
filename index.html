@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Epostcard MM — Visual Template Builder & Hosted Links</title>
   <meta property="og:title" content="Epostcard MM — Visual Template Builder & Hosted Links" />
-  <meta property="og:description" content="Code ရေးစရာမလိုဘဲ စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။" />
+  <meta property="og:description" content="စာသားနှင့် Link များကို အလွယ်တကူ ပြင်ဆင်ပြီး ကိုယ်ပိုင် Link ထုတ်ယူနိုင်ပါသည်။" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1141,7 +1141,6 @@
   <!-- MAIN APP WRAPPER (HIDDEN UNTIL USER CLICKS CREATE NOW) -->
   <div id="main-app-wrapper" class="hidden min-h-screen w-full flex flex-col">
 
-  <!-- Top Navbar (Skyblue Neumorphism - Auto-responsive & Centered) -->
   <header class="sticky top-0 z-30 w-full bg-[#e3f1fc]/95 backdrop-blur-md border-b border-white/70 shadow-[0_6px_16px_rgba(180,208,232,0.55)]">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <div onclick="switchTab('gallery')" class="flex items-center gap-2.5 shrink-0 cursor-pointer group">
@@ -1470,7 +1469,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
-              <input id="tpl-title" type="text" placeholder="Skyblue Love Letter"
+              <input id="tpl-title" type="text" placeholder="Love Letter"
                 class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
             </div>
             <div>
@@ -1721,7 +1720,7 @@
       <div class="bg-[#e3f1fc] w-full max-w-4xl rounded-3xl shadow-[12px_12px_28px_rgba(15,41,66,0.35)] border border-white/80 overflow-hidden my-auto">
         <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
           <div>
-            <h3 class="text-base font-extrabold">📱 Skyblue QR Code Studio</h3>
+            <h3 class="text-base font-extrabold">📱 QR Code Studio</h3>
             <p class="text-xs text-sky-100 mt-0.5">QR ပေါ်က စာသားလေးတွေကို တိုက်ရိုက်နှိပ်ပြီး ဖျက်/ပြင်နိုင်ပါသည် • HD PNG Save</p>
           </div>
           <button type="button" onclick="closeQrStudioModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
@@ -1800,11 +1799,9 @@
               </div>
             </div>
 
-            <!-- Custom Colors, Skyblue Theme Swatches & Transparent Background -->
             <div class="p-4 rounded-2xl neu-card space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs font-extrabold text-slate-800">🎨 အရောင်နှင့် Background စိတ်ကြိုက်ရွေးရန်</div>
-                <!-- Skyblue & Matching Color Presets -->
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="applyQrColorPreset('#0369a1', '#e3f1fc')" title="Skyblue Classic" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0369a1 50%, #e3f1fc 50%);"></button>
                   <button type="button" onclick="applyQrColorPreset('#0f2942', '#ffffff')" title="Deep Ocean & Snow" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0f2942 50%, #ffffff 50%);"></button>
@@ -2317,7 +2314,6 @@
     let myLinksSubTab = "approved";
     let adminApproveSubTab = "pending";
 
-    // QR Studio State (Skyblue Defaults)
     let qrStudioState = {
       url: "",
       fileName: "epostcard-qr",
@@ -6184,7 +6180,7 @@
     async function renderTemplateInPolaroid(containerEl, captionEl, tpl) {
       if (!containerEl || !captionEl) return;
       if (!tpl) {
-        captionEl.textContent = "Skyblue Card";
+        captionEl.textContent = "Card";
         containerEl.innerHTML = `<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-700 bg-sky-100">Epostcard ☁️</div>`;
         return;
       }
@@ -6231,7 +6227,7 @@
 
       const greetingLines = tplA
         ? [
-            "Skyblue E-Postcard ☁️",
+            "E-Postcard ☁️",
             tplA.title ? `Featured: ${tplA.title}` : "Pick your favorite card,",
             "Customize & share in seconds. ♥"
           ]
