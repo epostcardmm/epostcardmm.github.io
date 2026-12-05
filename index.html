@@ -4234,13 +4234,22 @@
         block.appendChild(header);
 
         if (el.tagName === "IMG") {
+          const currentSrc = el.getAttribute("src") || "";
+          const thumbImg = document.createElement("img");
+          thumbImg.src = currentSrc;
+          thumbImg.alt = "Preview";
+          thumbImg.className = currentSrc ? "w-16 h-16 rounded-xl object-cover border border-white shadow-xs" : "hidden";
+          block.appendChild(thumbImg);
+
           const imgInput = document.createElement("input");
           imgInput.type = "text";
           imgInput.placeholder = "ပုံ Link (URL) ထည့်ပါ";
-          imgInput.value = el.getAttribute("src") || "";
+          imgInput.value = currentSrc.startsWith("data:image/") ? "(Saved Image Ready)" : currentSrc;
           imgInput.className = "neu-input w-full px-3.5 py-2 text-sm rounded-xl";
           imgInput.addEventListener("input", (e) => {
             el.setAttribute("src", e.target.value);
+            thumbImg.src = e.target.value;
+            thumbImg.className = e.target.value ? "w-16 h-16 rounded-xl object-cover border border-white shadow-xs" : "hidden";
             syncWorkingDocToPreview();
           });
           block.appendChild(imgInput);
@@ -4259,6 +4268,8 @@
             try {
               const compressed = await compressImageToDataUrl(f, 1280, 0.82);
               el.setAttribute("src", compressed);
+              thumbImg.src = compressed;
+              thumbImg.className = "w-16 h-16 rounded-xl object-cover border border-white shadow-xs";
               imgInput.value = "(Compressed Image Ready)";
               syncWorkingDocToPreview();
             } finally {
@@ -4455,10 +4466,13 @@
         document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
         updateEditorHeaderInfo();
 
-        if (tplHtml) {
-          buildVisualEditor(tplHtml, savedFullHtml || "");
+        if (req.draftState) {
+          try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState); } catch (e) {}
+        }
+        if (savedFullHtml) {
+          buildVisualEditor(savedFullHtml);
         } else {
-          buildVisualEditor(savedFullHtml || "");
+          buildVisualEditor(tplHtml || "");
         }
 
         showToast("Template ထဲသို့ ပြန်ရောက်ပါပြီ — ပြင်ပြီးပါက Save ခလုတ်ကို နှိပ်ပါ");
@@ -4656,10 +4670,10 @@
         document.getElementById("project-title").value = draft.title || activeTemplate.title || "Untitled Draft";
         updateEditorHeaderInfo();
 
-        if (tplHtml) {
-          buildVisualEditor(tplHtml, savedFullHtml || "");
+        if (savedFullHtml) {
+          buildVisualEditor(savedFullHtml);
         } else {
-          buildVisualEditor(savedFullHtml || "");
+          buildVisualEditor(tplHtml || "");
         }
 
         showToast("📝 Draft ကို ပြန်ဖွင့်ပြီးပါပြီ — ဆက်လက်ပြင်ဆင်နိုင်ပါသည်");
@@ -6254,18 +6268,18 @@
                 </span>
               ` : ""}
             </div>
+            <div class="absolute bottom-2 inset-x-2 flex flex-wrap items-center justify-between gap-1 pointer-events-none">
+              <div class="flex items-center gap-1 bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded-full shadow-sm">
+                ${!adminMode && discPct > 0 && origPrice > 0 ? `<span class="text-[9px] text-slate-400 line-through">${formatPriceMMK(origPrice)}</span>` : ""}
+                <span class="text-[10px] font-extrabold ${adminMode ? 'text-amber-700' : isFree ? 'text-sky-700' : 'text-emerald-700'}">${priceText}</span>
+              </div>
+              ${discPct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-rose-600 text-white shadow-sm">${discPct}% Discount</span>` : ""}
+            </div>
           </div>
           <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2">
             <div>
               <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm line-clamp-1">${escapeHtml(tpl.title)}</h3>
               <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(tpl.description || "")}</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5">
-                ${!adminMode && discPct > 0 && origPrice > 0 ? `<span class="text-[10px] text-slate-400 line-through">${formatPriceMMK(origPrice)}</span>` : ""}
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${adminMode ? 'bg-amber-200 text-amber-950' : isFree ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">${priceText}</span>
-              </div>
-              ${discPct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">${discPct}% Discount</span>` : ""}
             </div>
 
             <!-- Like / Dislike / Comment Bar -->
