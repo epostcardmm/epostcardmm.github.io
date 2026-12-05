@@ -2295,22 +2295,6 @@
     </div>
   </div>
 
-  <!-- MY MESSAGE POPUP MODAL (CARD RESPONSES: NO CLICKS & YES) -->
-  <div id="my-messages-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
-    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-[#e3f1fc] w-full max-w-2xl rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
-        <div class="px-5 py-4 bg-gradient-to-r from-rose-500 to-sky-500 text-white flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-extrabold">💬 My Message</h3>
-            <p class="text-[11px] text-white/90 mt-0.5">သင်ပို့ထားသော Card များတွင် No နှိပ်သည့်အကြိမ်နှင့် Yes နှိပ်ပြီးကြောင်း ကြည့်ရန်</p>
-          </div>
-          <button type="button" onclick="closeMyMessagesModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
-        </div>
-        <div id="my-messages-list" class="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- MY PROFILE MODAL -->
   <div id="my-profile-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
@@ -2335,10 +2319,6 @@
             <button type="button" onclick="openTabFromProfile('drafts')" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-between text-sm font-extrabold text-slate-800">
               <span>📝 My Drafts</span>
               <span id="my-drafts-badge" class="px-2.5 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
-            </button>
-            <button type="button" onclick="openMyMessagesFromProfile()" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-between text-sm font-extrabold text-slate-800">
-              <span>💬 My Message</span>
-              <span id="my-messages-badge" class="px-2.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-extrabold">0</span>
             </button>
             <div class="rounded-2xl neu-card p-3.5 space-y-3">
               <button type="button" onclick="toggleProfileFeedbackForm()" class="w-full flex items-center justify-between text-sm font-extrabold text-sky-900">
@@ -3072,7 +3052,6 @@
     function setMyLinksSubTab(tab) {
       myLinksSubTab = tab;
       renderMyLinks();
-      renderMyMessages();
     }
 
     function setAdminApproveSubTab(tab) {
@@ -3699,21 +3678,6 @@
         setMeta("name", "twitter:description", cleanDesc);
         setMeta("name", "twitter:image", previewImage);
 
-        if (publicUrl) {
-          try {
-            const cleanUrl = String(publicUrl).split("?")[0].split("#")[0];
-            const pid = cleanUrl.split("/").filter(Boolean).pop() || "";
-            if (pid) {
-              let metaScript = doc.getElementById("epostcard-card-meta-script");
-              if (!metaScript) {
-                metaScript = doc.createElement("script");
-                metaScript.id = "epostcard-card-meta-script";
-                doc.head.appendChild(metaScript);
-              }
-              metaScript.textContent = "window.__EPOSTCARD_CARD_META__=" + JSON.stringify({ projectId: pid, title: cleanTitle }) + ";";
-            }
-          } catch (e) {}
-        }
         return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
       } catch (e) {
         return rawHtml;
@@ -3978,86 +3942,6 @@
 
     function closeMyProfileModal() {
       document.getElementById("my-profile-modal").classList.add("hidden");
-    }
-
-    function openMyMessagesFromProfile() {
-      closeMyProfileModal();
-      openMyMessagesModal();
-    }
-
-    function openMyMessagesModal() {
-      renderMyMessages();
-      const modal = document.getElementById("my-messages-modal");
-      if (modal) modal.classList.remove("hidden");
-    }
-
-    function closeMyMessagesModal() {
-      const modal = document.getElementById("my-messages-modal");
-      if (modal) modal.classList.add("hidden");
-    }
-
-    function getCardResponseForProject(item) {
-      let resp = item && item.cardResponse ? item.cardResponse : null;
-      try {
-        const localMsgs = JSON.parse(localStorage.getItem("epostcard_my_messages") || "{}");
-        const localResp = localMsgs[item.id];
-        if (localResp && (!resp || Number(localResp.updatedAtMs || 0) > Number(resp.updatedAtMs || 0))) {
-          resp = localResp;
-        }
-      } catch (e) {}
-      return resp;
-    }
-
-    function renderMyMessages() {
-      const badge = document.getElementById("my-messages-badge");
-      const listEl = document.getElementById("my-messages-list");
-      if (!currentUser) {
-        if (badge) badge.textContent = "0";
-        if (listEl) listEl.innerHTML = `<div class="neu-card p-6 rounded-2xl text-center text-xs text-slate-600">Gmail ဖြင့် Login ဝင်ပြီးမှ ကြည့်ရှုနိုင်ပါသည်။</div>`;
-        return;
-      }
-      const myApproved = userRequests.filter(r =>
-        r.status === "approved" &&
-        (r.userEmail || "").toLowerCase() === currentUser.email.toLowerCase()
-      );
-      const withResp = myApproved.map(item => ({ item, resp: getCardResponseForProject(item) }));
-      const activeCount = withResp.filter(x => x.resp && (Number(x.resp.noCount || 0) > 0 || x.resp.yesClicked)).length;
-      if (badge) badge.textContent = activeCount;
-      if (!listEl) return;
-      if (withResp.length === 0) {
-        listEl.innerHTML = `<div class="neu-card p-8 rounded-3xl text-center text-xs text-slate-600">ထုတ်ထားပြီးသော Link မရှိသေးပါ။</div>`;
-        return;
-      }
-      const sorted = [...withResp].sort((a, b) => Number(b.resp?.updatedAtMs || b.item.createdAtMs || 0) - Number(a.resp?.updatedAtMs || a.item.createdAtMs || 0));
-      const basePath = getBaseUrl();
-      listEl.innerHTML = sorted.map(({ item, resp }) => {
-        const noCount = Number(resp?.noCount || 0);
-        const yesClicked = Boolean(resp?.yesClicked);
-        const openedLetter = Boolean(resp?.openedLetter);
-        const lastAction = resp?.lastAction || "";
-        const updatedStr = resp?.updatedAtMs ? formatDateTime(resp.updatedAtMs) : "-";
-        const linkUrl = `${basePath}${item.id}`;
-        return `
-          <div class="neu-card p-4 rounded-2xl space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-extrabold text-sm text-slate-900">${escapeHtml(item.title || "Card")}</div>
-              <a href="${escapeAttr(linkUrl)}" target="_blank" class="text-[11px] font-bold text-sky-700 hover:underline">Link ဖွင့်မည် ↗</a>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-700">🙅‍♂️ No နှိပ်သည့်အကြိမ်: ${noCount} ကြိမ်</span>
-              ${yesClicked
-                ? `<span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800">💖 Yes နှိပ်လိုက်ပါပြီ</span>`
-                : `<span class="px-3 py-1 rounded-xl text-xs font-bold bg-amber-100 text-amber-900">⏳ Yes မနှိပ်ရသေးပါ</span>`
-              }
-              ${openedLetter ? `<span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-sky-100 text-sky-800">💌 စာအိတ်ဖွင့်ဖတ်ပြီး</span>` : ""}
-            </div>
-            <div class="text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
-              <span>${lastAction ? `နောက်ဆုံးလုပ်ဆောင်ချက်: <strong>${escapeHtml(lastAction)}</strong>` : "တုံ့ပြန်မှု မရှိသေးပါ"}</span>
-              <span>🕒 ${updatedStr}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
     function openTabFromProfile(tabName) {
@@ -4544,7 +4428,6 @@
           ? "Admin မှ Approve ပေးပြီးမှသာ ၂၄ နာရီ Edit စတင်အသုံးပြုနိုင်ပါမည်။"
           : "ဤ Link သည် Approve ပြီးနောက် ၂၄ နာရီ ကျော်လွန်သွားပြီဖြစ်သောကြောင့် ပြန်လည်ပြင်ဆင် (Edit) ၍ မရတော့ပါ။");
         renderMyLinks();
-        renderMyMessages();
         return;
       }
 
