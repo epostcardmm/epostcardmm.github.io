@@ -1168,12 +1168,6 @@
         <button type="button" onclick="switchTab('popular')" id="nav-popular" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           🔥 Popular
         </button>
-        <button type="button" onclick="switchTab('mylinks')" id="nav-mylinks" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          ကျွန်ုပ်၏ Link များ <span id="my-links-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
-        </button>
-        <button type="button" onclick="switchTab('drafts')" id="nav-drafts" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          📝 Drafts <span id="my-drafts-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
-        </button>
         <button type="button" onclick="switchTab('admininfo')" id="nav-admininfo" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
           Admin Info
         </button>
@@ -1203,14 +1197,14 @@
         </div>
 
         <div id="auth-logged-in" class="hidden">
-          <div class="flex items-center gap-2 px-2 py-1 rounded-2xl neu-pill">
-            <img id="user-avatar" src="" alt="User" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow-xs" />
-            <div class="hidden lg:block text-left max-w-[160px]">
-              <div id="user-name" class="text-xs font-bold text-slate-800 truncate"></div>
-              <div id="user-email" class="text-[11px] text-sky-800/80 truncate"></div>
+          <button type="button" onclick="openMyProfileModal()" class="flex items-center gap-2 px-2.5 py-1 rounded-2xl neu-btn cursor-pointer">
+            <img id="user-avatar" src="" alt="User" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow-xs shrink-0" />
+            <div class="text-left max-w-[130px]">
+              <div class="text-xs font-extrabold text-sky-900 leading-tight whitespace-nowrap">My Profile ▾</div>
+              <div id="user-name" class="hidden lg:block text-[10px] font-semibold text-slate-600 truncate"></div>
+              <div id="user-email" class="hidden"></div>
             </div>
-            <button type="button" onclick="logoutUser()" class="text-xs font-semibold text-slate-600 hover:text-rose-600 px-1.5 py-1 whitespace-nowrap">ထွက်မည်</button>
-          </div>
+          </button>
         </div>
       </div>
     </div>
@@ -1219,8 +1213,6 @@
     <div id="mobile-nav" class="md:hidden flex border-t border-white/60 bg-[#e3f1fc] px-2 py-2 gap-1.5 overflow-x-auto">
       <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl neu-tab-active">Templates</button>
       <button type="button" id="mnav-popular" onclick="switchTab('popular')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">🔥 Popular</button>
-      <button type="button" id="mnav-mylinks" onclick="switchTab('mylinks')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">My Links</button>
-      <button type="button" id="mnav-drafts" onclick="switchTab('drafts')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">📝 Drafts</button>
       <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Admin Info</button>
     </div>
   </header>
@@ -2299,6 +2291,52 @@
           <button type="button" onclick="closeAcceptedPolicyPaperModal()" class="neu-btn px-5 py-2 text-xs font-extrabold rounded-xl">
             ပိတ်မည်
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY PROFILE MODAL -->
+  <div id="my-profile-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-md rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <h3 class="text-base font-extrabold">👤 My Profile</h3>
+          <button type="button" onclick="closeMyProfileModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div class="p-4 rounded-2xl neu-card flex items-center gap-3.5">
+            <img id="mp-avatar" src="" alt="User" class="w-12 h-12 rounded-full border-2 border-white shadow-xs shrink-0 object-cover" />
+            <div class="min-w-0 flex-1">
+              <div id="mp-name" class="text-sm font-extrabold text-slate-900 truncate">User</div>
+              <div id="mp-email" class="text-xs text-sky-800 font-semibold truncate">email@gmail.com</div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <button type="button" onclick="openTabFromProfile('mylinks')" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-between text-sm font-extrabold text-slate-800">
+              <span>🔗 My Links (ကျွန်ုပ်၏ Link များ)</span>
+              <span id="my-links-badge" class="px-2.5 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
+            </button>
+            <button type="button" onclick="openTabFromProfile('drafts')" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-between text-sm font-extrabold text-slate-800">
+              <span>📝 My Drafts</span>
+              <span id="my-drafts-badge" class="px-2.5 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
+            </button>
+            <div class="rounded-2xl neu-card p-3.5 space-y-3">
+              <button type="button" onclick="toggleProfileFeedbackForm()" class="w-full flex items-center justify-between text-sm font-extrabold text-sky-900">
+                <span>💌 Admin သို့ အကြံပြုစာပို့မည်</span>
+                <span id="mp-feedback-chevron" class="text-xs font-bold">▾</span>
+              </button>
+              <div id="mp-feedback-box" class="hidden space-y-2.5 pt-1">
+                <textarea id="mp-feedback-input" rows="3" placeholder="Admin ထံ အကြံပြုစာ သို့မဟုတ် အကူအညီတောင်းခံစာ ရေးသားပါ..." class="neu-input w-full p-3 text-xs rounded-xl"></textarea>
+                <button type="button" id="btn-send-profile-feedback" onclick="sendProfileFeedbackToAdmin()" class="w-full py-2.5 px-4 rounded-xl neu-btn-sky text-xs font-extrabold">
+                  ✈️ Admin Telegram Bot ထဲသို့ ပို့မည်
+                </button>
+              </div>
+            </div>
+            <button type="button" onclick="logoutFromProfile()" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-center gap-2 text-sm font-extrabold text-rose-600">
+              <span>🚪 Log Out (ထွက်မည်)</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -3731,6 +3769,91 @@
       else renderAll();
       showToast("ဝင်ရောက်ပြီးပါပြီ (" + demoEmail + ")");
       showAdminAnnouncementPopup();
+    }
+
+    function openMyProfileModal() {
+      if (!currentUser) {
+        loginWithGoogle();
+        return;
+      }
+      const mpAvatar = document.getElementById("mp-avatar");
+      const mpName = document.getElementById("mp-name");
+      const mpEmail = document.getElementById("mp-email");
+      if (mpAvatar) mpAvatar.src = currentUser.photo;
+      if (mpName) mpName.textContent = currentUser.name;
+      if (mpEmail) mpEmail.textContent = currentUser.email;
+      document.getElementById("my-profile-modal").classList.remove("hidden");
+    }
+
+    function closeMyProfileModal() {
+      document.getElementById("my-profile-modal").classList.add("hidden");
+    }
+
+    function openTabFromProfile(tabName) {
+      closeMyProfileModal();
+      switchTab(tabName);
+    }
+
+    function toggleProfileFeedbackForm() {
+      const box = document.getElementById("mp-feedback-box");
+      const chev = document.getElementById("mp-feedback-chevron");
+      if (!box) return;
+      const isHidden = box.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "▾" : "▴";
+    }
+
+    async function sendProfileFeedbackToAdmin() {
+      if (!currentUser) {
+        showToast("အကြံပြုစာပို့ရန် Gmail ဖြင့် Login ဝင်ပေးပါ");
+        return;
+      }
+      const input = document.getElementById("mp-feedback-input");
+      const btn = document.getElementById("btn-send-profile-feedback");
+      const msg = (input?.value || "").trim();
+      if (!msg) {
+        showToast("အကြံပြုစာ ရေးသားပေးပါ");
+        return;
+      }
+      const botToken = (adminSocialConfig.telegramBotToken || "").trim();
+      const chatId = (adminSocialConfig.telegramChatId || "").trim();
+      if (!botToken || !chatId) {
+        showToast("Admin Telegram Bot ချိတ်ဆက်ထားခြင်း မရှိသေးပါ");
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ ပို့နေပါသည်...";
+      }
+      try {
+        const tgText = `💌 အကြံပြုစာ (My Profile)\n\n👤 User: ${currentUser.name || "-"}\n📧 Gmail: ${currentUser.email || "-"}\n🕒 Time: ${formatDateTime(Date.now())}\n\n💬 Message:\n${msg}`;
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: tgText })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.description || "Telegram Bot Error");
+        }
+        if (input) input.value = "";
+        const box = document.getElementById("mp-feedback-box");
+        const chev = document.getElementById("mp-feedback-chevron");
+        if (box) box.classList.add("hidden");
+        if (chev) chev.textContent = "▾";
+        showToast("✅ Admin Telegram Bot ထဲသို့ အကြံပြုစာ ပို့ပြီးပါပြီ!");
+      } catch (err) {
+        showToast("❌ ပို့၍မရပါ: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "✈️ Admin Telegram Bot ထဲသို့ ပို့မည်";
+        }
+      }
+    }
+
+    async function logoutFromProfile() {
+      closeMyProfileModal();
+      await logoutUser();
     }
 
     async function logoutUser() {
@@ -5641,6 +5764,12 @@
         document.getElementById("user-name").textContent = currentUser.name;
         document.getElementById("user-email").textContent = currentUser.email;
         document.getElementById("user-avatar").src = currentUser.photo;
+        const mpAvatar = document.getElementById("mp-avatar");
+        const mpName = document.getElementById("mp-name");
+        const mpEmail = document.getElementById("mp-email");
+        if (mpAvatar) mpAvatar.src = currentUser.photo;
+        if (mpName) mpName.textContent = currentUser.name;
+        if (mpEmail) mpEmail.textContent = currentUser.email;
       } else {
         outEl.classList.remove("hidden");
         inEl.classList.add("hidden");
