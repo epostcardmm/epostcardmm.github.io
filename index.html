@@ -1160,22 +1160,13 @@
         </div>
       </div>
 
-      <!-- Desktop Navigation Bar (Public Tabs Only — Admin Tabs are in Left Dynamic Island) -->
-      <nav id="desktop-nav" class="hidden md:flex items-center gap-2">
-        <button type="button" onclick="switchTab('gallery')" id="nav-gallery" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium neu-tab-active transition">
-          Templates များ
-        </button>
-        <button type="button" onclick="switchTab('popular')" id="nav-popular" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          🔥 Popular
-        </button>
-        <button type="button" onclick="switchTab('admininfo')" id="nav-admininfo" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-sky-800 transition">
-          Admin Info
-        </button>
-      </nav>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
         <button type="button" onclick="returnToLanding()" title="Landing Page" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
           🏠
+        </button>
+        <button type="button" onclick="openPrivacyPolicyModal()" title="Privacy Policy" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800 flex items-center gap-1">
+          <span>📜</span><span class="hidden sm:inline">Policy</span>
         </button>
         <button type="button" onclick="openUserNotificationsModal()" title="Notifications" class="relative neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
           🔔
@@ -1209,12 +1200,6 @@
       </div>
     </div>
 
-    <!-- Mobile Nav (Public Tabs) -->
-    <div id="mobile-nav" class="md:hidden flex border-t border-white/60 bg-[#e3f1fc] px-2 py-2 gap-1.5 overflow-x-auto">
-      <button type="button" id="mnav-gallery" onclick="switchTab('gallery')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl neu-tab-active">Templates</button>
-      <button type="button" id="mnav-popular" onclick="switchTab('popular')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">🔥 Popular</button>
-      <button type="button" id="mnav-admininfo" onclick="switchTab('admininfo')" class="flex-1 whitespace-nowrap text-xs py-1.5 px-2.5 rounded-xl text-slate-700 font-medium">Admin Info</button>
-    </div>
   </header>
 
   <!-- App Body with Vertical Left Admin Sidebar -->
@@ -1262,7 +1247,7 @@
     </div>
 
     <!-- Main Content -->
-    <main class="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+    <main class="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 pb-28">
 
     <!-- TAB 1: TEMPLATE GALLERY -->
     <section id="tab-gallery" class="space-y-6">
@@ -1335,83 +1320,8 @@
       </div>
     </section>
 
-    <!-- TAB 3: USER SAVED LINKS (SPLIT INTO APPROVED / PENDING / REJECTED) -->
-    <section id="tab-mylinks" class="hidden space-y-6">
-      <div class="neu-card p-5 rounded-3xl">
-        <h2 class="text-lg font-extrabold text-slate-900">ကျွန်ုပ်၏ Link များ</h2>
-        <p id="mylinks-subtitle" class="hidden"></p>
-      </div>
-
-      <!-- Status Filter Tabs for User My Links -->
-      <div id="mylinks-status-tabs" class="flex flex-wrap items-center gap-2.5">
-        <button type="button" id="mylinks-subtab-approved" onclick="setMyLinksSubTab('approved')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn-sky transition flex items-center gap-1.5">
-          <span>✅ Approved</span>
-          <span id="mylinks-count-approved" class="px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white">0</span>
-        </button>
-        <button type="button" id="mylinks-subtab-pending" onclick="setMyLinksSubTab('pending')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
-          <span>⏳ Pending</span>
-          <span id="mylinks-count-pending" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900">0</span>
-        </button>
-        <button type="button" id="mylinks-subtab-rejected" onclick="setMyLinksSubTab('rejected')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
-          <span>❌ Rejected</span>
-          <span id="mylinks-count-rejected" class="px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800">0</span>
-        </button>
-      </div>
-
-      <div id="mylinks-requires-login" class="hidden neu-card p-10 rounded-3xl text-center space-y-4">
-        <div class="text-3xl">🔐</div>
-        <h3 class="text-base font-extrabold text-slate-900">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
-        <p class="text-sm text-slate-600 max-w-md mx-auto">ကိုယ်တိုင် Edit ထားသော Link များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ရယူရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
-        <button type="button" onclick="loginWithGoogle()" class="neu-btn-sky text-sm font-bold px-6 py-2.5 rounded-2xl">
-          Gmail ဖြင့် Login ဝင်မည်
-        </button>
-      </div>
-
-      <div id="mylinks-list" class="space-y-4"></div>
-    </section>
-
-    <!-- TAB 3B: USER PRIVATE DRAFTS -->
-    <section id="tab-drafts" class="hidden space-y-6">
-      <div class="neu-card p-5 rounded-3xl space-y-1">
-        <h2 class="text-lg font-extrabold text-slate-900">📝 ကျွန်ုပ်၏ Draft များ</h2>
-        <p class="text-xs text-slate-600">သင် Edit ထားသော စာသားနှင့် ပုံများကို ကိုယ်ပိုင် Account ထဲတွင်သာ သိမ်းဆည်းထားပေးပါသည် (Template ထဲတွင် မသိမ်းပါ)။</p>
-      </div>
-
-      <div id="drafts-requires-login" class="hidden neu-card p-10 rounded-3xl text-center space-y-4">
-        <div class="text-3xl">🔐</div>
-        <h3 class="text-base font-extrabold text-slate-900">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
-        <p class="text-sm text-slate-600 max-w-md mx-auto">ကိုယ်ပိုင် Draft များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ဖွင့်ကြည့်ရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
-        <button type="button" onclick="loginWithGoogle()" class="neu-btn-sky text-sm font-bold px-6 py-2.5 rounded-2xl">
-          Gmail ဖြင့် Login ဝင်မည်
-        </button>
-      </div>
-
-      <div id="drafts-list" class="space-y-4"></div>
-    </section>
-
     <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS -->
     <section id="tab-admininfo" class="hidden space-y-6">
-      <!-- TOP PRIORITY: ADMIN PAPER NOTE & ANNOUNCEMENT -->
-      <div id="admin-paper-wrapper" class="max-w-4xl mx-auto">
-        <div class="paper-sheet rounded-3xl overflow-hidden relative">
-          <div class="px-5 sm:px-8 py-3.5 bg-sky-100/80 border-b border-sky-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">📌</span>
-              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Privacy Policy</span>
-            </div>
-            <span id="admin-note-updated-label" class="text-[11px] text-sky-800 font-semibold"></span>
-          </div>
-
-          <!-- Read-Only Paper View -->
-          <div id="admin-paper-reader-view" class="pl-14 pr-5 sm:pr-8 py-6">
-            <h3 id="admin-note-title-display" class="text-base font-extrabold text-slate-900 mb-2"></h3>
-            <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
-          </div>
-        </div>
-      </div>
-
-
-
       <!-- PUBLIC VIEW: OFFICIAL CHANNELS -->
       <div class="neu-card p-6 rounded-3xl space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/70 pb-4">
@@ -1437,6 +1347,10 @@
           <div class="border-b border-white/70 pb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-extrabold text-slate-900">✅ Admin Approve</h2>
             <span id="approve-summary-pill" class="px-3.5 py-1 text-xs font-bold bg-amber-100 text-amber-950 rounded-full neu-pill">Pending: 0</span>
+          </div>
+          <div id="admin-approve-success-banner" class="hidden p-3.5 rounded-2xl bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs font-extrabold flex items-center justify-between gap-2">
+            <span id="admin-approve-success-text">✅ Approve ပေးပြီးပါပြီ!</span>
+            <button type="button" onclick="this.parentElement.classList.add('hidden')" class="text-emerald-800 hover:text-emerald-950 font-bold">✕</button>
           </div>
 
           <!-- Admin Approve Sub-Tabs: Pending / Approved / Rejected -->
@@ -2296,6 +2210,114 @@
     </div>
   </div>
 
+  <!-- BOTTOM FLOATING DYNAMIC BAR (Templates, Popular, Admin Info, Profile) -->
+  <nav id="bottom-dynamic-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-white/85 backdrop-blur-xl rounded-full px-2 py-1.5 shadow-[0_10px_28px_rgba(2,132,199,0.18)] border border-white/90 grid grid-cols-4 items-center gap-1">
+    <button type="button" id="bnav-gallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition bg-sky-100/90 text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="text-[10px] font-extrabold leading-none">Templates</span>
+    </button>
+    <button type="button" id="bnav-popular" onclick="switchTab('popular')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-3.5-2-4.5 0 2-1.5 3-2.5 3 0-2.5 1-5-1.5-7zM8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/></svg>
+      <span class="text-[10px] font-bold leading-none">Popular</span>
+    </button>
+    <button type="button" id="bnav-admininfo" onclick="switchTab('admininfo')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5M12 8h.01"/></svg>
+      <span class="text-[10px] font-bold leading-none">Admin Info</span>
+    </button>
+    <button type="button" id="bnav-profile" onclick="openMyProfileFromBottomBar()" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z"/></svg>
+      <span class="text-[10px] font-bold leading-none">Profile</span>
+    </button>
+  </nav>
+
+  <!-- PRIVACY POLICY VIEWER MODAL (FROM HOME LOGO NEXT BUTTON) -->
+  <div id="privacy-policy-viewer-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="paper-sheet w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl my-auto">
+        <div class="px-6 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📜</span>
+            <h3 class="text-base font-extrabold">Privacy Policy</h3>
+          </div>
+          <button type="button" onclick="closePrivacyPolicyModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+        <div class="px-6 py-2 bg-sky-100/80 border-b border-sky-200/80 flex items-center justify-between text-[11px] text-sky-900">
+          <span class="font-bold">Official Policy</span>
+          <span id="admin-note-updated-label" class="font-semibold"></span>
+        </div>
+        <div id="admin-paper-reader-view" class="pl-14 pr-6 py-6 space-y-2 max-h-[60vh] overflow-y-auto">
+          <h4 id="admin-note-title-display" class="text-base font-extrabold text-slate-900"></h4>
+          <div id="admin-note-content-display" class="text-sm text-slate-800 paper-lines-text whitespace-pre-wrap"></div>
+        </div>
+        <div class="px-6 py-3.5 bg-sky-100/80 border-t border-sky-200/80 flex justify-end">
+          <button type="button" onclick="closePrivacyPolicyModal()" class="neu-btn px-5 py-2 text-xs font-extrabold rounded-xl">ပိတ်မည်</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY LINKS POPUP WINDOW MODAL -->
+  <div id="mylinks-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-3xl rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold">🔗 ကျွန်ုပ်၏ Link များ</h3>
+            <p id="mylinks-subtitle" class="hidden"></p>
+          </div>
+          <button type="button" onclick="closeMyLinksModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div id="mylinks-status-tabs" class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="mylinks-subtab-approved" onclick="setMyLinksSubTab('approved')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn-sky transition flex items-center gap-1.5">
+              <span>✅ Approved</span>
+              <span id="mylinks-count-approved" class="px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white">0</span>
+            </button>
+            <button type="button" id="mylinks-subtab-pending" onclick="setMyLinksSubTab('pending')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
+              <span>⏳ Pending</span>
+              <span id="mylinks-count-pending" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900">0</span>
+            </button>
+            <button type="button" id="mylinks-subtab-rejected" onclick="setMyLinksSubTab('rejected')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn transition flex items-center gap-1.5">
+              <span>❌ Rejected</span>
+              <span id="mylinks-count-rejected" class="px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800">0</span>
+            </button>
+          </div>
+          <div id="mylinks-requires-login" class="hidden neu-card p-8 rounded-3xl text-center space-y-4">
+            <div class="text-3xl">🔐</div>
+            <h3 class="text-base font-extrabold text-slate-900">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">ကိုယ်တိုင် Edit ထားသော Link များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ရယူရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
+            <button type="button" onclick="loginWithGoogle()" class="neu-btn-sky text-sm font-bold px-6 py-2.5 rounded-2xl">Gmail ဖြင့် Login ဝင်မည်</button>
+          </div>
+          <div id="mylinks-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY DRAFTS POPUP WINDOW MODAL -->
+  <div id="drafts-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-3xl rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold">📝 ကျွန်ုပ်၏ Draft များ</h3>
+            <p class="text-[11px] text-sky-100 mt-0.5">ကိုယ်ပိုင် Account ထဲတွင်သာ သိမ်းဆည်းထားပေးပါသည်</p>
+          </div>
+          <button type="button" onclick="closeDraftsModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div id="drafts-requires-login" class="hidden neu-card p-8 rounded-3xl text-center space-y-4">
+            <div class="text-3xl">🔐</div>
+            <h3 class="text-base font-extrabold text-slate-900">Gmail အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">ကိုယ်ပိုင် Draft များကို သိမ်းဆည်းရန်နှင့် ပြန်လည်ဖွင့်ကြည့်ရန် Gmail Account ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။</p>
+            <button type="button" onclick="loginWithGoogle()" class="neu-btn-sky text-sm font-bold px-6 py-2.5 rounded-2xl">Gmail ဖြင့် Login ဝင်မည်</button>
+          </div>
+          <div id="drafts-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MY PROFILE MODAL -->
   <div id="my-profile-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
@@ -2676,6 +2698,7 @@
     }
 
     function showAdminAnnouncementPopup() {
+      if (isOwnerUser()) return;
       const noteTitle = (adminSocialConfig.adminNoteTitle || "").trim();
       const noteContent = (adminSocialConfig.adminNoteContent || "").trim();
       if (!noteTitle && !noteContent) return;
@@ -3352,9 +3375,14 @@
       }
     }
 
-    function showToast(msg) {
+    function showToast(msg, variant = "default") {
       const t = document.getElementById("toast");
       t.textContent = msg;
+      if (variant === "success") {
+        t.className = "fixed bottom-20 right-5 bg-emerald-600 text-white text-sm font-extrabold px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-white/70 z-50 max-w-sm";
+      } else {
+        t.className = "fixed bottom-20 right-5 bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm";
+      }
       t.classList.remove("hidden");
       setTimeout(() => t.classList.add("hidden"), 4200);
     }
@@ -3454,8 +3482,6 @@
       if (tokenEl && document.activeElement !== tokenEl) tokenEl.value = adminSocialConfig.telegramBotToken || "";
       if (chatIdEl && document.activeElement !== chatIdEl) chatIdEl.value = adminSocialConfig.telegramChatId || "";
 
-      const paperWrap = document.getElementById("admin-paper-wrapper");
-      const editorView = document.getElementById("admin-paper-editor-view");
       const readerView = document.getElementById("admin-paper-reader-view");
       const updatedLabel = document.getElementById("admin-note-updated-label");
 
@@ -3478,10 +3504,7 @@
           contentInput.innerHTML = renderHighlightedPolicyHtml(adminSocialConfig.adminNoteContent || "");
         }
       }
-      if (!noteTitle && !noteContent) {
-        if (paperWrap) paperWrap.classList.add("hidden");
-      } else {
-        if (paperWrap) paperWrap.classList.remove("hidden");
+      if (noteTitle || noteContent) {
         if (readerView) readerView.classList.remove("hidden");
         const titleDisp = document.getElementById("admin-note-title-display");
         const contentDisp = document.getElementById("admin-note-content-display");
@@ -3640,7 +3663,72 @@
       }
     }
 
+    function openPrivacyPolicyModal() {
+      renderAdminSocialLinks();
+      const modal = document.getElementById("privacy-policy-viewer-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closePrivacyPolicyModal() {
+      const modal = document.getElementById("privacy-policy-viewer-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openMyLinksModal() {
+      renderMyLinks();
+      const modal = document.getElementById("mylinks-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeMyLinksModal() {
+      const modal = document.getElementById("mylinks-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openDraftsModal() {
+      renderDrafts();
+      const modal = document.getElementById("drafts-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeDraftsModal() {
+      const modal = document.getElementById("drafts-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openMyProfileFromBottomBar() {
+      if (!currentUser) {
+        loginWithGoogle();
+        return;
+      }
+      openMyProfileModal();
+    }
+
+    function updateBottomDynamicBar(activeId) {
+      ["gallery", "popular", "admininfo", "profile"].forEach(k => {
+        const btn = document.getElementById("bnav-" + k);
+        if (!btn) return;
+        if (k === activeId) {
+          btn.className = "flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition bg-sky-100/90 text-sky-700 shadow-2xs";
+        } else {
+          btn.className = "flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700";
+        }
+      });
+    }
+
     function switchTab(tabName) {
+      if (tabName === "mylinks") {
+        closeDraftsModal();
+        openMyLinksModal();
+        return;
+      }
+      if (tabName === "drafts") {
+        closeMyLinksModal();
+        openDraftsModal();
+        return;
+      }
+      closeMyLinksModal();
+      closeDraftsModal();
       const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
       if (tabName !== "editor") {
@@ -3650,6 +3738,9 @@
         stopEditorPreviewMedia();
       }
       currentTab = tabName;
+      if (["gallery", "popular", "admininfo"].includes(tabName)) {
+        updateBottomDynamicBar(tabName);
+      }
 
       const allTabs = ["gallery", "popular", "editor", "mylinks", "drafts", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       allTabs.forEach(id => {
@@ -3791,7 +3882,9 @@
 
     function openTabFromProfile(tabName) {
       closeMyProfileModal();
-      switchTab(tabName);
+      if (tabName === "mylinks") openMyLinksModal();
+      else if (tabName === "drafts") openDraftsModal();
+      else switchTab(tabName);
     }
 
     function toggleProfileFeedbackForm() {
@@ -4250,6 +4343,7 @@
     }
 
     async function reopenSavedProjectInEditor(projectId) {
+      closeMyLinksModal();
       const req = userRequests.find(r => r.id === projectId);
       if (!req) return;
 
@@ -4455,6 +4549,7 @@
     }
 
     async function openDraftInEditor(draftId) {
+      closeDraftsModal();
       const draft = userRequests.find(r => r.id === draftId && r.status === "draft");
       if (!draft) return;
 
@@ -4904,9 +4999,19 @@
         }
       }
       closeAdminSlipModal();
-      showToast(newStatus === "approved"
-        ? "✅ Approved ပေးလိုက်ပါပြီ! ယခုအချိန်မှစ၍ User ၂၄ နာရီ Edit စတင်နိုင်ပါပြီ။"
-        : "❌ Reject လုပ်လိုက်ပါပြီ။");
+      const reqItem = userRequests.find(r => r.id === projectId);
+      const banner = document.getElementById("admin-approve-success-banner");
+      const bannerText = document.getElementById("admin-approve-success-text");
+      if (newStatus === "approved") {
+        if (banner && bannerText) {
+          bannerText.textContent = `✅ "${reqItem ? reqItem.title : "Link"}" (${reqItem ? reqItem.userEmail : ""}) ကို Approve ပေးပြီးပါပြီ! (${nowFormatted})`;
+          banner.classList.remove("hidden");
+        }
+        showToast(`✅ "${reqItem ? reqItem.title : "Link"}" ကို Approve ပေးပြီးပါပြီ!`, "success");
+      } else {
+        if (banner) banner.classList.add("hidden");
+        showToast("❌ Reject လုပ်လိုက်ပါပြီ။");
+      }
     }
 
     async function deleteSavedProject(projectId) {
@@ -6061,7 +6166,7 @@
 
       return `
         <div oncontextmenu="return false;" class="neu-card rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
-          <div class="h-44 bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
+          <div class="w-full aspect-[3/4] bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
             <iframe id="${framePrefix}-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
             <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
               ${rankBadgeHtml}
@@ -6911,23 +7016,11 @@
                 ${isBanned ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white">🚫 Banned</span>` : ""}
                 <span class="px-2 py-0.5 text-[10px] font-bold rounded-full neu-pill text-sky-800">${userPosts.length} Links</span>
                 ${pendingCount > 0 ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-200 text-amber-950">${pendingCount} Pending</span>` : ""}
-                ${acceptances.length === 0 ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-600">📜 Pending</span>` : ""}
               </div>
               <div class="text-xs text-sky-900 font-semibold truncate">${escapeHtml(u.email)}</div>
               <div class="text-[11px] text-slate-600 pt-0.5">
                 🕒 ${lastLoginStr} ${lastRel ? `(${lastRel})` : ""}
               </div>
-              ${acceptances.length > 0 ? `
-                <div class="flex flex-wrap items-center gap-1 pt-1">
-                  ${acceptances.map((acc, accIdx) => `
-                    <button type="button" onclick="event.stopPropagation(); openAcceptedPolicyPaperModal('${escapeAttr(u.email)}', ${accIdx})"
-                      title="Accept လုပ်ချိန်: ${escapeAttr(acc.acceptedAt || formatDateTime(acc.acceptedAtMs))}"
-                      class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300/70 transition cursor-pointer">
-                      📜 Privacy Policy Accepted
-                    </button>
-                  `).join("")}
-                </div>
-              ` : ""}
             </div>
           </div>
         `;
@@ -7040,8 +7133,10 @@
       const listEl = document.getElementById("aud-links-list");
       const policyBox = document.getElementById("aud-policy-box");
 
+      if (isAdminAccount) userDetailSubTab = "links";
       if (tabLinksCount) tabLinksCount.textContent = userLinks.length;
       if (tabPolicyCount) tabPolicyCount.textContent = acceptances.length;
+      if (tabPolicyBtn) tabPolicyBtn.classList.toggle("hidden", isAdminAccount);
       if (tabLinksBtn && tabPolicyBtn) {
         if (userDetailSubTab === "policy") {
           tabLinksBtn.className = "px-4 py-2 rounded-2xl text-xs font-bold neu-btn text-slate-700 transition flex items-center gap-1.5";
