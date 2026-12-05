@@ -1157,47 +1157,41 @@
   <div id="main-app-wrapper" class="hidden min-h-screen w-full flex flex-col">
 
   <header class="sticky top-0 z-30 w-full bg-[#e3f1fc]/95 backdrop-blur-md border-b border-white/70 shadow-[0_6px_16px_rgba(180,208,232,0.55)]">
-    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-      <div onclick="switchTab('gallery')" class="flex items-center gap-2.5 shrink-0 cursor-pointer group">
-        <div id="navbar-brand-logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-base sm:text-lg overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff] border border-white/60 transition group-hover:scale-105">E</div>
-        <div>
-          <h1 id="navbar-brand-name" class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight tracking-tight">Epostcard MM</h1>
-        </div>
+    <div class="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-1.5 sm:gap-3 flex-nowrap">
+      <div onclick="switchTab('gallery')" class="flex items-center gap-2 min-w-0 cursor-pointer group">
+        <div id="navbar-brand-logo" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-sm sm:text-lg overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff] border border-white/60 transition group-hover:scale-105">E</div>
+        <h1 id="navbar-brand-name" class="font-extrabold text-slate-900 text-xs sm:text-base leading-tight tracking-tight truncate max-w-[90px] sm:max-w-none">Epostcard MM</h1>
       </div>
 
-
-      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-        <button type="button" onclick="returnToLanding()" title="Landing Page" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0 flex-nowrap justify-end">
+        <button type="button" onclick="returnToLanding()" title="Home" class="neu-btn px-2 py-1.5 rounded-xl text-xs font-bold text-sky-800 shrink-0">
           🏠
         </button>
-        <button type="button" onclick="openPrivacyPolicyModal()" title="Privacy Policy" class="neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800 flex items-center gap-1">
-          <span>📜</span><span class="hidden sm:inline">Policy</span>
+        <button type="button" onclick="openPrivacyPolicyModal()" title="Privacy Policy" class="neu-btn px-2 py-1.5 rounded-xl text-xs font-bold text-sky-800 flex items-center gap-1 shrink-0">
+          <span>📜</span><span class="hidden md:inline">Policy</span>
         </button>
-        <button type="button" onclick="openUserNotificationsModal()" title="Notifications" class="relative neu-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800">
+        <button type="button" onclick="openUserNotificationsModal()" title="Notifications" class="relative neu-btn px-2 py-1.5 rounded-xl text-xs font-bold text-sky-800 shrink-0">
           🔔
-          <span id="user-noti-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
+          <span id="user-noti-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">0</span>
         </button>
-        <span id="owner-role-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white">
-          👑 Admin
+        <span id="owner-role-pill" class="hidden inline-flex items-center px-2 py-1 rounded-full text-[11px] font-bold bg-amber-100/90 text-amber-900 shadow-[3px_3px_7px_#c3daed,-3px_-3px_7px_#ffffff] border border-white shrink-0 whitespace-nowrap">
+          👑 <span class="hidden sm:inline ml-0.5">Admin</span>
         </span>
-
-        <span id="mode-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold neu-pill text-sky-800">
+        <span id="mode-pill" class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold neu-pill text-sky-800 shrink-0">
           Connecting...
         </span>
-
-        <div id="auth-logged-out">
-          <button type="button" onclick="loginWithGoogle()" class="neu-btn inline-flex items-center gap-2 text-slate-800 font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl whitespace-nowrap">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-            Gmail ဖြင့်ဝင်မည်
+        <div id="auth-logged-out" class="shrink-0">
+          <button type="button" onclick="loginWithGoogle()" class="neu-btn inline-flex items-center gap-1.5 text-slate-800 font-bold text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-xl whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            <span>Login</span>
           </button>
         </div>
-
-        <div id="auth-logged-in" class="hidden">
-          <button type="button" onclick="openMyProfileModal()" class="flex items-center gap-2 px-2.5 py-1 rounded-2xl neu-btn cursor-pointer">
-            <img id="user-avatar" src="" alt="User" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow-xs shrink-0" />
-            <div class="text-left max-w-[130px]">
-              <div class="text-xs font-extrabold text-sky-900 leading-tight whitespace-nowrap">My Profile ▾</div>
-              <div id="user-name" class="hidden lg:block text-[10px] font-semibold text-slate-600 truncate"></div>
+        <div id="auth-logged-in" class="hidden shrink-0">
+          <button type="button" onclick="openMyProfileModal()" class="flex items-center gap-1.5 px-2 py-1 rounded-2xl neu-btn cursor-pointer">
+            <img id="user-avatar" src="" alt="User" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-white shadow-xs shrink-0" />
+            <div class="text-left">
+              <div class="text-[11px] sm:text-xs font-extrabold text-sky-900 leading-tight whitespace-nowrap">My Profile ▾</div>
+              <div id="user-name" class="hidden"></div>
               <div id="user-email" class="hidden"></div>
             </div>
           </button>
@@ -1255,13 +1249,11 @@
     <main class="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 pb-28">
 
     <!-- TAB 1: TEMPLATE GALLERY -->
-    <section id="tab-gallery" class="space-y-6">
-      <div class="neu-card p-5 rounded-3xl flex items-center justify-between gap-4">
-        <h2 class="text-xl font-extrabold text-slate-900">Templates များ</h2>
+    <section id="tab-gallery" class="space-y-5">
+      <!-- Sticky Category Bar inside Frame -->
+      <div class="sticky top-[52px] sm:top-[60px] z-20 neu-card p-2.5 sm:p-3 rounded-3xl">
+        <div id="gallery-category-tabs" class="flex items-center gap-2 overflow-x-auto py-0.5 px-0.5"></div>
       </div>
-
-      <!-- Category Tabs Bar -->
-      <div id="gallery-category-tabs" class="flex items-center gap-2.5 overflow-x-auto py-1 px-0.5"></div>
 
       <div id="templates-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
     </section>
@@ -1276,28 +1268,13 @@
 
     <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
     <section id="tab-editor" class="hidden space-y-5">
-      <div class="neu-card p-4 sm:p-5 rounded-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3 flex-1">
-          <button type="button" onclick="goBackFromEditor()" class="neu-btn inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-slate-800 rounded-xl shrink-0">
-            ← Back
-          </button>
-          <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
-            class="neu-input w-full sm:w-64 px-4 py-2 text-sm rounded-xl" />
-          <span id="editing-template-label" class="text-xs font-bold text-sky-800 neu-pill px-3 py-1.5 rounded-xl">Template မရွေးရသေးပါ</span>
-          <span id="editing-template-price" class="text-xs font-extrabold text-emerald-700 neu-pill px-3 py-1.5 rounded-xl">-</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="resetToOriginal()" class="neu-btn px-4 py-2 text-sm font-semibold text-slate-700 rounded-xl">
-            မူလအတိုင်း ပြန်ထားမည်
-          </button>
-          <button type="button" id="btn-save-draft" onclick="saveAsDraft()" class="neu-btn px-4 py-2 text-sm font-bold text-sky-800 rounded-xl">
-            📝 Save Draft
-          </button>
-          <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="neu-btn-sky px-5 py-2 text-sm font-bold rounded-xl">
-            🔗 Link ထုတ်မည်
-          </button>
-        </div>
+      <div class="neu-card p-3 sm:p-4 rounded-3xl flex items-center gap-2 sm:gap-3 flex-nowrap">
+        <button type="button" onclick="goBackFromEditor()" class="neu-btn inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 rounded-xl shrink-0 whitespace-nowrap">
+          ← Back
+        </button>
+        <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
+          class="neu-input flex-1 min-w-0 px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-xl" />
+        <span id="editing-template-label" class="hidden md:inline-block text-xs font-bold text-sky-800 neu-pill px-3 py-1.5 rounded-xl shrink-0">Template</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[70vh]">
@@ -1341,7 +1318,7 @@
           </div>
 
           <!-- Admin Approve Sub-Tabs: Pending / Approved / Rejected -->
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
             <button type="button" id="approve-subtab-pending" onclick="setAdminApproveSubTab('pending')" class="px-4 py-2 rounded-2xl text-xs font-bold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5">
               <span>⏳ Pending</span>
               <span id="approve-count-pending" class="px-2 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950">0</span>
@@ -1369,7 +1346,7 @@
             <h2 class="text-lg font-extrabold text-slate-900">📤 Upload Template</h2>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
               <input id="tpl-title" type="text" placeholder="Love Letter"
@@ -1377,10 +1354,16 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
-              <input id="tpl-price" type="number" min="0" step="500" placeholder="3000" value="3000"
+              <input id="tpl-price" type="number" min="0" step="500" placeholder="3000" value="3000" oninput="updateUploadDiscountPreview()"
                 class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
             </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Discount (%)</label>
+              <input id="tpl-discount" type="number" min="0" max="100" step="1" placeholder="0" value="0" oninput="updateUploadDiscountPreview()"
+                class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-rose-600" />
+            </div>
           </div>
+          <div id="tpl-discount-preview" class="text-[11px] font-bold text-emerald-700 hidden"></div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
@@ -1658,10 +1641,24 @@
       <span class="text-[10px] font-bold leading-none">Profile</span>
     </button>
   </nav>
+
+  <!-- EDITOR BOTTOM DYNAMIC BAR (Price, Reset, Save Draft, Link Generate in 1 Row) -->
+  <div id="editor-dynamic-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[96%] max-w-2xl bg-white/90 backdrop-blur-xl rounded-full px-2.5 sm:px-4 py-1.5 shadow-[0_10px_28px_rgba(2,132,199,0.2)] border border-white flex items-center justify-between gap-1 sm:gap-2 flex-nowrap">
+    <span id="editing-template-price" class="text-[10px] sm:text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap truncate max-w-[95px] sm:max-w-none">-</span>
+    <button type="button" onclick="resetToOriginal()" class="neu-btn px-2 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-bold text-slate-700 rounded-full whitespace-nowrap shrink-0">
+      ↺ Reset
+    </button>
+    <button type="button" id="btn-save-draft" onclick="saveAsDraft()" class="neu-btn px-2 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-bold text-sky-800 rounded-full whitespace-nowrap shrink-0">
+      📝 Draft
+    </button>
+    <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="neu-btn-sky px-2.5 sm:px-4 py-1.5 text-[10px] sm:text-xs font-extrabold rounded-full whitespace-nowrap shrink-0">
+      🔗 Link ထုတ်မည်
+    </button>
+  </div>
   </div>
 
   <!-- HIGH-RES QR CODE STUDIO MODAL WITH SKYBLUE NEUMORPHISM, COLOR PRESETS & QUICK PHRASES -->
-  <div id="qr-studio-modal" class="fixed inset-0 z-50 hidden bg-sky-950/55 backdrop-blur-sm overflow-y-auto">
+  <div id="qr-studio-modal" class="fixed inset-0 z-[75] hidden bg-sky-950/55 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
       <div class="bg-[#e3f1fc] w-full max-w-4xl rounded-3xl shadow-[12px_12px_28px_rgba(15,41,66,0.35)] border border-white/80 overflow-hidden my-auto">
         <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between">
@@ -1722,40 +1719,10 @@
                 </div>
               </div>
 
-              <!-- Quick Suggested Captions for Photo + QR -->
-              <div class="space-y-1.5 pt-1">
-                <div class="text-[11px] font-bold text-sky-800">💬 အဆင်သင့်သုံး စာသားလေးများ (တစ်ချက်နှိပ်၍ ထည့်ရန်)</div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="applyQuickQrPhrase('မင်းအတွက် အမှတ်တရ 💙', 'Scan ဖတ်ကြည့်ပါ ✨')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">မင်းအတွက် အမှတ်တရ 💙</button>
-                  <button type="button" onclick="applyQuickQrPhrase('ချစ်ခြင်းများစွာဖြင့် 💌', 'Open Your Gift 🎁')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">ချစ်ခြင်းများစွာဖြင့် 💌</button>
-                  <button type="button" onclick="applyQuickQrPhrase('Happy Special Day 🎂', 'Scan Me ✨')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">Happy Special Day 🎂</button>
-                  <button type="button" onclick="applyQuickQrPhrase('For My Favorite Person ☁️', 'Tap or Scan 💙')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">For My Favorite Person ☁️</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Classic Mode Quick Captions -->
-            <div id="qr-classic-phrases-box" class="hidden p-3.5 rounded-2xl neu-card space-y-1.5">
-              <div class="text-[11px] font-bold text-sky-800">💬 အောက်ခြေစာသား ရွေးချယ်ရန် (တစ်ချက်နှိပ်ပါ)</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="applyQuickClassicPhrase('SCAN ME ✨')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">SCAN ME ✨</button>
-                <button type="button" onclick="applyQuickClassicPhrase('ဖွင့်ကြည့်ပေးပါ 💙')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">ဖွင့်ကြည့်ပေးပါ 💙</button>
-                <button type="button" onclick="applyQuickClassicPhrase('FOR YOU 💌')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">FOR YOU 💌</button>
-                <button type="button" onclick="applyQuickClassicPhrase('OPEN E-POSTCARD')" class="neu-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700">OPEN E-POSTCARD</button>
-              </div>
             </div>
 
             <div class="p-4 rounded-2xl neu-card space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-extrabold text-slate-800">🎨 အရောင်နှင့် Background စိတ်ကြိုက်ရွေးရန်</div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="applyQrColorPreset('#0369a1', '#e3f1fc')" title="Skyblue Classic" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0369a1 50%, #e3f1fc 50%);"></button>
-                  <button type="button" onclick="applyQrColorPreset('#0f2942', '#ffffff')" title="Deep Ocean & Snow" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0f2942 50%, #ffffff 50%);"></button>
-                  <button type="button" onclick="applyQrColorPreset('#0284c7', '#f0f9ff')" title="Bright Sky" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #0284c7 50%, #f0f9ff 50%);"></button>
-                  <button type="button" onclick="applyQrColorPreset('#be185d', '#fdf2f8')" title="Rose Blush" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #be185d 50%, #fdf2f8 50%);"></button>
-                  <button type="button" onclick="applyQrColorPreset('#1e293b', '#f8fafc')" title="Midnight Slate" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background: linear-gradient(135deg, #1e293b 50%, #f8fafc 50%);"></button>
-                </div>
-              </div>
+              <div class="text-xs font-extrabold text-slate-800">🎨 အရောင်နှင့် Background</div>
 
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-center">
                 <div>
@@ -1856,16 +1823,21 @@
         <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
           <input type="hidden" id="edit-tpl-id" />
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1">Template အမည်</label>
               <input id="edit-tpl-title" type="text" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">ဈေးနှုန်း (MMK)</label>
-              <input id="edit-tpl-price" type="number" min="0" step="500" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
+              <input id="edit-tpl-price" type="number" min="0" step="500" oninput="updateEditDiscountPreview()" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Discount (%)</label>
+              <input id="edit-tpl-discount" type="number" min="0" max="100" step="1" value="0" oninput="updateEditDiscountPreview()" class="neu-input w-full px-3.5 py-2 text-sm rounded-xl font-bold text-rose-600" />
             </div>
           </div>
+          <div id="edit-tpl-discount-preview" class="text-[11px] font-bold text-emerald-700 hidden"></div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Category Tab ရွေးချယ်ရန်</label>
@@ -2273,7 +2245,7 @@
           <button type="button" onclick="closeMyLinksModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
         </div>
         <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-          <div id="mylinks-status-tabs" class="flex flex-wrap items-center gap-2.5">
+          <div id="mylinks-status-tabs" class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
             <button type="button" id="mylinks-subtab-approved" onclick="setMyLinksSubTab('approved')" class="px-4 py-2 rounded-2xl text-xs font-bold neu-btn-sky transition flex items-center gap-1.5">
               <span>✅ Approved</span>
               <span id="mylinks-count-approved" class="px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white">0</span>
@@ -3296,6 +3268,46 @@
       return num.toLocaleString("en-US") + " MMK";
     }
 
+    function getDiscountPercent(tpl) {
+      const d = Number(tpl?.discountPercent || 0);
+      return Math.min(100, Math.max(0, isNaN(d) ? 0 : d));
+    }
+
+    function getDiscountedPrice(tpl) {
+      const orig = Math.max(0, Number(tpl?.price || 0));
+      const disc = getDiscountPercent(tpl);
+      if (orig <= 0 || disc <= 0) return orig;
+      return Math.max(0, Math.round(orig * (1 - disc / 100)));
+    }
+
+    function updateUploadDiscountPreview() {
+      const p = Math.max(0, Number(document.getElementById("tpl-price")?.value || 0));
+      const d = Math.min(100, Math.max(0, Number(document.getElementById("tpl-discount")?.value || 0)));
+      const el = document.getElementById("tpl-discount-preview");
+      if (!el) return;
+      if (d > 0 && p > 0) {
+        const finalP = Math.max(0, Math.round(p * (1 - d / 100)));
+        el.textContent = `🏷️ ${d}% Discount Applied: ${formatPriceMMK(p)} → ${formatPriceMMK(finalP)}`;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
+    }
+
+    function updateEditDiscountPreview() {
+      const p = Math.max(0, Number(document.getElementById("edit-tpl-price")?.value || 0));
+      const d = Math.min(100, Math.max(0, Number(document.getElementById("edit-tpl-discount")?.value || 0)));
+      const el = document.getElementById("edit-tpl-discount-preview");
+      if (!el) return;
+      if (d > 0 && p > 0) {
+        const finalP = Math.max(0, Math.round(p * (1 - d / 100)));
+        el.textContent = `🏷️ ${d}% Discount Applied: ${formatPriceMMK(p)} → ${formatPriceMMK(finalP)}`;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
+    }
+
     function formatDateTime(ts) {
       if (!ts) return "-";
       const d = typeof ts === "number" ? new Date(ts) : new Date(ts);
@@ -3781,6 +3793,15 @@
         stopEditorPreviewMedia();
       }
       currentTab = tabName;
+      const mainBar = document.getElementById("bottom-dynamic-bar");
+      const editorBar = document.getElementById("editor-dynamic-bar");
+      if (tabName === "editor") {
+        if (mainBar) mainBar.classList.add("hidden");
+        if (editorBar) editorBar.classList.remove("hidden");
+      } else {
+        if (editorBar) editorBar.classList.add("hidden");
+        if (mainBar) mainBar.classList.remove("hidden");
+      }
       if (["gallery", "popular", "admininfo"].includes(tabName)) {
         updateBottomDynamicBar(tabName);
       }
@@ -4360,7 +4381,7 @@
         priceEl.textContent = "👑 Admin Free (အခမဲ့)";
         reqBtn.textContent = "⚡ Free Link တန်းထုတ်မည်";
       } else {
-        priceEl.textContent = "ဈေးနှုန်း: " + formatPriceMMK(activeTemplate.price);
+        priceEl.textContent = formatPriceMMK(getDiscountedPrice(activeTemplate));
         reqBtn.textContent = "🔗 Link ထုတ်မည်";
       }
     }
@@ -4753,7 +4774,7 @@
         return;
       }
 
-      const price = Number(activeTemplate?.price || 0);
+      const price = getDiscountedPrice(activeTemplate);
       if (price <= 0) {
         selectedPaymentScreenshot = "";
         await submitLinkRequest(0, "", false);
@@ -4850,7 +4871,7 @@
         alert("ကျေးဇူးပြု၍ Payment Screenshot ပုံကို အရင်ထည့်ပေးပါ။");
         return;
       }
-      const price = Number(activeTemplate?.price || 0);
+      const price = getDiscountedPrice(activeTemplate);
       await submitLinkRequest(price, selectedPaymentScreenshot, false);
     }
 
@@ -5643,6 +5664,8 @@
       const title = document.getElementById("tpl-title").value.trim();
       const priceVal = document.getElementById("tpl-price").value;
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
+      const discountVal = document.getElementById("tpl-discount")?.value;
+      const discountPercent = discountVal === "" ? 0 : Math.min(100, Math.max(0, Number(discountVal)));
       const category = document.getElementById("tpl-category-select")?.value.trim() || "";
       const description = document.getElementById("tpl-desc").value.trim();
       const demoUrl = normalizeUrl(document.getElementById("tpl-demo-url").value);
@@ -5665,6 +5688,7 @@
         const baseTpl = {
           title,
           price,
+          discountPercent,
           category,
           description,
           demoUrl: demoUrl || "",
@@ -5685,6 +5709,8 @@
 
         document.getElementById("tpl-title").value = "";
         document.getElementById("tpl-price").value = "3000";
+        if (document.getElementById("tpl-discount")) document.getElementById("tpl-discount").value = "0";
+        updateUploadDiscountPreview();
         document.getElementById("tpl-desc").value = "";
         document.getElementById("tpl-demo-url").value = "";
         document.getElementById("tpl-code").value = "";
@@ -5715,6 +5741,8 @@
         document.getElementById("edit-tpl-id").value = tpl.id;
         document.getElementById("edit-tpl-title").value = tpl.title || "";
         document.getElementById("edit-tpl-price").value = String(tpl.price ?? 0);
+        if (document.getElementById("edit-tpl-discount")) document.getElementById("edit-tpl-discount").value = String(tpl.discountPercent ?? 0);
+        updateEditDiscountPreview();
         document.getElementById("edit-tpl-category").value = tpl.category || "";
         document.getElementById("edit-tpl-desc").value = tpl.description || "";
         document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
@@ -5749,6 +5777,8 @@
       const title = document.getElementById("edit-tpl-title").value.trim();
       const priceVal = document.getElementById("edit-tpl-price").value;
       const price = priceVal === "" ? 0 : Math.max(0, Number(priceVal));
+      const discountVal = document.getElementById("edit-tpl-discount")?.value;
+      const discountPercent = discountVal === "" ? 0 : Math.min(100, Math.max(0, Number(discountVal)));
       const category = document.getElementById("edit-tpl-category")?.value.trim() || "";
       const description = document.getElementById("edit-tpl-desc").value.trim();
       const demoUrl = normalizeUrl(document.getElementById("edit-tpl-demo-url").value);
@@ -5770,6 +5800,7 @@
         const updatedFields = {
           title,
           price,
+          discountPercent,
           category,
           description,
           demoUrl,
@@ -6198,8 +6229,11 @@
 
     function buildTemplateCardHtml(tpl, framePrefix, idx, rankBadgeHtml = "") {
       const adminMode = isOwnerUser();
-      const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(tpl.price);
-      const isFree = adminMode || Number(tpl.price || 0) <= 0;
+      const origPrice = Math.max(0, Number(tpl.price || 0));
+      const discPct = getDiscountPercent(tpl);
+      const finalPrice = getDiscountedPrice(tpl);
+      const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(finalPrice);
+      const isFree = adminMode || finalPrice <= 0;
       const catBadge = (tpl.category || "").trim();
       const showNew = isTemplateNew(tpl);
       const fb = getTemplateFeedback(tpl.id);
@@ -6220,14 +6254,18 @@
                 </span>
               ` : ""}
             </div>
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm ${adminMode ? 'bg-amber-400 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
-              ${priceText}
-            </span>
           </div>
-          <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
+          <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2">
             <div>
               <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm line-clamp-1">${escapeHtml(tpl.title)}</h3>
               <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(tpl.description || "")}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                ${!adminMode && discPct > 0 && origPrice > 0 ? `<span class="text-[10px] text-slate-400 line-through">${formatPriceMMK(origPrice)}</span>` : ""}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${adminMode ? 'bg-amber-200 text-amber-950' : isFree ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">${priceText}</span>
+              </div>
+              ${discPct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">${discPct}% Discount</span>` : ""}
             </div>
 
             <!-- Like / Dislike / Comment Bar -->
@@ -6376,27 +6414,27 @@
         approved: {
           el: document.getElementById("mylinks-subtab-approved"),
           badge: document.getElementById("mylinks-count-approved"),
-          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold neu-btn-sky transition flex items-center gap-1.5",
+          activeClass: "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-extrabold neu-btn-sky transition flex items-center justify-center gap-1 whitespace-nowrap",
           activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
           inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-emerald-200 text-emerald-900"
         },
         pending: {
           el: document.getElementById("mylinks-subtab-pending"),
           badge: document.getElementById("mylinks-count-pending"),
-          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5",
+          activeClass: "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center justify-center gap-1 whitespace-nowrap",
           activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
           inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900"
         },
         rejected: {
           el: document.getElementById("mylinks-subtab-rejected"),
           badge: document.getElementById("mylinks-count-rejected"),
-          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-rose-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeClass: "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-extrabold bg-rose-600 text-white shadow-xs transition flex items-center justify-center gap-1 whitespace-nowrap",
           activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
           inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800"
         }
       };
 
-      const inactiveBtnClass = "px-4 py-2 rounded-2xl text-xs font-bold neu-btn text-slate-700 transition flex items-center gap-1.5";
+      const inactiveBtnClass = "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-bold neu-btn text-slate-700 transition flex items-center justify-center gap-1 whitespace-nowrap";
       Object.keys(tabStyles).forEach(key => {
         const cfg = tabStyles[key];
         if (!cfg.el) return;
@@ -6549,27 +6587,27 @@
         pending: {
           el: document.getElementById("approve-subtab-pending"),
           badge: document.getElementById("approve-count-pending"),
-          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5",
+          activeClass: "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center justify-center gap-1 whitespace-nowrap",
           activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-black/15 text-slate-950",
           inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-amber-200 text-amber-900"
         },
         approved: {
           el: document.getElementById("approve-subtab-approved"),
           badge: document.getElementById("approve-count-approved"),
-          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold neu-btn-sky transition flex items-center gap-1.5",
+          activeClass: "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-extrabold neu-btn-sky transition flex items-center justify-center gap-1 whitespace-nowrap",
           activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
           inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-emerald-200 text-emerald-900"
         },
         rejected: {
           el: document.getElementById("approve-subtab-rejected"),
           badge: document.getElementById("approve-count-rejected"),
-          activeClass: "px-4 py-2 rounded-2xl text-xs font-extrabold bg-rose-600 text-white shadow-xs transition flex items-center gap-1.5",
+          activeClass: "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-extrabold bg-rose-600 text-white shadow-xs transition flex items-center justify-center gap-1 whitespace-nowrap",
           activeBadge: "px-2 py-0.5 text-[11px] rounded-full bg-white/25 text-white",
           inactiveBadge: "px-2 py-0.5 text-[11px] rounded-full bg-rose-200 text-rose-800"
         }
       };
 
-      const inactiveClass = "px-4 py-2 rounded-2xl text-xs font-bold neu-btn text-slate-700 transition flex items-center gap-1.5";
+      const inactiveClass = "px-2 sm:px-4 py-2 rounded-2xl text-[11px] sm:text-xs font-bold neu-btn text-slate-700 transition flex items-center justify-center gap-1 whitespace-nowrap";
       Object.keys(tabConfigs).forEach(key => {
         const cfg = tabConfigs[key];
         if (!cfg.el) return;
