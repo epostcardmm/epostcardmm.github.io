@@ -1085,9 +1085,14 @@
 
       <section class="zz-actions-section">
         <button type="button" onclick="enterAppFromLanding()" class="zz-btn-create">
-          <span>CREATE NOW</span>
+          <span>CREATE OWN</span>
           <span class="arrow">→</span>
         </button>
+
+        <a id="zz-admin-direct-link" href="https://t.me/kyikhantkyaw" target="_blank" rel="noopener noreferrer"
+          class="neu-btn inline-flex items-center justify-center gap-2 min-w-[230px] px-7 py-3 rounded-full text-xs font-extrabold text-sky-900 tracking-wide">
+          <span>✈️ Admin Direct အပ်မည်</span>
+        </a>
 
         <div class="zz-social-row">
           <a id="zz-telegram-link" href="https://t.me/epostcardmm" target="_blank" rel="noopener noreferrer" class="zz-store-badge-btn">
@@ -1258,7 +1263,7 @@
       <!-- Category Tabs Bar -->
       <div id="gallery-category-tabs" class="flex items-center gap-2.5 overflow-x-auto py-1 px-0.5"></div>
 
-      <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      <div id="templates-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
     </section>
 
     <!-- TAB 1B: POPULAR TOP 3 TEMPLATES -->
@@ -1266,7 +1271,7 @@
       <div class="neu-card p-5 rounded-3xl flex items-center justify-between gap-4">
         <h2 class="text-xl font-extrabold text-slate-900">🔥 Popular Templates (Top 3)</h2>
       </div>
-      <div id="popular-templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      <div id="popular-templates-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
     </section>
 
     <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
@@ -1320,25 +1325,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: ADMIN INFO & CONTACT CHANNELS -->
-    <section id="tab-admininfo" class="hidden space-y-6">
-      <!-- PUBLIC VIEW: OFFICIAL CHANNELS -->
-      <div class="neu-card p-6 rounded-3xl space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/70 pb-4">
-          <div class="flex items-center gap-3.5">
-            <div id="admininfo-card-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center font-extrabold text-xl overflow-hidden shrink-0 shadow-[4px_4px_10px_#b7d1e7,-4px_-4px_10px_#ffffff]">E</div>
-            <div>
-              <h2 id="admininfo-brand-title" class="text-lg font-extrabold text-slate-900">Epostcard MM • Official Channels</h2>
-            </div>
-          </div>
-          <span class="self-start sm:self-auto px-3.5 py-1.5 text-xs font-bold text-sky-800 neu-pill rounded-full">
-            Direct Contact
-          </span>
-        </div>
 
-        <div id="public-admin-links" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-      </div>
-    </section>
 
     <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY) -->
     <section id="tab-approve" class="hidden space-y-6">
@@ -1651,6 +1638,26 @@
 
     </main>
   </div>
+
+  <!-- BOTTOM FLOATING DYNAMIC BAR (SHOWN AFTER CLICKING CREATE OWN) -->
+  <nav id="bottom-dynamic-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-white/85 backdrop-blur-xl rounded-full px-2 py-1.5 shadow-[0_10px_28px_rgba(2,132,199,0.18)] border border-white/90 grid grid-cols-4 items-center gap-1 transition-all duration-500 translate-y-24 opacity-0">
+    <button type="button" id="bnav-gallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition bg-sky-100/90 text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="text-[10px] font-extrabold leading-none">Templates</span>
+    </button>
+    <button type="button" id="bnav-popular" onclick="switchTab('popular')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-3.5-2-4.5 0 2-1.5 3-2.5 3 0-2.5 1-5-1.5-7zM8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/></svg>
+      <span class="text-[10px] font-bold leading-none">Popular</span>
+    </button>
+    <button type="button" id="bnav-admininfo" onclick="switchTab('admininfo')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5M12 8h.01"/></svg>
+      <span class="text-[10px] font-bold leading-none">Admin Info</span>
+    </button>
+    <button type="button" id="bnav-profile" onclick="openMyProfileFromBottomBar()" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z"/></svg>
+      <span class="text-[10px] font-bold leading-none">Profile</span>
+    </button>
+  </nav>
   </div>
 
   <!-- HIGH-RES QR CODE STUDIO MODAL WITH SKYBLUE NEUMORPHISM, COLOR PRESETS & QUICK PHRASES -->
@@ -1820,7 +1827,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" id="demo-modal-use-btn" class="px-4 py-1.5 rounded-xl bg-white text-sky-800 hover:bg-sky-50 text-xs font-extrabold transition shadow-xs">
-              ရွေးချယ် & ပြင်မည်
+              Edit
             </button>
             <button type="button" onclick="closeDemoModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">
               ✕
@@ -2210,25 +2217,23 @@
     </div>
   </div>
 
-  <!-- BOTTOM FLOATING DYNAMIC BAR (Templates, Popular, Admin Info, Profile) -->
-  <nav id="bottom-dynamic-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-white/85 backdrop-blur-xl rounded-full px-2 py-1.5 shadow-[0_10px_28px_rgba(2,132,199,0.18)] border border-white/90 grid grid-cols-4 items-center gap-1">
-    <button type="button" id="bnav-gallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition bg-sky-100/90 text-sky-700">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      <span class="text-[10px] font-extrabold leading-none">Templates</span>
-    </button>
-    <button type="button" id="bnav-popular" onclick="switchTab('popular')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-3.5-2-4.5 0 2-1.5 3-2.5 3 0-2.5 1-5-1.5-7zM8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/></svg>
-      <span class="text-[10px] font-bold leading-none">Popular</span>
-    </button>
-    <button type="button" id="bnav-admininfo" onclick="switchTab('admininfo')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5M12 8h.01"/></svg>
-      <span class="text-[10px] font-bold leading-none">Admin Info</span>
-    </button>
-    <button type="button" id="bnav-profile" onclick="openMyProfileFromBottomBar()" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z"/></svg>
-      <span class="text-[10px] font-bold leading-none">Profile</span>
-    </button>
-  </nav>
+  <!-- ADMIN INFO POPUP WINDOW MODAL -->
+  <div id="admininfo-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-3xl rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="admininfo-card-logo" class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center font-extrabold text-lg overflow-hidden shrink-0 border border-white/40">E</div>
+            <h3 id="admininfo-brand-title" class="text-base font-extrabold truncate">Epostcard MM • Official Channels</h3>
+          </div>
+          <button type="button" onclick="closeAdminInfoModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold shrink-0">✕</button>
+        </div>
+        <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div id="public-admin-links" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- PRIVACY POLICY VIEWER MODAL (FROM HOME LOGO NEXT BUTTON) -->
   <div id="privacy-policy-viewer-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
@@ -2543,6 +2548,7 @@
       } else {
         if (zzView) zzView.classList.add("hidden");
         if (mainWrapper) mainWrapper.classList.remove("hidden");
+        showBottomDynamicBarAnimated();
       }
       renderAll();
       hideWaveLoader();
@@ -2792,6 +2798,22 @@
       }
     }
 
+    function showBottomDynamicBarAnimated() {
+      const bar = document.getElementById("bottom-dynamic-bar");
+      if (!bar) return;
+      requestAnimationFrame(() => {
+        bar.classList.remove("translate-y-24", "opacity-0");
+        bar.classList.add("translate-y-0", "opacity-100");
+      });
+    }
+
+    function hideBottomDynamicBar() {
+      const bar = document.getElementById("bottom-dynamic-bar");
+      if (!bar) return;
+      bar.classList.add("translate-y-24", "opacity-0");
+      bar.classList.remove("translate-y-0", "opacity-100");
+    }
+
     function enterAppFromLanding() {
       hasEnteredApp = true;
       const zzView = document.getElementById("zz-landing-view");
@@ -2800,6 +2822,7 @@
       if (mainWrapper) mainWrapper.classList.remove("hidden");
       switchTab("gallery");
       window.scrollTo({ top: 0, behavior: "instant" });
+      showBottomDynamicBarAnimated();
       showAdminAnnouncementPopup();
     }
 
@@ -2808,6 +2831,7 @@
       hasEnteredApp = false;
       const zzView = document.getElementById("zz-landing-view");
       const mainWrapper = document.getElementById("main-app-wrapper");
+      hideBottomDynamicBar();
       if (mainWrapper) mainWrapper.classList.add("hidden");
       if (zzView) zzView.classList.remove("hidden");
       renderLandingStatsAndLinks();
@@ -3685,6 +3709,17 @@
       if (modal) modal.classList.add("hidden");
     }
 
+    function openAdminInfoModal() {
+      renderAdminSocialLinks();
+      const modal = document.getElementById("admininfo-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeAdminInfoModal() {
+      const modal = document.getElementById("admininfo-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
     function openDraftsModal() {
       renderDrafts();
       const modal = document.getElementById("drafts-modal");
@@ -3724,11 +3759,19 @@
       }
       if (tabName === "drafts") {
         closeMyLinksModal();
+        closeAdminInfoModal();
         openDraftsModal();
+        return;
+      }
+      if (tabName === "admininfo") {
+        closeMyLinksModal();
+        closeDraftsModal();
+        openAdminInfoModal();
         return;
       }
       closeMyLinksModal();
       closeDraftsModal();
+      closeAdminInfoModal();
       const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
       if (tabName !== "editor") {
@@ -6165,57 +6208,57 @@
       const hasDisliked = myEmail && fb.dislikes.includes(myEmail);
 
       return `
-        <div oncontextmenu="return false;" class="neu-card rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
+        <div oncontextmenu="return false;" class="neu-card rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
           <div class="w-full aspect-[3/4] bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
-            <iframe id="${framePrefix}-${idx}" class="absolute top-0 left-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
-            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+            <iframe id="${framePrefix}-${idx}" class="absolute top-0 left-0 w-[250%] h-[250%] origin-top-left scale-[0.4] pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
+            <div class="absolute top-2 left-2 flex flex-wrap items-center gap-1">
               ${rankBadgeHtml}
-              ${showNew ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-sm animate-pulse">NEW</span>` : ""}
+              ${showNew ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-rose-600 text-white shadow-sm animate-pulse">NEW</span>` : ""}
               ${catBadge ? `
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-900/85 text-white backdrop-blur-xs shadow-xs">
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-900/85 text-white backdrop-blur-xs shadow-xs">
                   ${escapeHtml(catBadge)}
                 </span>
               ` : ""}
             </div>
-            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${adminMode ? 'bg-amber-400 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
+            <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm ${adminMode ? 'bg-amber-400 text-slate-950' : isFree ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">
               ${priceText}
             </span>
           </div>
-          <div class="p-5 flex-1 flex flex-col justify-between space-y-3.5">
+          <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
             <div>
-              <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(tpl.title)}</h3>
-              <p class="text-xs text-slate-600 mt-1">${escapeHtml(tpl.description || "")}</p>
+              <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm line-clamp-1">${escapeHtml(tpl.title)}</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(tpl.description || "")}</p>
             </div>
 
             <!-- Like / Dislike / Comment Bar -->
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <div class="flex items-center gap-1.5">
+            <div class="flex items-center justify-between gap-1 pt-0.5">
+              <div class="flex items-center gap-1">
                 <button type="button" data-like-btn="${tpl.id}" onclick="reactToTemplate('${tpl.id}', 'like')"
-                  class="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 transition ${hasLiked ? 'neu-btn-sky' : 'neu-btn text-slate-700'}">
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition ${hasLiked ? 'neu-btn-sky' : 'neu-btn text-slate-700'}">
                   <span>👍</span>
                   <span data-count>${fb.likes.length}</span>
                 </button>
                 <button type="button" data-dislike-btn="${tpl.id}" onclick="reactToTemplate('${tpl.id}', 'dislike')"
-                  class="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 transition ${hasDisliked ? 'bg-rose-600 text-white shadow-xs' : 'neu-btn text-slate-700'}">
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition ${hasDisliked ? 'bg-rose-600 text-white shadow-xs' : 'neu-btn text-slate-700'}">
                   <span>👎</span>
                   <span data-count>${fb.dislikes.length}</span>
                 </button>
               </div>
               <button type="button" onclick="openTemplateCommentsModal('${tpl.id}')"
-                class="px-3 py-1 rounded-xl text-xs font-bold neu-btn text-sky-900 flex items-center gap-1">
+                class="px-2 py-1 rounded-lg text-[11px] font-bold neu-btn text-sky-900 flex items-center gap-1">
                 <span>💬</span>
                 <span data-comment-count="${tpl.id}">${fb.comments.length}</span>
               </button>
             </div>
 
-            <div class="flex items-center gap-2.5 pt-2 border-t border-white/70">
+            <div class="flex items-center gap-1.5 pt-1.5 border-t border-white/70">
               <button type="button" onclick="openDemoModal('${tpl.id}')" oncontextmenu="return false;"
-                class="flex-1 text-center py-2.5 px-3 text-xs font-bold rounded-xl neu-btn select-none">
-                Demo ကြည့်မည်
+                class="flex-1 text-center py-2 px-2 text-[11px] font-bold rounded-xl neu-btn select-none">
+                Preview
               </button>
               <button type="button" onclick="useTemplate('${tpl.id}')"
-                class="flex-1 py-2.5 px-3 text-xs font-extrabold rounded-xl neu-btn-sky">
-                ရွေးချယ် & ပြင်မည်
+                class="flex-1 py-2 px-2 text-[11px] font-extrabold rounded-xl neu-btn-sky">
+                Edit
               </button>
             </div>
           </div>
@@ -6651,6 +6694,11 @@
       if (usersEl) usersEl.textContent = realUsers.toLocaleString("en-US");
       if (postsEl) postsEl.textContent = realPosts.toLocaleString("en-US");
 
+      const directLink = document.getElementById("zz-admin-direct-link");
+      if (directLink) {
+        const directUrl = normalizeUrl(adminSocialConfig.telegramAccount || "https://t.me/kyikhantkyaw");
+        if (directUrl) directLink.href = directUrl;
+      }
       const tgLink = document.getElementById("zz-telegram-link");
       const ttLink = document.getElementById("zz-tiktok-link");
       if (tgLink) {
