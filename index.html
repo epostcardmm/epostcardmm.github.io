@@ -2295,6 +2295,22 @@
     </div>
   </div>
 
+  <!-- MY MESSAGE POPUP MODAL (CARD RESPONSES: NO CLICKS & YES) -->
+  <div id="my-messages-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-2xl rounded-3xl shadow-2xl border border-white/80 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-rose-500 to-sky-500 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold">💬 My Message</h3>
+            <p class="text-[11px] text-white/90 mt-0.5">Love & Romantic Card များမှ လာရောက်နှိပ်သည့် အဆင့် (၄) ဆင့်လုံးကို ကြည့်ရှုရန်</p>
+          </div>
+          <button type="button" onclick="closeMyMessagesModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">✕</button>
+        </div>
+        <div id="my-messages-list" class="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MY PROFILE MODAL -->
   <div id="my-profile-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
@@ -2319,6 +2335,10 @@
             <button type="button" onclick="openTabFromProfile('drafts')" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-between text-sm font-extrabold text-slate-800">
               <span>📝 My Drafts</span>
               <span id="my-drafts-badge" class="px-2.5 py-0.5 text-xs rounded-full neu-pill text-sky-800 font-bold">0</span>
+            </button>
+            <button type="button" onclick="openMyMessagesFromProfile()" class="w-full p-3.5 rounded-2xl neu-btn flex items-center justify-between text-sm font-extrabold text-slate-800">
+              <span>💬 My Message</span>
+              <span id="my-messages-badge" class="px-2.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-extrabold">0</span>
             </button>
             <div class="rounded-2xl neu-card p-3.5 space-y-3">
               <button type="button" onclick="toggleProfileFeedbackForm()" class="w-full flex items-center justify-between text-sm font-extrabold text-sky-900">
@@ -3052,6 +3072,7 @@
     function setMyLinksSubTab(tab) {
       myLinksSubTab = tab;
       renderMyLinks();
+      renderMyMessages();
     }
 
     function setAdminApproveSubTab(tab) {
@@ -3678,6 +3699,21 @@
         setMeta("name", "twitter:description", cleanDesc);
         setMeta("name", "twitter:image", previewImage);
 
+        if (publicUrl) {
+          try {
+            const cleanUrl = String(publicUrl).split("?")[0].split("#")[0];
+            const pid = cleanUrl.split("/").filter(Boolean).pop() || "";
+            if (pid) {
+              let metaScript = doc.getElementById("epostcard-card-meta-script");
+              if (!metaScript) {
+                metaScript = doc.createElement("script");
+                metaScript.id = "epostcard-card-meta-script";
+                doc.head.appendChild(metaScript);
+              }
+              metaScript.textContent = "window.__EPOSTCARD_CARD_META__=" + JSON.stringify({ projectId: pid, title: cleanTitle }) + ";";
+            }
+          } catch (e) {}
+        }
         return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
       } catch (e) {
         return rawHtml;
@@ -3789,7 +3825,7 @@
       if (tabName !== "editor") {
         editingProjectId = null;
         editingDraftId = null;
-        try { localStorage.removeItem(SELF_EDIT_STORAGE_KEY); } catch (e) {}
+        clearTemplateDraftLocalStorage();
         stopEditorPreviewMedia();
       }
       currentTab = tabName;
@@ -3944,6 +3980,139 @@
       document.getElementById("my-profile-modal").classList.add("hidden");
     }
 
+    function openMyMessagesFromProfile() {
+      closeMyProfileModal();
+      openMyMessagesModal();
+    }
+
+    function openMyMessagesModal() {
+      renderMyMessages();
+      const modal = document.getElementById("my-messages-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeMyMessagesModal() {
+      const modal = document.getElementById("my-messages-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function isLoveAndRomanticProject(item) {
+      if (!item) return false;
+      let cat = (item.templateCategory || "").trim();
+      if (!cat) {
+        const tpl = templates.find(t => (item.templateId && t.id === item.templateId) || (item.templateTitle && t.title === item.templateTitle));
+        if (tpl && tpl.category) cat = String(tpl.category).trim();
+      }
+      const lower = cat.toLowerCase();
+      return lower === "love & romantic" || (lower.includes("love") && lower.includes("rom"));
+    }
+
+    function getProjectMessageSessions(item) {
+      const sessionsMap = {};
+      if (item && item.cardMessages && typeof item.cardMessages === "object") {
+        Object.entries(item.cardMessages).forEach(([sid, val]) => {
+          if (val && typeof val === "object") sessionsMap[sid] = { ...val, sessionId: val.sessionId || sid };
+        });
+      }
+      try {
+        const allLocal = JSON.parse(localStorage.getItem("epostcard_my_messages_v2") || "{}");
+        const localProj = allLocal[item.id];
+        if (localProj && typeof localProj === "object") {
+          Object.entries(localProj).forEach(([sid, val]) => {
+            if (val && (!sessionsMap[sid] || Number(val.updatedAtMs || 0) > Number(sessionsMap[sid].updatedAtMs || 0))) {
+              sessionsMap[sid] = { ...val, sessionId: val.sessionId || sid };
+            }
+          });
+        }
+      } catch (e) {}
+      return Object.values(sessionsMap).filter(s =>
+        Number(s.step1No || 0) > 0 || Boolean(s.step1Yes) ||
+        Number(s.step2No || 0) > 0 || Boolean(s.step2Yes) ||
+        Number(s.step3No || 0) > 0 || Boolean(s.step3Yes) ||
+        Boolean(s.step4Opened)
+      );
+    }
+
+    function renderMyMessages() {
+      const badge = document.getElementById("my-messages-badge");
+      const listEl = document.getElementById("my-messages-list");
+      if (!currentUser) {
+        if (badge) badge.textContent = "0";
+        if (listEl) listEl.innerHTML = `<div class="neu-card p-6 rounded-2xl text-center text-xs text-slate-600">Gmail ဖြင့် Login ဝင်ပြီးမှ ကြည့်ရှုနိုင်ပါသည်။</div>`;
+        return;
+      }
+      const myLoveProjects = userRequests.filter(r =>
+        r.status === "approved" &&
+        (r.userEmail || "").toLowerCase() === currentUser.email.toLowerCase() &&
+        isLoveAndRomanticProject(r)
+      );
+      const allMessageEntries = [];
+      myLoveProjects.forEach(item => {
+        const sessions = getProjectMessageSessions(item);
+        sessions.forEach(session => {
+          allMessageEntries.push({ item, session });
+        });
+      });
+      allMessageEntries.sort((a, b) => Number(b.session.updatedAtMs || 0) - Number(a.session.updatedAtMs || 0));
+      if (badge) badge.textContent = allMessageEntries.length;
+      if (!listEl) return;
+      if (allMessageEntries.length === 0) {
+        listEl.innerHTML = `<div class="neu-card p-8 rounded-3xl text-center text-xs text-slate-600">Love & Romantic Card များမှ ဝင်ရောက်နှိပ်ထားသော စာမရှိသေးပါ။</div>`;
+        return;
+      }
+      const basePath = getBaseUrl();
+      listEl.innerHTML = allMessageEntries.map(({ item, session }) => {
+        const s1No = Number(session.step1No || 0);
+        const s1Yes = Boolean(session.step1Yes);
+        const s2No = Number(session.step2No || 0);
+        const s2Yes = Boolean(session.step2Yes);
+        const s3No = Number(session.step3No || 0);
+        const s3Yes = Boolean(session.step3Yes);
+        const s4Opened = Boolean(session.step4Opened);
+        const updatedStr = session.updatedAtMs ? formatDateTime(session.updatedAtMs) : "-";
+        const linkUrl = `${basePath}${item.id}`;
+        return `
+          <div class="neu-card p-4 rounded-2xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 pb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(item.title || "Love Card")}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0">Love & Romantic</span>
+              </div>
+              <a href="${escapeAttr(linkUrl)}" target="_blank" class="text-[11px] font-bold text-sky-700 hover:underline shrink-0">Link ဖွင့်မည် ↗</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl neu-inset flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-800">Step 1</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 font-bold">No: ${s1No}</span>
+                  <span class="px-2 py-0.5 rounded-lg font-extrabold ${s1Yes ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${s1Yes ? "✅ Yes" : "⏳"}</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl neu-inset flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-800">Step 2</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 font-bold">No: ${s2No}</span>
+                  <span class="px-2 py-0.5 rounded-lg font-extrabold ${s2Yes ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${s2Yes ? "✅ Yes" : "⏳"}</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl neu-inset flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-800">Step 3</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 font-bold">No: ${s3No}</span>
+                  <span class="px-2 py-0.5 rounded-lg font-extrabold ${s3Yes ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${s3Yes ? "✅ Yes" : "⏳"}</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl neu-inset flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-800">Step 4 (စာအိတ်)</span>
+                <span class="px-2.5 py-0.5 rounded-lg font-extrabold ${s4Opened ? "bg-sky-100 text-sky-800" : "bg-slate-200 text-slate-600"}">${s4Opened ? "💌 ဖွင့်ဖတ်ပြီး" : "⏳ မဖွင့်ရသေး"}</span>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 text-right">🕒 ${updatedStr}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function openTabFromProfile(tabName) {
       closeMyProfileModal();
       if (tabName === "mylinks") openMyLinksModal();
@@ -4022,7 +4191,7 @@
       currentUser = null;
       editingProjectId = null;
       editingDraftId = null;
-      try { localStorage.removeItem(SELF_EDIT_STORAGE_KEY); } catch (e) {}
+      clearTemplateDraftLocalStorage();
       saveLocal();
       if (["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"].includes(currentTab)) switchTab("gallery");
       else renderAll();
@@ -4044,7 +4213,7 @@
         useTemplate(tpl.id);
       };
 
-      try { localStorage.removeItem(SELF_EDIT_STORAGE_KEY); } catch (e) {}
+      clearTemplateDraftLocalStorage();
       const normalizedDemo = normalizeUrl(tpl.demoUrl);
       if (normalizedDemo) {
         frame.removeAttribute("srcdoc");
@@ -4339,11 +4508,77 @@
       return injectSocialPreviewMeta(raw, pageTitle, pageDesc, publicUrlForMeta);
     }
 
+    function clearTemplateDraftLocalStorage() {
+      try {
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && !k.startsWith("ts_") && !k.startsWith("epostcard_")) {
+            toRemove.push(k);
+          }
+        }
+        toRemove.forEach(k => localStorage.removeItem(k));
+      } catch (e) {}
+    }
+
+    function restoreDraftStateToLocalStorage(draftStateStr) {
+      clearTemplateDraftLocalStorage();
+      if (!draftStateStr) return;
+      try {
+        const parsed = JSON.parse(draftStateStr);
+        if (parsed && parsed.__epostcard_draft_bundle__ && parsed.keys && typeof parsed.keys === "object") {
+          Object.entries(parsed.keys).forEach(([k, v]) => {
+            try { localStorage.setItem(k, String(v)); } catch (e) {}
+          });
+          return;
+        }
+      } catch (e) {}
+      try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, draftStateStr); } catch (e) {}
+    }
+
+    function seedSelfEditableStateFromSavedHtml(tplHtml, savedHtml) {
+      if (!tplHtml || !savedHtml) return;
+      try {
+        const parser = new DOMParser();
+        const savedDoc = parser.parseFromString(savedHtml, "text/html");
+        if (tplHtml.includes("crush_interactive_studio_v1")) {
+          const s1 = savedDoc.getElementById("step-1");
+          const s2 = savedDoc.getElementById("step-2");
+          const s3 = savedDoc.getElementById("step-3");
+          const sf = savedDoc.getElementById("step-falling");
+          const s4 = savedDoc.getElementById("step-4");
+          const seeded = {
+            theme: savedDoc.body?.getAttribute("data-theme") || "orange-grid",
+            gif1: s1?.querySelector("img")?.getAttribute("src") || "",
+            q1: s1?.querySelector("h2")?.innerText?.trim() || s1?.querySelector("h2")?.textContent?.trim() || "",
+            gif2: s2?.querySelector("img")?.getAttribute("src") || "",
+            q2: s2?.querySelector("h2")?.innerText?.trim() || s2?.querySelector("h2")?.textContent?.trim() || "",
+            gif3: s3?.querySelector("img")?.getAttribute("src") || "",
+            q3: s3?.querySelector("h2")?.innerText?.trim() || s3?.querySelector("h2")?.textContent?.trim() || "",
+            envelopeGif: sf?.querySelector("img")?.getAttribute("src") || "",
+            envelopeHint: sf?.querySelector(".tap-hint-badge")?.textContent?.trim() || "",
+            letterTitle: s4?.querySelector(".letter-title")?.textContent?.trim() || "",
+            letterBody: s4?.querySelector(".letter-body")?.textContent || "",
+            letterSignature: s4?.querySelector(".letter-signature")?.textContent?.trim() || ""
+          };
+          Object.keys(seeded).forEach(k => { if (!seeded[k]) delete seeded[k]; });
+          localStorage.setItem("crush_interactive_studio_v1", JSON.stringify(seeded));
+        }
+      } catch (e) {}
+    }
+
     async function getCurrentDraftState() {
       try {
-        const rawDraft = localStorage.getItem(SELF_EDIT_STORAGE_KEY) || "";
-        if (!rawDraft) return "";
-        return await compressAllEmbeddedImages(rawDraft);
+        const keys = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && !k.startsWith("ts_") && !k.startsWith("epostcard_")) {
+            keys[k] = localStorage.getItem(k) || "";
+          }
+        }
+        if (Object.keys(keys).length === 0) return "";
+        const bundle = JSON.stringify({ __epostcard_draft_bundle__: true, keys });
+        return await compressAllEmbeddedImages(bundle);
       } catch (e) {
         return "";
       }
@@ -4406,7 +4641,7 @@
         editingProjectId = null;
         editingDraftId = null;
         activeTemplate = { ...tpl, html: fullHtml };
-        localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
+        clearTemplateDraftLocalStorage();
         document.getElementById("project-title").value = tpl.title;
         updateEditorHeaderInfo();
         buildVisualEditor(fullHtml);
@@ -4428,6 +4663,7 @@
           ? "Admin မှ Approve ပေးပြီးမှသာ ၂၄ နာရီ Edit စတင်အသုံးပြုနိုင်ပါမည်။"
           : "ဤ Link သည် Approve ပြီးနောက် ၂၄ နာရီ ကျော်လွန်သွားပြီဖြစ်သောကြောင့် ပြန်လည်ပြင်ဆင် (Edit) ၍ မရတော့ပါ။");
         renderMyLinks();
+        renderMyMessages();
         return;
       }
 
@@ -4435,11 +4671,7 @@
       try {
         const savedFullHtml = await loadFullHtmlForItem("user_projects", req);
 
-        if (req.draftState) {
-          try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState); } catch (e) {}
-        } else {
-          localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
-        }
+        restoreDraftStateToLocalStorage(req.draftState || "");
 
         const matchedTpl = templates.find(t =>
           (req.templateId && t.id === req.templateId) ||
@@ -4466,10 +4698,14 @@
         document.getElementById("project-title").value = req.title || activeTemplate.title || "Untitled Page";
         updateEditorHeaderInfo();
 
-        if (req.draftState) {
-          try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, req.draftState); } catch (e) {}
-        }
-        if (savedFullHtml) {
+        restoreDraftStateToLocalStorage(req.draftState || "");
+        const isTplSelfEditable = Boolean(tplHtml && /data-self-editable\s*=\s*["']true["']/i.test(tplHtml));
+        if (isTplSelfEditable) {
+          if (!req.draftState && savedFullHtml) {
+            seedSelfEditableStateFromSavedHtml(tplHtml, savedFullHtml);
+          }
+          buildVisualEditor(tplHtml);
+        } else if (savedFullHtml) {
           buildVisualEditor(savedFullHtml);
         } else {
           buildVisualEditor(tplHtml || "");
@@ -4554,7 +4790,7 @@
 
     function resetToOriginal() {
       if (!activeTemplate) return;
-      localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
+      clearTemplateDraftLocalStorage();
       buildVisualEditor(activeTemplate.html);
       showToast("မူလ Template အတိုင်း ပြန်လည်ထားရှိပြီးပါပြီ");
     }
@@ -4592,6 +4828,7 @@
           title,
           templateId: activeTemplate?.id || existingDraft?.templateId || "",
           templateTitle: activeTemplate?.title || existingDraft?.templateTitle || "",
+          templateCategory: activeTemplate?.category || existingDraft?.templateCategory || "",
           price: Number(activeTemplate?.price ?? existingDraft?.price ?? 0),
           userEmail: currentUser.email,
           userName: currentUser.name,
@@ -4635,11 +4872,7 @@
       try {
         const savedFullHtml = await loadFullHtmlForItem("user_projects", draft);
 
-        if (draft.draftState) {
-          try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, draft.draftState); } catch (e) {}
-        } else {
-          localStorage.removeItem(SELF_EDIT_STORAGE_KEY);
-        }
+        restoreDraftStateToLocalStorage(draft.draftState || "");
 
         const matchedTpl = templates.find(t =>
           (draft.templateId && t.id === draft.templateId) ||
@@ -4663,14 +4896,18 @@
         editingProjectId = null;
         editingDraftId = draft.id;
         switchTab("editor");
-        if (draft.draftState) {
-          try { localStorage.setItem(SELF_EDIT_STORAGE_KEY, draft.draftState); } catch (e) {}
-        }
+        restoreDraftStateToLocalStorage(draft.draftState || "");
 
         document.getElementById("project-title").value = draft.title || activeTemplate.title || "Untitled Draft";
         updateEditorHeaderInfo();
 
-        if (savedFullHtml) {
+        const isTplSelfEditable = Boolean(tplHtml && /data-self-editable\s*=\s*["']true["']/i.test(tplHtml));
+        if (isTplSelfEditable) {
+          if (!draft.draftState && savedFullHtml) {
+            seedSelfEditableStateFromSavedHtml(tplHtml, savedFullHtml);
+          }
+          buildVisualEditor(tplHtml);
+        } else if (savedFullHtml) {
           buildVisualEditor(savedFullHtml);
         } else {
           buildVisualEditor(tplHtml || "");
@@ -4914,6 +5151,7 @@
           title,
           templateId: activeTemplate?.id || "",
           templateTitle: activeTemplate?.title || "",
+          templateCategory: activeTemplate?.category || "",
           price: isAdminFree ? 0 : Number(price || 0),
           paymentScreenshot: isAdminFree ? "" : (paymentScreenshot || ""),
           isAdminFree: Boolean(isAdminFree),
@@ -6320,7 +6558,7 @@
 
     function hydrateTemplateFrames(list, framePrefix) {
       if (currentTab !== "editor") {
-        try { localStorage.removeItem(SELF_EDIT_STORAGE_KEY); } catch (e) {}
+        clearTemplateDraftLocalStorage();
       }
       list.forEach(async (tpl, idx) => {
         const frame = document.getElementById(`${framePrefix}-${idx}`);
@@ -7725,7 +7963,7 @@
         }, () => {});
 
         onAuthStateChanged(auth, async (user) => {
-          try { localStorage.removeItem(SELF_EDIT_STORAGE_KEY); } catch (e) {}
+          clearTemplateDraftLocalStorage();
           if (user) {
             if (isEmailBanned(user.email)) {
               await fs.signOut(auth).catch(() => {});
