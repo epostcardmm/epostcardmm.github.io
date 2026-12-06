@@ -349,6 +349,43 @@
       }
     }
 
+    /* Soft Green Bottom Dynamic Bar & Editor Dynamic Bar */
+    .soft-green-bar {
+      background: linear-gradient(145deg, #ecfaf2, #d8f2e3);
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.22), 6px 6px 16px #b6d8c3, -6px -6px 16px #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+    }
+    .soft-green-tab-btn {
+      background: linear-gradient(145deg, #effcf5, #d5efe0);
+      box-shadow: 3px 3px 8px #b8dac5, -3px -3px 8px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: #065f46;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .soft-green-tab-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 4px 4px 10px #aed3bc, -4px -4px 10px #ffffff;
+    }
+    .soft-green-tab-btn:active {
+      transform: scale(0.97);
+      box-shadow: inset 2px 2px 6px #b4d8c1, inset -2px -2px 6px #ffffff;
+    }
+    .soft-green-primary-btn {
+      background: linear-gradient(145deg, #34d399, #059669);
+      box-shadow: 4px 4px 11px #a8d4b9, -3px -3px 9px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      color: #ffffff;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .soft-green-primary-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(145deg, #6ee7b7, #10b981);
+    }
+    .soft-green-primary-btn:active {
+      transform: scale(0.97);
+      box-shadow: inset 3px 3px 7px #047857, inset -2px -2px 6px #6ee7b7;
+    }
+
     /* === ZZ LANDING VIEW (SKYBLUE NEUMORPHISM) === */
     #zz-landing-view {
       min-height: 100vh;
@@ -1266,41 +1303,7 @@
       <div id="popular-templates-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
     </section>
 
-    <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
-    <section id="tab-editor" class="hidden space-y-5">
-      <div class="neu-card p-3 sm:p-4 rounded-3xl flex items-center gap-2 sm:gap-3 flex-nowrap">
-        <button type="button" onclick="goBackFromEditor()" class="neu-btn inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 rounded-xl shrink-0 whitespace-nowrap">
-          ← Back
-        </button>
-        <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
-          class="neu-input flex-1 min-w-0 px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-xl" />
-        <span id="editing-template-label" class="hidden md:inline-block text-xs font-bold text-sky-800 neu-pill px-3 py-1.5 rounded-xl shrink-0">Template</span>
-      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[70vh]">
-        <!-- Visual Form Editor -->
-        <div id="editor-sidebar" class="lg:col-span-5 neu-card rounded-3xl overflow-hidden flex flex-col">
-          <div class="px-5 py-3.5 border-b border-white/70 flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
-              <p class="text-[11px] text-slate-600">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
-            </div>
-            <span class="px-2.5 py-1 text-[11px] font-bold text-sky-800 neu-pill rounded-full">Easy Edit</span>
-          </div>
-
-          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]"></div>
-        </div>
-
-        <!-- Live Preview / Direct Interactive Editor -->
-        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[500px]">
-          <div class="px-5 py-3.5 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70">
-            <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
-            <button type="button" onclick="openPreviewNewTab()" class="text-sky-700 hover:underline font-bold">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
-          </div>
-          <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
-        </div>
-      </div>
-    </section>
 
 
 
@@ -1622,36 +1625,83 @@
     </main>
   </div>
 
-  <!-- BOTTOM FLOATING DYNAMIC BAR (SHOWN AFTER CLICKING CREATE OWN) -->
-  <nav id="bottom-dynamic-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-white/85 backdrop-blur-xl rounded-full px-2 py-1.5 shadow-[0_10px_28px_rgba(2,132,199,0.18)] border border-white/90 grid grid-cols-4 items-center gap-1 transition-all duration-500 translate-y-24 opacity-0">
-    <button type="button" id="bnav-gallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition bg-sky-100/90 text-sky-700">
+  <!-- EDITOR POPUP WINDOW MODAL (NO-CODE VISUAL CUSTOMIZER) -->
+  <div id="tab-editor" class="fixed inset-0 z-[45] hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-2.5 sm:p-5 pb-24 sm:pb-24">
+      <div class="bg-[#e3f1fc] w-full max-w-6xl rounded-3xl shadow-[14px_14px_34px_rgba(15,41,66,0.38)] border border-white/85 overflow-hidden my-auto flex flex-col max-h-[84vh]">
+        <!-- Popup Window Header (No Back button, Close '✕' button) -->
+        <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white flex items-center justify-between gap-2.5 shrink-0">
+          <div class="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
+            <span class="px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold bg-white text-emerald-800 rounded-lg shrink-0">EDIT</span>
+            <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
+              class="flex-1 min-w-0 px-3 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-white/95 text-slate-900 placeholder:text-slate-400 border border-white/80 focus:outline-none focus:ring-2 focus:ring-emerald-200" />
+            <span id="editing-template-label" class="hidden md:inline-block text-xs font-bold text-white bg-white/20 border border-white/30 px-3 py-1 rounded-xl shrink-0">Template</span>
+          </div>
+          <button type="button" onclick="closeEditorModal()" title="ပိတ်မည်" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- Popup Window Body -->
+        <div class="p-3 sm:p-5 overflow-y-auto flex-1">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[60vh]">
+            <!-- Visual Form Editor -->
+            <div id="editor-sidebar" class="lg:col-span-5 neu-card rounded-3xl overflow-hidden flex flex-col">
+              <div class="px-5 py-3.5 border-b border-white/70 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
+                  <p class="text-[11px] text-slate-600">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
+                </div>
+                <span class="px-2.5 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-200 rounded-full">Easy Edit</span>
+              </div>
+
+              <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[58vh]"></div>
+            </div>
+
+            <!-- Live Preview / Direct Interactive Editor -->
+            <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[460px]">
+              <div class="px-5 py-3.5 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70">
+                <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
+                <button type="button" onclick="openPreviewNewTab()" class="text-emerald-700 hover:underline font-bold">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
+              </div>
+              <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM FLOATING DYNAMIC BAR (SOFT GREEN) -->
+  <nav id="bottom-dynamic-bar" class="soft-green-bar fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md backdrop-blur-xl rounded-full px-2.5 py-2 grid grid-cols-4 items-center gap-1.5 transition-all duration-500 translate-y-24 opacity-0">
+    <button type="button" id="bnav-gallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center py-2 px-2.5 rounded-full transition bg-gradient-to-br from-emerald-400 to-emerald-500 text-white shadow-[3px_3px_8px_#a9d4b9,-2px_-2px_6px_#ffffff] border border-white/60">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span class="text-[10px] font-extrabold leading-none">Templates</span>
     </button>
-    <button type="button" id="bnav-popular" onclick="switchTab('popular')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+    <button type="button" id="bnav-popular" onclick="switchTab('popular')" class="flex flex-col items-center justify-center py-2 px-2.5 rounded-full transition text-emerald-900/80 hover:text-emerald-950 hover:bg-white/45">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-3.5-2-4.5 0 2-1.5 3-2.5 3 0-2.5 1-5-1.5-7zM8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/></svg>
       <span class="text-[10px] font-bold leading-none">Popular</span>
     </button>
-    <button type="button" id="bnav-admininfo" onclick="switchTab('admininfo')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+    <button type="button" id="bnav-admininfo" onclick="switchTab('admininfo')" class="flex flex-col items-center justify-center py-2 px-2.5 rounded-full transition text-emerald-900/80 hover:text-emerald-950 hover:bg-white/45">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5M12 8h.01"/></svg>
       <span class="text-[10px] font-bold leading-none">Admin Info</span>
     </button>
-    <button type="button" id="bnav-profile" onclick="openMyProfileFromBottomBar()" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700">
+    <button type="button" id="bnav-profile" onclick="openMyProfileFromBottomBar()" class="flex flex-col items-center justify-center py-2 px-2.5 rounded-full transition text-emerald-900/80 hover:text-emerald-950 hover:bg-white/45">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z"/></svg>
       <span class="text-[10px] font-bold leading-none">Profile</span>
     </button>
   </nav>
 
-  <!-- EDITOR BOTTOM DYNAMIC BAR (Price, Reset, Save Draft, Link Generate in 1 Row) -->
-  <div id="editor-dynamic-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[96%] max-w-2xl bg-white/90 backdrop-blur-xl rounded-full px-2.5 sm:px-4 py-1.5 shadow-[0_10px_28px_rgba(2,132,199,0.2)] border border-white flex items-center justify-between gap-1 sm:gap-2 flex-nowrap">
-    <span id="editing-template-price" class="text-[10px] sm:text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap truncate max-w-[95px] sm:max-w-none">-</span>
-    <button type="button" onclick="resetToOriginal()" class="neu-btn px-2 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-bold text-slate-700 rounded-full whitespace-nowrap shrink-0">
+  <!-- EDITOR BOTTOM DYNAMIC BAR (THICKER SOFT GREEN + NEAT TABS: Price, Reset, Save Draft, Link Generate) -->
+  <div id="editor-dynamic-bar" class="hidden soft-green-bar fixed bottom-4 left-1/2 -translate-x-1/2 z-[48] w-[96%] max-w-2xl backdrop-blur-xl rounded-full px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2.5 flex-nowrap">
+    <span id="editing-template-price" class="text-[11px] sm:text-xs font-extrabold text-emerald-900 bg-white/85 border border-emerald-200/80 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full whitespace-nowrap truncate max-w-[105px] sm:max-w-none shadow-2xs">-</span>
+    <button type="button" onclick="resetToOriginal()" class="soft-green-tab-btn px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold rounded-full whitespace-nowrap shrink-0">
       ↺ Reset
     </button>
-    <button type="button" id="btn-save-draft" onclick="saveAsDraft()" class="neu-btn px-2 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-bold text-sky-800 rounded-full whitespace-nowrap shrink-0">
+    <button type="button" id="btn-save-draft" onclick="saveAsDraft()" class="soft-green-tab-btn px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold rounded-full whitespace-nowrap shrink-0">
       📝 Draft
     </button>
-    <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="neu-btn-sky px-2.5 sm:px-4 py-1.5 text-[10px] sm:text-xs font-extrabold rounded-full whitespace-nowrap shrink-0">
+    <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="soft-green-primary-btn px-3.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-extrabold rounded-full whitespace-nowrap shrink-0">
       🔗 Link ထုတ်မည်
     </button>
   </div>
@@ -2362,7 +2412,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm"></div>
+  <div id="toast" class="fixed bottom-5 right-5 hidden bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-[80] max-w-sm"></div>
 
   <script>
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
@@ -3436,9 +3486,9 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       if (variant === "success") {
-        t.className = "fixed bottom-20 right-5 bg-emerald-600 text-white text-sm font-extrabold px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-white/70 z-50 max-w-sm";
+        t.className = "fixed bottom-20 right-5 bg-emerald-600 text-white text-sm font-extrabold px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-white/70 z-[80] max-w-sm";
       } else {
-        t.className = "fixed bottom-20 right-5 bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-50 max-w-sm";
+        t.className = "fixed bottom-20 right-5 bg-sky-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 z-[80] max-w-sm";
       }
       t.classList.remove("hidden");
       setTimeout(() => t.classList.add("hidden"), 4200);
@@ -3792,22 +3842,86 @@
         const btn = document.getElementById("bnav-" + k);
         if (!btn) return;
         if (k === activeId) {
-          btn.className = "flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition bg-sky-100/90 text-sky-700 shadow-2xs";
+          btn.className = "flex flex-col items-center justify-center py-2 px-2.5 rounded-full transition bg-gradient-to-br from-emerald-400 to-emerald-500 text-white shadow-[3px_3px_8px_#a9d4b9,-2px_-2px_6px_#ffffff] border border-white/60";
         } else {
-          btn.className = "flex flex-col items-center justify-center py-1.5 px-2 rounded-full transition text-slate-700 hover:text-sky-700";
+          btn.className = "flex flex-col items-center justify-center py-2 px-2.5 rounded-full transition text-emerald-900/80 hover:text-emerald-950 hover:bg-white/45";
         }
       });
     }
 
+    function openEditorModal() {
+      closeMyLinksModal();
+      closeDraftsModal();
+      closeAdminInfoModal();
+      const editorModal = document.getElementById("tab-editor");
+      const mainBar = document.getElementById("bottom-dynamic-bar");
+      const editorBar = document.getElementById("editor-dynamic-bar");
+      if (editorModal) editorModal.classList.remove("hidden");
+      if (mainBar) mainBar.classList.add("hidden");
+      if (editorBar) editorBar.classList.remove("hidden");
+      currentTab = "editor";
+      updateEditorHeaderInfo();
+    }
+
+    function closeEditorModal() {
+      const editorModal = document.getElementById("tab-editor");
+      const mainBar = document.getElementById("bottom-dynamic-bar");
+      const editorBar = document.getElementById("editor-dynamic-bar");
+      if (editorModal) editorModal.classList.add("hidden");
+      if (editorBar) editorBar.classList.add("hidden");
+      if (mainBar) mainBar.classList.remove("hidden");
+
+      const wasProject = Boolean(editingProjectId);
+      const wasDraft = Boolean(editingDraftId);
+      editingProjectId = null;
+      editingDraftId = null;
+      clearTemplateDraftLocalStorage();
+      stopEditorPreviewMedia();
+
+      if (wasProject) {
+        currentTab = "gallery";
+        openMyLinksModal();
+      } else if (wasDraft) {
+        currentTab = "gallery";
+        openDraftsModal();
+      } else {
+        currentTab = "gallery";
+      }
+      renderAll();
+    }
+
     function switchTab(tabName) {
+      if (tabName === "editor") {
+        openEditorModal();
+        return;
+      }
+      const editorModal = document.getElementById("tab-editor");
+      if (editorModal) editorModal.classList.add("hidden");
+
       if (tabName === "mylinks") {
         closeDraftsModal();
+        const mainBar = document.getElementById("bottom-dynamic-bar");
+        const editorBar = document.getElementById("editor-dynamic-bar");
+        if (editorBar) editorBar.classList.add("hidden");
+        if (mainBar) mainBar.classList.remove("hidden");
+        editingProjectId = null;
+        editingDraftId = null;
+        clearTemplateDraftLocalStorage();
+        stopEditorPreviewMedia();
         openMyLinksModal();
         return;
       }
       if (tabName === "drafts") {
         closeMyLinksModal();
         closeAdminInfoModal();
+        const mainBar = document.getElementById("bottom-dynamic-bar");
+        const editorBar = document.getElementById("editor-dynamic-bar");
+        if (editorBar) editorBar.classList.add("hidden");
+        if (mainBar) mainBar.classList.remove("hidden");
+        editingProjectId = null;
+        editingDraftId = null;
+        clearTemplateDraftLocalStorage();
+        stopEditorPreviewMedia();
         openDraftsModal();
         return;
       }
@@ -3822,27 +3936,20 @@
       closeAdminInfoModal();
       const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
-      if (tabName !== "editor") {
-        editingProjectId = null;
-        editingDraftId = null;
-        clearTemplateDraftLocalStorage();
-        stopEditorPreviewMedia();
-      }
+      editingProjectId = null;
+      editingDraftId = null;
+      clearTemplateDraftLocalStorage();
+      stopEditorPreviewMedia();
       currentTab = tabName;
       const mainBar = document.getElementById("bottom-dynamic-bar");
       const editorBar = document.getElementById("editor-dynamic-bar");
-      if (tabName === "editor") {
-        if (mainBar) mainBar.classList.add("hidden");
-        if (editorBar) editorBar.classList.remove("hidden");
-      } else {
-        if (editorBar) editorBar.classList.add("hidden");
-        if (mainBar) mainBar.classList.remove("hidden");
-      }
+      if (editorBar) editorBar.classList.add("hidden");
+      if (mainBar) mainBar.classList.remove("hidden");
       if (["gallery", "popular", "admininfo"].includes(tabName)) {
         updateBottomDynamicBar(tabName);
       }
 
-      const allTabs = ["gallery", "popular", "editor", "mylinks", "drafts", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
+      const allTabs = ["gallery", "popular", "mylinks", "drafts", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       allTabs.forEach(id => {
         const section = document.getElementById("tab-" + id);
         if (section) section.classList.add("hidden");
@@ -3871,15 +3978,11 @@
         target.classList.add("tab-animate-in");
       }
 
-      const navHighlightTab = tabName === "editor"
-        ? (editingProjectId ? "mylinks" : (editingDraftId ? "drafts" : "gallery"))
-        : tabName;
-
-      const activeNav = document.getElementById("nav-" + navHighlightTab);
+      const activeNav = document.getElementById("nav-" + tabName);
       if (activeNav) {
-        if (navHighlightTab === "upload-template") {
+        if (tabName === "upload-template") {
           activeNav.classList.add("ring-4", "ring-sky-300/70");
-        } else if (ownerTabs.includes(navHighlightTab)) {
+        } else if (ownerTabs.includes(tabName)) {
           activeNav.classList.add("island-active");
         } else {
           activeNav.classList.add("neu-tab-active");
@@ -3887,7 +3990,7 @@
         }
       }
 
-      const activeMnav = document.getElementById("mnav-" + navHighlightTab);
+      const activeMnav = document.getElementById("mnav-" + tabName);
       if (activeMnav) {
         activeMnav.classList.add("neu-tab-active");
         activeMnav.classList.remove("text-slate-700");
@@ -3897,10 +4000,7 @@
     }
 
     function goBackFromEditor() {
-      const returnTab = editingProjectId ? "mylinks" : (editingDraftId ? "drafts" : "gallery");
-      editingProjectId = null;
-      editingDraftId = null;
-      switchTab(returnTab);
+      closeEditorModal();
     }
 
     async function loginWithGoogle() {
@@ -4301,8 +4401,8 @@
         workingDoc = null;
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
-          previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
+          previewCol.classList.remove("lg:col-span-12", "min-h-[65vh]");
+          previewCol.classList.add("lg:col-span-7", "min-h-[460px]");
         }
         if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
         container.innerHTML = `
@@ -4328,7 +4428,7 @@
         if (sidebar) sidebar.classList.add("hidden");
         if (previewCol) {
           previewCol.classList.remove("lg:col-span-7", "min-h-[500px]");
-          previewCol.classList.add("lg:col-span-12", "min-h-[82vh]");
+          previewCol.classList.add("lg:col-span-12", "min-h-[65vh]");
         }
         if (previewLabel) {
           previewLabel.textContent = "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်နိုင်ပါသည်)";
@@ -4339,8 +4439,8 @@
         if (savedHtmlForSync) applySavedValuesToTemplateDoc(workingDoc, savedHtmlForSync);
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
-          previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
+          previewCol.classList.remove("lg:col-span-12", "min-h-[65vh]");
+          previewCol.classList.add("lg:col-span-7", "min-h-[460px]");
         }
         if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
       }
