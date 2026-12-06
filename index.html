@@ -1318,7 +1318,7 @@
         <span id="editing-template-label" class="hidden md:inline-block text-xs font-bold text-sky-800 neu-pill px-3 py-1.5 rounded-xl shrink-0">Template</span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[70vh]">
         <!-- Visual Form Editor -->
         <div id="editor-sidebar" class="lg:col-span-5 neu-card rounded-3xl overflow-hidden flex flex-col">
           <div class="px-5 py-3.5 border-b border-white/70 flex items-center justify-between">
@@ -1329,11 +1329,11 @@
             <span class="px-2.5 py-1 text-[11px] font-bold text-sky-800 neu-pill rounded-full">Easy Edit</span>
           </div>
 
-          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[460px]"></div>
+          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]"></div>
         </div>
 
         <!-- Live Preview / Direct Interactive Editor -->
-        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col h-[430px] sm:h-[490px] lg:h-[520px]">
+        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[500px]">
           <div class="px-4 sm:px-5 py-3 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70 shrink-0">
             <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
             <button type="button" onclick="openPreviewNewTab()" class="text-sky-700 hover:underline font-bold shrink-0">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
@@ -4340,8 +4340,8 @@
         workingDoc = null;
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full", "h-[460px]", "sm:h-[520px]");
-          previewCol.classList.add("lg:col-span-7", "h-[430px]", "sm:h-[490px]", "lg:h-[520px]");
+          previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
+          previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
         }
         if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
         container.innerHTML = `
@@ -4366,8 +4366,8 @@
       if (isSelfEditable) {
         if (sidebar) sidebar.classList.add("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-7", "h-[430px]", "sm:h-[490px]", "lg:h-[520px]");
-          previewCol.classList.add("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full", "h-[460px]", "sm:h-[520px]");
+          previewCol.classList.remove("lg:col-span-7", "min-h-[500px]");
+          previewCol.classList.add("lg:col-span-12", "min-h-[82vh]");
         }
         if (previewLabel) {
           previewLabel.textContent = "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်နိုင်ပါသည်)";
@@ -4378,8 +4378,8 @@
         if (savedHtmlForSync) applySavedValuesToTemplateDoc(workingDoc, savedHtmlForSync);
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full", "h-[460px]", "sm:h-[520px]");
-          previewCol.classList.add("lg:col-span-7", "h-[430px]", "sm:h-[490px]", "lg:h-[520px]");
+          previewCol.classList.remove("lg:col-span-12", "min-h-[82vh]");
+          previewCol.classList.add("lg:col-span-7", "min-h-[500px]");
         }
         if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
       }
