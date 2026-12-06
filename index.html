@@ -1307,6 +1307,42 @@
 
 
 
+    <!-- TAB 2: NO-CODE VISUAL CUSTOMIZER -->
+    <section id="tab-editor" class="hidden space-y-4">
+      <div class="sticky top-[52px] sm:top-[60px] z-20 neu-card bg-[#e3f1fc]/95 backdrop-blur-md p-2.5 sm:p-3.5 rounded-3xl flex items-center gap-2 sm:gap-3 flex-nowrap">
+        <button type="button" onclick="goBackFromEditor()" class="inline-flex items-center gap-1 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-white bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md border border-white/60 rounded-xl shrink-0 whitespace-nowrap transition active:scale-95">
+          ← Back
+        </button>
+        <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
+          class="neu-input flex-1 min-w-0 px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-xl" />
+        <span id="editing-template-label" class="hidden md:inline-block text-xs font-bold text-sky-800 neu-pill px-3 py-1.5 rounded-xl shrink-0">Template</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Visual Form Editor -->
+        <div id="editor-sidebar" class="lg:col-span-5 neu-card rounded-3xl overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-white/70 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
+              <p class="text-[11px] text-slate-600">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
+            </div>
+            <span class="px-2.5 py-1 text-[11px] font-bold text-sky-800 neu-pill rounded-full">Easy Edit</span>
+          </div>
+
+          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[460px]"></div>
+        </div>
+
+        <!-- Live Preview / Direct Interactive Editor -->
+        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col h-[430px] sm:h-[490px] lg:h-[520px]">
+          <div class="px-4 sm:px-5 py-3 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70 shrink-0">
+            <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
+            <button type="button" onclick="openPreviewNewTab()" class="text-sky-700 hover:underline font-bold shrink-0">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
+          </div>
+          <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 5: ADMIN APPROVE QUEUE (OWNER ONLY) -->
     <section id="tab-approve" class="hidden space-y-6">
       <div id="approve-workspace" class="hidden space-y-6">
@@ -1623,53 +1659,6 @@
     </section>
 
     </main>
-  </div>
-
-  <!-- EDITOR POPUP WINDOW MODAL (NO-CODE VISUAL CUSTOMIZER) -->
-  <div id="tab-editor" class="fixed inset-0 z-[45] hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto">
-    <div class="min-h-full flex items-center justify-center p-2.5 sm:p-5 pb-24 sm:pb-24">
-      <div class="bg-[#e3f1fc] w-full max-w-6xl rounded-3xl shadow-[14px_14px_34px_rgba(15,41,66,0.38)] border border-white/85 overflow-hidden my-auto flex flex-col max-h-[84vh]">
-        <!-- Popup Window Header (No Back button, Close '✕' button) -->
-        <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white flex items-center justify-between gap-2.5 shrink-0">
-          <div class="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
-            <span class="px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold bg-white text-emerald-800 rounded-lg shrink-0">EDIT</span>
-            <input id="project-title" type="text" placeholder="သင့် Page အမည် (ဥပမာ - For You 💙)"
-              class="flex-1 min-w-0 px-3 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-white/95 text-slate-900 placeholder:text-slate-400 border border-white/80 focus:outline-none focus:ring-2 focus:ring-emerald-200" />
-            <span id="editing-template-label" class="hidden md:inline-block text-xs font-bold text-white bg-white/20 border border-white/30 px-3 py-1 rounded-xl shrink-0">Template</span>
-          </div>
-          <button type="button" onclick="closeEditorModal()" title="ပိတ်မည်" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold shrink-0">
-            ✕
-          </button>
-        </div>
-
-        <!-- Popup Window Body -->
-        <div class="p-3 sm:p-5 overflow-y-auto flex-1">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[60vh]">
-            <!-- Visual Form Editor -->
-            <div id="editor-sidebar" class="lg:col-span-5 neu-card rounded-3xl overflow-hidden flex flex-col">
-              <div class="px-5 py-3.5 border-b border-white/70 flex items-center justify-between">
-                <div>
-                  <h3 class="text-sm font-extrabold text-slate-900">အချက်အလက်များ ပြင်ဆင်ရန်</h3>
-                  <p class="text-[11px] text-slate-600">စာသား၊ ပုံနှင့် Link များကို အောက်တွင် ပြောင်းလဲပါ</p>
-                </div>
-                <span class="px-2.5 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-200 rounded-full">Easy Edit</span>
-              </div>
-
-              <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[58vh]"></div>
-            </div>
-
-            <!-- Live Preview / Direct Interactive Editor -->
-            <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[460px]">
-              <div class="px-5 py-3.5 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70">
-                <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
-                <button type="button" onclick="openPreviewNewTab()" class="text-emerald-700 hover:underline font-bold">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
-              </div>
-              <iframe id="live-preview" class="flex-1 w-full bg-white"></iframe>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- BOTTOM FLOATING DYNAMIC BAR (SOFT GREEN) -->
@@ -3849,79 +3838,15 @@
       });
     }
 
-    function openEditorModal() {
-      closeMyLinksModal();
-      closeDraftsModal();
-      closeAdminInfoModal();
-      const editorModal = document.getElementById("tab-editor");
-      const mainBar = document.getElementById("bottom-dynamic-bar");
-      const editorBar = document.getElementById("editor-dynamic-bar");
-      if (editorModal) editorModal.classList.remove("hidden");
-      if (mainBar) mainBar.classList.add("hidden");
-      if (editorBar) editorBar.classList.remove("hidden");
-      currentTab = "editor";
-      updateEditorHeaderInfo();
-    }
-
-    function closeEditorModal() {
-      const editorModal = document.getElementById("tab-editor");
-      const mainBar = document.getElementById("bottom-dynamic-bar");
-      const editorBar = document.getElementById("editor-dynamic-bar");
-      if (editorModal) editorModal.classList.add("hidden");
-      if (editorBar) editorBar.classList.add("hidden");
-      if (mainBar) mainBar.classList.remove("hidden");
-
-      const wasProject = Boolean(editingProjectId);
-      const wasDraft = Boolean(editingDraftId);
-      editingProjectId = null;
-      editingDraftId = null;
-      clearTemplateDraftLocalStorage();
-      stopEditorPreviewMedia();
-
-      if (wasProject) {
-        currentTab = "gallery";
-        openMyLinksModal();
-      } else if (wasDraft) {
-        currentTab = "gallery";
-        openDraftsModal();
-      } else {
-        currentTab = "gallery";
-      }
-      renderAll();
-    }
-
     function switchTab(tabName) {
-      if (tabName === "editor") {
-        openEditorModal();
-        return;
-      }
-      const editorModal = document.getElementById("tab-editor");
-      if (editorModal) editorModal.classList.add("hidden");
-
       if (tabName === "mylinks") {
         closeDraftsModal();
-        const mainBar = document.getElementById("bottom-dynamic-bar");
-        const editorBar = document.getElementById("editor-dynamic-bar");
-        if (editorBar) editorBar.classList.add("hidden");
-        if (mainBar) mainBar.classList.remove("hidden");
-        editingProjectId = null;
-        editingDraftId = null;
-        clearTemplateDraftLocalStorage();
-        stopEditorPreviewMedia();
         openMyLinksModal();
         return;
       }
       if (tabName === "drafts") {
         closeMyLinksModal();
         closeAdminInfoModal();
-        const mainBar = document.getElementById("bottom-dynamic-bar");
-        const editorBar = document.getElementById("editor-dynamic-bar");
-        if (editorBar) editorBar.classList.add("hidden");
-        if (mainBar) mainBar.classList.remove("hidden");
-        editingProjectId = null;
-        editingDraftId = null;
-        clearTemplateDraftLocalStorage();
-        stopEditorPreviewMedia();
         openDraftsModal();
         return;
       }
@@ -3936,20 +3861,27 @@
       closeAdminInfoModal();
       const ownerTabs = ["approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       if (ownerTabs.includes(tabName) && !isOwnerUser()) tabName = "gallery";
-      editingProjectId = null;
-      editingDraftId = null;
-      clearTemplateDraftLocalStorage();
-      stopEditorPreviewMedia();
+      if (tabName !== "editor") {
+        editingProjectId = null;
+        editingDraftId = null;
+        clearTemplateDraftLocalStorage();
+        stopEditorPreviewMedia();
+      }
       currentTab = tabName;
       const mainBar = document.getElementById("bottom-dynamic-bar");
       const editorBar = document.getElementById("editor-dynamic-bar");
-      if (editorBar) editorBar.classList.add("hidden");
-      if (mainBar) mainBar.classList.remove("hidden");
+      if (tabName === "editor") {
+        if (mainBar) mainBar.classList.add("hidden");
+        if (editorBar) editorBar.classList.remove("hidden");
+      } else {
+        if (editorBar) editorBar.classList.add("hidden");
+        if (mainBar) mainBar.classList.remove("hidden");
+      }
       if (["gallery", "popular", "admininfo"].includes(tabName)) {
         updateBottomDynamicBar(tabName);
       }
 
-      const allTabs = ["gallery", "popular", "mylinks", "drafts", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
+      const allTabs = ["gallery", "popular", "editor", "mylinks", "drafts", "admininfo", "approve", "upload-template", "edit-templates", "brand-settings", "admin-noti", "users"];
       allTabs.forEach(id => {
         const section = document.getElementById("tab-" + id);
         if (section) section.classList.add("hidden");
@@ -3978,11 +3910,15 @@
         target.classList.add("tab-animate-in");
       }
 
-      const activeNav = document.getElementById("nav-" + tabName);
+      const navHighlightTab = tabName === "editor"
+        ? (editingProjectId ? "mylinks" : (editingDraftId ? "drafts" : "gallery"))
+        : tabName;
+
+      const activeNav = document.getElementById("nav-" + navHighlightTab);
       if (activeNav) {
-        if (tabName === "upload-template") {
+        if (navHighlightTab === "upload-template") {
           activeNav.classList.add("ring-4", "ring-sky-300/70");
-        } else if (ownerTabs.includes(tabName)) {
+        } else if (ownerTabs.includes(navHighlightTab)) {
           activeNav.classList.add("island-active");
         } else {
           activeNav.classList.add("neu-tab-active");
@@ -3990,7 +3926,7 @@
         }
       }
 
-      const activeMnav = document.getElementById("mnav-" + tabName);
+      const activeMnav = document.getElementById("mnav-" + navHighlightTab);
       if (activeMnav) {
         activeMnav.classList.add("neu-tab-active");
         activeMnav.classList.remove("text-slate-700");
@@ -4000,7 +3936,10 @@
     }
 
     function goBackFromEditor() {
-      closeEditorModal();
+      const returnTab = editingProjectId ? "mylinks" : (editingDraftId ? "drafts" : "gallery");
+      editingProjectId = null;
+      editingDraftId = null;
+      switchTab(returnTab);
     }
 
     async function loginWithGoogle() {
@@ -4401,8 +4340,8 @@
         workingDoc = null;
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-12", "min-h-[65vh]");
-          previewCol.classList.add("lg:col-span-7", "min-h-[460px]");
+          previewCol.classList.remove("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full", "h-[460px]", "sm:h-[520px]");
+          previewCol.classList.add("lg:col-span-7", "h-[430px]", "sm:h-[490px]", "lg:h-[520px]");
         }
         if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
         container.innerHTML = `
@@ -4427,8 +4366,8 @@
       if (isSelfEditable) {
         if (sidebar) sidebar.classList.add("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-7", "min-h-[500px]");
-          previewCol.classList.add("lg:col-span-12", "min-h-[65vh]");
+          previewCol.classList.remove("lg:col-span-7", "h-[430px]", "sm:h-[490px]", "lg:h-[520px]");
+          previewCol.classList.add("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full", "h-[460px]", "sm:h-[520px]");
         }
         if (previewLabel) {
           previewLabel.textContent = "Direct Interactive Editor (အောက်ပါ Card ပေါ်တွင် တိုက်ရိုက် နှိပ်၍ ပြင်ဆင်နိုင်ပါသည်)";
@@ -4439,8 +4378,8 @@
         if (savedHtmlForSync) applySavedValuesToTemplateDoc(workingDoc, savedHtmlForSync);
         if (sidebar) sidebar.classList.remove("hidden");
         if (previewCol) {
-          previewCol.classList.remove("lg:col-span-12", "min-h-[65vh]");
-          previewCol.classList.add("lg:col-span-7", "min-h-[460px]");
+          previewCol.classList.remove("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full", "h-[460px]", "sm:h-[520px]");
+          previewCol.classList.add("lg:col-span-7", "h-[430px]", "sm:h-[490px]", "lg:h-[520px]");
         }
         if (previewLabel) previewLabel.textContent = "Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)";
       }
