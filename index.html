@@ -28,10 +28,18 @@
       font-family: 'Times New Roman', Times, 'Noto Sans Myanmar', serif;
     }
 
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
     body {
       background-color: var(--sky-bg);
       color: var(--sky-ink);
     }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* Neumorphism Core Surfaces */
     .neu-surface {
@@ -403,15 +411,31 @@
 
     .zz-page-wrapper {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       min-height: 100vh;
-      padding: 32px 22px 40px;
+      padding: 28px 18px 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       text-align: center;
       position: relative;
+    }
+    @media (min-width: 768px) {
+      .zz-page-wrapper {
+        max-width: 540px;
+        padding: 40px 28px 48px;
+      }
+    }
+    @media (max-width: 400px) {
+      .zz-envelope-box {
+        width: 212px;
+        height: 142px;
+      }
+      .zz-polaroid.left { left: -12px; }
+      .zz-polaroid.right { right: -12px; }
+      .zz-audio-pill { right: -10px; }
+      .zz-audio-pill.align-left { left: -10px; }
     }
 
     .zz-hero-header {
@@ -1289,7 +1313,7 @@
     <section id="tab-gallery" class="space-y-5">
       <!-- Sticky Category Bar inside Frame -->
       <div class="sticky top-[52px] sm:top-[60px] z-20 neu-card p-2.5 sm:p-3 rounded-3xl">
-        <div id="gallery-category-tabs" class="flex items-center gap-2 overflow-x-auto py-0.5 px-0.5"></div>
+        <div id="gallery-category-tabs" class="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5 px-0.5"></div>
       </div>
 
       <div id="templates-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
@@ -1329,11 +1353,11 @@
             <span class="px-2.5 py-1 text-[11px] font-bold text-sky-800 neu-pill rounded-full">Easy Edit</span>
           </div>
 
-          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[65vh]"></div>
+          <div id="visual-fields-container" class="p-4 space-y-4 overflow-y-auto max-h-[48vh] lg:max-h-[66vh]"></div>
         </div>
 
         <!-- Live Preview / Direct Interactive Editor -->
-        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[500px]">
+        <div id="editor-preview-col" class="lg:col-span-7 neu-card rounded-3xl overflow-hidden flex flex-col min-h-[62vh] sm:min-h-[72vh] lg:min-h-[78vh]">
           <div class="px-4 sm:px-5 py-3 text-slate-700 text-xs font-bold flex items-center justify-between border-b border-white/70 shrink-0">
             <span id="preview-bar-label">Live Preview (တိုက်ရိုက် အစမ်းကြည့်ရှုရန်)</span>
             <button type="button" onclick="openPreviewNewTab()" class="text-sky-700 hover:underline font-bold shrink-0">မျက်နှာပြင်အပြည့် ကြည့်မည် ↗</button>
@@ -1682,15 +1706,15 @@
   </nav>
 
   <!-- EDITOR BOTTOM DYNAMIC BAR (THICKER SOFT GREEN + NEAT TABS: Price, Reset, Save Draft, Link Generate) -->
-  <div id="editor-dynamic-bar" class="hidden soft-green-bar fixed bottom-4 left-1/2 -translate-x-1/2 z-[48] w-[96%] max-w-2xl backdrop-blur-xl rounded-full px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2.5 flex-nowrap">
-    <span id="editing-template-price" class="text-[11px] sm:text-xs font-extrabold text-emerald-900 bg-white/85 border border-emerald-200/80 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full whitespace-nowrap truncate max-w-[105px] sm:max-w-none shadow-2xs">-</span>
-    <button type="button" onclick="resetToOriginal()" class="soft-green-tab-btn px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold rounded-full whitespace-nowrap shrink-0">
+  <div id="editor-dynamic-bar" class="hidden soft-green-bar fixed bottom-4 left-1/2 -translate-x-1/2 z-[48] w-[95%] sm:w-[92%] max-w-2xl backdrop-blur-xl rounded-full px-2.5 sm:px-5 py-2 sm:py-3 flex items-center justify-between gap-1 sm:gap-2.5 flex-nowrap">
+    <span id="editing-template-price" class="text-[10.5px] sm:text-xs font-extrabold text-emerald-900 bg-white/85 border border-emerald-200/80 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-full whitespace-nowrap truncate max-w-[92px] sm:max-w-none shadow-2xs">-</span>
+    <button type="button" onclick="resetToOriginal()" class="soft-green-tab-btn px-2.5 sm:px-4 py-1.5 sm:py-2.5 text-[10.5px] sm:text-xs font-bold rounded-full whitespace-nowrap shrink-0">
       ↺ Reset
     </button>
-    <button type="button" id="btn-save-draft" onclick="saveAsDraft()" class="soft-green-tab-btn px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold rounded-full whitespace-nowrap shrink-0">
+    <button type="button" id="btn-save-draft" onclick="saveAsDraft()" class="soft-green-tab-btn px-2.5 sm:px-4 py-1.5 sm:py-2.5 text-[10.5px] sm:text-xs font-bold rounded-full whitespace-nowrap shrink-0">
       📝 Draft
     </button>
-    <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="soft-green-primary-btn px-3.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-extrabold rounded-full whitespace-nowrap shrink-0">
+    <button type="button" id="btn-request-link" onclick="handlePrimaryEditorAction()" class="soft-green-primary-btn px-3 sm:px-5 py-1.5 sm:py-2.5 text-[10.5px] sm:text-xs font-extrabold rounded-full whitespace-nowrap shrink-0">
       🔗 Link ထုတ်မည်
     </button>
   </div>
@@ -1822,18 +1846,104 @@
     </div>
   </div>
 
+  <!-- TEMPLATE CLICK ACTION MODAL (Price/Preview, Self Edit, Order to Admin) -->
+  <div id="template-action-modal" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm overflow-y-auto" onclick="if(event.target===this) closeTemplateActionModal()">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[#e3f1fc] w-full max-w-md rounded-3xl shadow-2xl border border-white/85 overflow-hidden my-auto">
+        <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="tam-category" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/25 text-white shrink-0">Category</span>
+            </div>
+            <h3 id="tam-title" class="text-base font-extrabold truncate mt-0.5">Template</h3>
+          </div>
+          <button type="button" onclick="closeTemplateActionModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+          <p id="tam-desc" class="text-xs text-slate-600 leading-relaxed hidden"></p>
+
+          <!-- Price & Discount Display -->
+          <div class="p-4 rounded-2xl neu-card flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold text-sky-800">Template ဈေးနှုန်း</div>
+              <div id="tam-price-wrap" class="flex items-center gap-2 mt-0.5 flex-wrap"></div>
+            </div>
+            <span id="tam-discount-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shadow-xs shrink-0"></span>
+          </div>
+
+          <!-- 3 Main Action Buttons -->
+          <div class="space-y-2.5">
+            <button type="button" onclick="openDemoFromActionModal()"
+              class="w-full py-3.5 px-4 rounded-2xl neu-btn flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base shrink-0">👁️</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">Price / Preview ကြည့်မယ်</div>
+                  <div class="text-[11px] text-slate-600">အစမ်းပုံစံ အပြည့်အစုံ ကြည့်ရှုရန်</div>
+                </div>
+              </div>
+              <span class="text-sky-700 font-extrabold text-sm">→</span>
+            </button>
+
+            <button type="button" onclick="editFromActionModal()"
+              class="w-full py-3.5 px-4 rounded-2xl neu-btn-sky flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-base shrink-0">✏️</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-white">ကိုယ်တိုင် Edit မယ်</div>
+                  <div class="text-[11px] text-sky-100">စာသားနှင့် ပုံများကို ကိုယ်တိုင်ပြင်ဆင်မည်</div>
+                </div>
+              </div>
+              <span class="text-white font-extrabold text-sm">→</span>
+            </button>
+
+            <button type="button" onclick="toggleAdminOrderSection()"
+              class="w-full py-3.5 px-4 rounded-2xl neu-btn flex items-center justify-between gap-3 text-left border-emerald-200/80">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base shrink-0">🛒</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">Admin ဆီ Order တင်မယ်</div>
+                  <div id="tam-order-subtitle" class="text-[11px] text-slate-600">Admin ကိုယ်တိုင် ပြင်ဆင်ပေးရန် အပ်မည် (Discount မပါ)</div>
+                </div>
+              </div>
+              <span id="tam-order-chevron" class="text-emerald-700 font-extrabold text-sm">▾</span>
+            </button>
+          </div>
+
+          <!-- Inline Order Form to Admin -->
+          <div id="tam-order-box" class="hidden p-4 rounded-2xl neu-inset space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-800">✈️ Admin ထံ Order အချက်အလက် ပို့ရန်</span>
+              <span id="tam-order-price-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800"></span>
+            </div>
+            <input id="tam-order-contact" type="text" placeholder="သင့်အမည် သို့မဟုတ် Telegram / ဖုန်းနံပါတ် (Optional)"
+              class="neu-input w-full px-3.5 py-2 text-xs rounded-xl" />
+            <textarea id="tam-order-note" rows="2" placeholder="ထည့်ချင်တဲ့ စာသား/မှတ်ချက် ရှိပါက ရေးပေးပါ (Optional)"
+              class="neu-input w-full p-3 text-xs rounded-xl"></textarea>
+            <button type="button" id="tam-order-submit-btn" onclick="submitOrderToAdmin()"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+              ✈️ Telegram မှ Admin ဆီ Order တင်မည်
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- PROTECTED DEMO VIEWER MODAL -->
   <div id="demo-viewer-modal" oncontextmenu="return false;" class="fixed inset-0 z-50 hidden bg-sky-950/60 backdrop-blur-sm select-none">
     <div class="min-h-full flex items-center justify-center p-2 sm:p-4">
       <div class="bg-[#e3f1fc] w-full max-w-4xl h-[88vh] rounded-3xl shadow-2xl border border-white/80 overflow-hidden flex flex-col">
-        <div class="px-4 py-3 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-3 shrink-0">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="px-2.5 py-0.5 text-[11px] font-extrabold bg-white text-sky-700 rounded-lg">LIVE DEMO</span>
-            <h3 id="demo-modal-title" class="text-sm font-extrabold truncate">Template Demo</h3>
+        <div class="px-3 sm:px-4 py-3 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold bg-white text-sky-700 rounded-lg shrink-0">DEMO</span>
+            <h3 id="demo-modal-title" class="text-xs sm:text-sm font-extrabold truncate">Template Demo</h3>
+            <span id="demo-modal-price" class="px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold bg-emerald-500 text-white rounded-lg shrink-0"></span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="demo-modal-use-btn" class="px-4 py-1.5 rounded-xl bg-white text-sky-800 hover:bg-sky-50 text-xs font-extrabold transition shadow-xs">
-              Edit
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="demo-modal-use-btn" class="px-3 sm:px-4 py-1.5 rounded-xl bg-white text-sky-800 hover:bg-sky-50 text-[11px] sm:text-xs font-extrabold transition shadow-xs whitespace-nowrap">
+              ✏️ Edit
             </button>
             <button type="button" onclick="closeDemoModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-sm font-bold">
               ✕
@@ -4247,6 +4357,11 @@
       const useBtn = document.getElementById("demo-modal-use-btn");
 
       titleEl.textContent = tpl.title + " — Live Demo";
+      const demoPriceEl = document.getElementById("demo-modal-price");
+      if (demoPriceEl) {
+        const finalP = getDiscountedPrice(tpl);
+        demoPriceEl.textContent = isOwnerUser() ? "👑 Free" : formatPriceMMK(finalP);
+      }
       useBtn.onclick = () => {
         closeDemoModal();
         useTemplate(tpl.id);
@@ -6518,6 +6633,131 @@
       showToast("Comment ကို ဖျက်လိုက်ပါပြီ");
     }
 
+    let selectedActionTplId = "";
+
+    function openTemplateActionModal(tplId) {
+      const tpl = templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      selectedActionTplId = tplId;
+
+      const adminMode = isOwnerUser();
+      const origPrice = Math.max(0, Number(tpl.price || 0));
+      const discPct = getDiscountPercent(tpl);
+      const finalPrice = getDiscountedPrice(tpl);
+      const priceText = adminMode ? "👑 Admin Free" : formatPriceMMK(finalPrice);
+
+      const catEl = document.getElementById("tam-category");
+      if (catEl) {
+        const cat = (tpl.category || "").trim();
+        catEl.textContent = cat;
+        catEl.classList.toggle("hidden", !cat);
+      }
+
+      document.getElementById("tam-title").textContent = tpl.title || "Template";
+
+      const descEl = document.getElementById("tam-desc");
+      if (descEl) {
+        const desc = (tpl.description || "").trim();
+        descEl.textContent = desc;
+        descEl.classList.toggle("hidden", !desc);
+      }
+
+      const priceWrap = document.getElementById("tam-price-wrap");
+      if (priceWrap) {
+        priceWrap.innerHTML = `
+          ${!adminMode && discPct > 0 && origPrice > 0 ? `<span class="text-xs text-slate-400 line-through">${formatPriceMMK(origPrice)}</span>` : ""}
+          <span class="text-base font-extrabold ${adminMode ? 'text-amber-700' : finalPrice <= 0 ? 'text-sky-700' : 'text-emerald-700'}">${priceText}</span>
+        `;
+      }
+
+      const discBadge = document.getElementById("tam-discount-badge");
+      if (discBadge) {
+        if (!adminMode && discPct > 0) {
+          discBadge.textContent = `${discPct}% OFF`;
+          discBadge.classList.remove("hidden");
+        } else {
+          discBadge.classList.add("hidden");
+        }
+      }
+
+      const orderSub = document.getElementById("tam-order-subtitle");
+      if (orderSub) {
+        orderSub.textContent = (!adminMode && discPct > 0 && origPrice > 0)
+          ? `မူလဈေး ${formatPriceMMK(origPrice)} ဖြင့် Admin ဆီအပ်မည် (Discount မရပါ)`
+          : "Admin ကိုယ်တိုင် ပြင်ဆင်ပေးရန် အပ်မည်";
+      }
+      const orderPricePill = document.getElementById("tam-order-price-pill");
+      if (orderPricePill) {
+        orderPricePill.textContent = origPrice > 0 ? `${formatPriceMMK(origPrice)} (Discount မပါ)` : "အခမဲ့ (Free)";
+      }
+      const orderBox = document.getElementById("tam-order-box");
+      const orderChev = document.getElementById("tam-order-chevron");
+      if (orderBox) orderBox.classList.add("hidden");
+      if (orderChev) orderChev.textContent = "▾";
+
+      document.getElementById("template-action-modal").classList.remove("hidden");
+    }
+
+    function closeTemplateActionModal() {
+      const modal = document.getElementById("template-action-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openDemoFromActionModal() {
+      const tid = selectedActionTplId;
+      closeTemplateActionModal();
+      if (tid) openDemoModal(tid);
+    }
+
+    function editFromActionModal() {
+      const tid = selectedActionTplId;
+      closeTemplateActionModal();
+      if (tid) useTemplate(tid);
+    }
+
+    function toggleAdminOrderSection() {
+      const box = document.getElementById("tam-order-box");
+      const chev = document.getElementById("tam-order-chevron");
+      if (!box) return;
+      const hidden = box.classList.toggle("hidden");
+      if (chev) chev.textContent = hidden ? "▾" : "▴";
+    }
+
+    async function submitOrderToAdmin() {
+      const tpl = templates.find(t => t.id === selectedActionTplId);
+      if (!tpl) return;
+      const contact = (document.getElementById("tam-order-contact")?.value || "").trim();
+      const note = (document.getElementById("tam-order-note")?.value || "").trim();
+      const fullPrice = formatPriceMMK(Math.max(0, Number(tpl.price || 0)));
+      const userLine = currentUser ? `${currentUser.name || ""} (${currentUser.email})` : "Guest";
+
+      const orderText = [
+        "🛒 Order Request (Epostcard MM)",
+        `📄 Template: ${tpl.title}`,
+        `💰 Price: ${fullPrice} (Admin Order - No Discount)`,
+        `👤 User: ${userLine}`,
+        contact ? `📞 Contact: ${contact}` : "",
+        note ? `📝 Note: ${note}` : ""
+      ].filter(Boolean).join("\n");
+
+      const botToken = (adminSocialConfig.telegramBotToken || "").trim();
+      const chatId = (adminSocialConfig.telegramChatId || "").trim();
+      if (botToken && chatId) {
+        fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: orderText })
+        }).catch(() => {});
+      }
+
+      const adminTgUrl = normalizeUrl(adminSocialConfig.telegramAccount || "https://t.me/kyikhantkyaw");
+      const sep = adminTgUrl.includes("?") ? "&" : "?";
+      const tgDeepLink = `${adminTgUrl}${sep}text=${encodeURIComponent(orderText)}`;
+      window.open(tgDeepLink, "_blank", "noopener,noreferrer");
+      closeTemplateActionModal();
+      showToast("✈️ Admin Telegram ဆီ Order တင်ရန် ဖွင့်ပေးလိုက်ပါပြီ!");
+    }
+
     function buildTemplateCardHtml(tpl, framePrefix, idx, rankBadgeHtml = "") {
       const adminMode = isOwnerUser();
       const origPrice = Math.max(0, Number(tpl.price || 0));
@@ -6533,7 +6773,7 @@
       const hasDisliked = myEmail && fb.dislikes.includes(myEmail);
 
       return `
-        <div oncontextmenu="return false;" class="neu-card rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col select-none transition hover:-translate-y-1">
+        <div onclick="openTemplateActionModal('${tpl.id}')" oncontextmenu="return false;" class="neu-card rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col select-none cursor-pointer transition hover:-translate-y-1 active:scale-[0.98]">
           <div class="w-full aspect-[3/4] bg-sky-100/70 border-b border-white/70 relative overflow-hidden">
             <iframe id="${framePrefix}-${idx}" class="absolute top-0 left-0 w-[250%] h-[250%] origin-top-left scale-[0.4] pointer-events-none border-0" style="pointer-events:none;" loading="lazy"></iframe>
             <div class="absolute top-2 left-2 flex flex-wrap items-center gap-1">
@@ -6562,32 +6802,21 @@
             <!-- Like / Dislike / Comment Bar -->
             <div class="flex items-center justify-between gap-1 pt-0.5">
               <div class="flex items-center gap-1">
-                <button type="button" data-like-btn="${tpl.id}" onclick="reactToTemplate('${tpl.id}', 'like')"
+                <button type="button" data-like-btn="${tpl.id}" onclick="event.stopPropagation(); reactToTemplate('${tpl.id}', 'like')"
                   class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition ${hasLiked ? 'neu-btn-sky' : 'neu-btn text-slate-700'}">
                   <span>👍</span>
                   <span data-count>${fb.likes.length}</span>
                 </button>
-                <button type="button" data-dislike-btn="${tpl.id}" onclick="reactToTemplate('${tpl.id}', 'dislike')"
+                <button type="button" data-dislike-btn="${tpl.id}" onclick="event.stopPropagation(); reactToTemplate('${tpl.id}', 'dislike')"
                   class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition ${hasDisliked ? 'bg-rose-600 text-white shadow-xs' : 'neu-btn text-slate-700'}">
                   <span>👎</span>
                   <span data-count>${fb.dislikes.length}</span>
                 </button>
               </div>
-              <button type="button" onclick="openTemplateCommentsModal('${tpl.id}')"
+              <button type="button" onclick="event.stopPropagation(); openTemplateCommentsModal('${tpl.id}')"
                 class="px-2 py-1 rounded-lg text-[11px] font-bold neu-btn text-sky-900 flex items-center gap-1">
                 <span>💬</span>
                 <span data-comment-count="${tpl.id}">${fb.comments.length}</span>
-              </button>
-            </div>
-
-            <div class="flex items-center gap-1.5 pt-1.5 border-t border-white/70">
-              <button type="button" onclick="openDemoModal('${tpl.id}')" oncontextmenu="return false;"
-                class="flex-1 text-center py-2 px-2 text-[11px] font-bold rounded-xl neu-btn select-none">
-                Preview
-              </button>
-              <button type="button" onclick="useTemplate('${tpl.id}')"
-                class="flex-1 py-2 px-2 text-[11px] font-extrabold rounded-xl neu-btn-sky">
-                Edit
               </button>
             </div>
           </div>
