@@ -2013,21 +2013,6 @@
     </div>
   </div>
 
-  <!-- VPN-free Google Sign-In Modal -->
-  <div id="gis-login-modal" class="modal-backdrop" style="z-index:96;">
-    <div class="modal-box" style="max-width:360px; text-align:center;">
-      <div class="modal-head">
-        <h3>Gmail Login</h3>
-        <button type="button" id="close-gis-login-x" class="btn-neu btn-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Continue with your Google account (VPN-free)</p>
-      <div id="gis-btn-container" style="display:flex; justify-content:center; margin-bottom:12px;"></div>
-      <button type="button" id="btn-gis-fallback-popup" class="btn-neu" style="width:100%; font-size:0.78rem;">Or use standard Firebase popup</button>
-    </div>
-  </div>
-
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
@@ -2946,32 +2931,32 @@
       return sel || "Other";
     }
 
-    // VPN-free Google Identity Services (GIS) + Redirect/Popup Login
-    let gisInitialized = false;
-    function initGisLogin() {
-      if (gisInitialized || !GOOGLE_CLIENT_ID || !window.google || !window.google.accounts || !window.google.accounts.id) return false;
-      try {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: async (response) => {
-            if (!response || !response.credential) return;
-            try {
-              const cred = GoogleAuthProvider.credential(response.credential);
-              await signInWithCredential(auth, cred);
-              const gm = document.getElementById("gis-login-modal");
-              if (gm) gm.classList.remove("open");
-              showToast("Gmail Login successful!", "success");
-            } catch (err) {
-              showToast("Login Error: " + err.message, "error");
+    // Smooth 1-click VPN-free Google Login (GIS OAuth2) + Firebase fallback
+    let googleTokenClient = null;
+    function getGoogleTokenClient() {
+      if (googleTokenClient) return googleTokenClient;
+      if (!GOOGLE_CLIENT_ID || !window.google || !window.google.accounts || !window.google.accounts.oauth2) return null;
+      googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid email profile",
+        callback: async (response) => {
+          if (!response || response.error) {
+            if (response && response.error && response.error !== "popup_closed_by_user" && response.error !== "access_denied") {
+              showToast("Login Error: " + response.error, "error");
             }
-          },
-          use_fedcm_for_prompt: true
-        });
-        gisInitialized = true;
-        return true;
-      } catch (err) {
-        return false;
-      }
+            return;
+          }
+          if (!response.access_token) return;
+          try {
+            const cred = GoogleAuthProvider.credential(null, response.access_token);
+            await signInWithCredential(auth, cred);
+            showToast("Gmail Login successful!", "success");
+          } catch (err) {
+            showToast("Login Error: " + err.message, "error");
+          }
+        }
+      });
+      return googleTokenClient;
     }
 
     getRedirectResult(auth).catch((err) => {
@@ -2979,13 +2964,10 @@
     });
 
     const handleLogin = async () => {
-      if (GOOGLE_CLIENT_ID && initGisLogin()) {
+      const client = getGoogleTokenClient();
+      if (client) {
         try {
-          window.google.accounts.id.prompt((notification) => {
-            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-              openGisButtonModal();
-            }
-          });
+          client.requestAccessToken({ prompt: "select_account" });
           return;
         } catch (err) {}
       }
@@ -3006,32 +2988,9 @@
             return;
           }
         }
-        showToast("Login Error: " + err.message + (GOOGLE_CLIENT_ID ? "" : " (Tip: Add GOOGLE_CLIENT_ID in index.html for VPN-free login)"), "error");
+        showToast("Login Error: " + err.message, "error");
       }
     }
-    function openGisButtonModal() {
-      const gm = document.getElementById("gis-login-modal");
-      const container = document.getElementById("gis-btn-container");
-      if (!gm || !container || !window.google || !window.google.accounts || !window.google.accounts.id) {
-        fallbackFirebaseLogin();
-        return;
-      }
-      container.innerHTML = "";
-      window.google.accounts.id.renderButton(container, {
-        theme: "outline",
-        size: "large",
-        shape: "pill",
-        width: 280
-      });
-      gm.classList.add("open");
-    }
-    document.getElementById("close-gis-login-x").addEventListener("click", () => {
-      document.getElementById("gis-login-modal").classList.remove("open");
-    });
-    document.getElementById("btn-gis-fallback-popup").addEventListener("click", () => {
-      document.getElementById("gis-login-modal").classList.remove("open");
-      fallbackFirebaseLogin();
-    });
     btnLogin.addEventListener("click", handleLogin);
 
     const btnToggleOwnerMode = document.getElementById("btn-toggle-owner-mode");
