@@ -617,6 +617,60 @@
         border-radius: 12px;
       }
     }
+    .card-preview-loader, .modal-preview-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      text-align: center;
+      transition: opacity 0.25s ease;
+    }
+    .card-preview-loader.hidden-loader, .modal-preview-loader.hidden-loader {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .card-preview-loader .wave-brand {
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+    }
+    .card-preview-loader .wave-sub {
+      font-size: 0.68rem;
+    }
+    @media (max-width: 640px) {
+      .card-preview-loader .wave-brand { font-size: 0.7rem; }
+      .card-preview-loader .wave-sub { font-size: 0.58rem; }
+    }
+    .card-cat-badge, .card-pop-badge, .preview-overlay, .preview-price-bar {
+      z-index: 3;
+    }
+    .template-filter-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(230, 240, 250, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18), var(--neu-out);
+      border: var(--border-soft);
+      border-radius: 999px;
+      padding: 6px 8px;
+      white-space: nowrap;
+      z-index: 45;
+      animation: fadePopUp 0.18s ease;
+    }
+    @keyframes fadePopUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .card-preview-wrap iframe {
       width: 300%;
       height: 300%;
@@ -1282,8 +1336,8 @@
                 <input type="text" id="tpl-category-custom" placeholder="Enter custom category name" />
               </div>
               <div class="field">
-                <label for="tpl-price">Price (MMK)</label>
-                <input type="text" id="tpl-price" placeholder="e.g. 5,000 MMK" required />
+                <label for="tpl-price">Price (KS)</label>
+                <input type="text" id="tpl-price" placeholder="e.g. 5,000 KS" required />
               </div>
               <div class="field">
                 <label for="tpl-discount">Discount (%)</label>
@@ -1598,6 +1652,11 @@
 
   <!-- Bottom Floating Dynamic Bar (Template, Popular, My Profile - Visible for ALL) -->
   <div id="user-dynamic-bar" class="floating-dynamic-bar">
+    <div id="template-filter-popover" class="template-filter-popover hidden">
+      <button type="button" class="cat-pill active" data-editfilter="all">All <span class="cat-count" id="ef-count-all">(0)</span></button>
+      <button type="button" class="cat-pill" data-editfilter="order_only">Order Only <span class="cat-count" id="ef-count-order">(0)</span></button>
+      <button type="button" class="cat-pill" data-editfilter="editable">Editable <span class="cat-count" id="ef-count-edit">(0)</span></button>
+    </div>
     <button type="button" id="udyn-template" class="dyn-btn active">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Template</span>
@@ -1724,7 +1783,15 @@
           <button type="button" id="close-preview" class="btn-neu">Close</button>
         </div>
       </div>
-      <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+      <div style="position:relative; flex:1; width:100%; height:100%; overflow:hidden;">
+        <div id="preview-modal-loader" class="modal-preview-loader">
+          <div class="wave-brand" aria-label="EPOSTCARDMM">
+            <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+          </div>
+          <p class="wave-sub">Loading Please Wait...</p>
+        </div>
+        <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+      </div>
     </div>
   </div>
 
@@ -1779,7 +1846,7 @@
       <form id="order-form">
         <div class="field">
           <label for="order-note">Names / Date / Custom Notes</label>
-          <textarea id="order-note" rows="3" placeholder="Enter names, date, or custom details you want..." required></textarea>
+          <textarea id="order-note" rows="3" placeholder="Enter names, date, or custom details (optional — ready message is pre-filled)..."></textarea>
         </div>
         <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
           <button type="button" id="close-order" class="btn-neu">Cancel</button>
@@ -1823,7 +1890,7 @@
         </div>
         <div class="form-grid" style="margin-bottom:12px;">
           <div class="field">
-            <label for="edit-tpl-price">Price (MMK)</label>
+            <label for="edit-tpl-price">Price (KS)</label>
             <input type="text" id="edit-tpl-price" required />
           </div>
           <div class="field">
@@ -2056,6 +2123,7 @@
     let feedbackMap = {}; // { [tplId]: { likes: [], commentCount: 0 } }
     let activeApproveFilter = "pending";
     let activeCategory = "All";
+    let activeEditFilter = "all";
     let userViewMode = "template";
     let searchQuery = "";
     let selectedTemplate = null;
@@ -2175,18 +2243,31 @@
       return `${PUBLIC_BASE_URL}/${encodeURIComponent(slug)}/`;
     }
 
+    function formatPriceKs(val) {
+      const s = String(val || "").trim();
+      if (!s) return "";
+      if (/^[\d,]+(\.\d+)?$/.test(s)) {
+        const num = parseFloat(s.replace(/,/g, ""));
+        return isNaN(num) ? `${s} KS` : `${num.toLocaleString("en-US")} KS`;
+      }
+      if (/mmk/i.test(s)) return s.replace(/mmk/gi, "KS");
+      if (!/\bks\b/i.test(s) && !/kyat/i.test(s)) return `${s} KS`;
+      return s.replace(/\bks\b/gi, "KS");
+    }
+
     function computeDiscountedPrice(priceStr, discountPct) {
       const pct = Math.max(0, Math.min(99, Number(discountPct) || 0));
-      if (!pct) return { finalPrice: priceStr, oldPrice: "", discountPct: 0 };
-      const match = String(priceStr).match(/([\d,]+(?:\.\d+)?)/);
-      if (!match) return { finalPrice: priceStr, oldPrice: "", discountPct: pct };
+      const baseFormatted = formatPriceKs(priceStr);
+      if (!pct) return { finalPrice: baseFormatted, oldPrice: "", discountPct: 0 };
+      const match = String(baseFormatted).match(/([\d,]+(?:\.\d+)?)/);
+      if (!match) return { finalPrice: baseFormatted, oldPrice: "", discountPct: pct };
       const num = parseFloat(match[1].replace(/,/g, ""));
-      if (isNaN(num) || num <= 0) return { finalPrice: priceStr, oldPrice: "", discountPct: pct };
+      if (isNaN(num) || num <= 0) return { finalPrice: baseFormatted, oldPrice: "", discountPct: pct };
       const discounted = Math.round(num * (1 - pct / 100));
       const formatted = discounted.toLocaleString("en-US");
       return {
-        finalPrice: String(priceStr).replace(match[1], formatted),
-        oldPrice: String(priceStr),
+        finalPrice: String(baseFormatted).replace(match[1], formatted),
+        oldPrice: String(baseFormatted),
         discountPct: pct
       };
     }
@@ -2462,14 +2543,58 @@
         profileSection.classList.add("hidden");
         catalogSection.classList.remove("hidden");
         catalogHeading.textContent = mode === "popular" ? "Popular Templates" : "Browse Templates";
+
         renderTemplateGrid();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    udynTemplateBtn.addEventListener("click", () => setUserViewMode("template"));
-    udynPopularBtn.addEventListener("click", () => setUserViewMode("popular"));
-    udynProfileBtn.addEventListener("click", () => setUserViewMode("profile"));
+    const tplFilterPopover = document.getElementById("template-filter-popover");
+    const udynTemplateLabel = udynTemplateBtn.querySelector("span");
+
+    udynTemplateBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (userViewMode === "template") {
+        tplFilterPopover.classList.toggle("hidden");
+      } else {
+        setUserViewMode("template");
+        tplFilterPopover.classList.remove("hidden");
+      }
+    });
+    udynPopularBtn.addEventListener("click", () => {
+      tplFilterPopover.classList.add("hidden");
+      setUserViewMode("popular");
+    });
+    udynProfileBtn.addEventListener("click", () => {
+      tplFilterPopover.classList.add("hidden");
+      setUserViewMode("profile");
+    });
+
+    document.querySelectorAll("#template-filter-popover .cat-pill").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        activeEditFilter = btn.dataset.editfilter || "all";
+        document.querySelectorAll("#template-filter-popover .cat-pill").forEach((b) => {
+          b.classList.toggle("active", b.dataset.editfilter === activeEditFilter);
+        });
+        if (udynTemplateLabel) {
+          udynTemplateLabel.textContent =
+            activeEditFilter === "order_only" ? "Order Only" :
+            activeEditFilter === "editable" ? "Editable" : "Template";
+        }
+        tplFilterPopover.classList.add("hidden");
+        renderTemplateGrid();
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (tplFilterPopover && !tplFilterPopover.classList.contains("hidden")) {
+        const dynBar = document.getElementById("user-dynamic-bar");
+        if (dynBar && !dynBar.contains(e.target)) {
+          tplFilterPopover.classList.add("hidden");
+        }
+      }
+    });
 
     function renderUserAvatarEl(el, user) {
       if (!el) return;
@@ -4619,15 +4744,32 @@
       renderTemplateGrid();
     });
 
+    function updateEditFilterCounts() {
+      const orderCount = allTemplates.filter((t) => t.allowEdit === false).length;
+      const editCount = allTemplates.filter((t) => t.allowEdit !== false).length;
+      const elAll = document.getElementById("ef-count-all");
+      const elOrder = document.getElementById("ef-count-order");
+      const elEdit = document.getElementById("ef-count-edit");
+      if (elAll) elAll.textContent = `(${allTemplates.length})`;
+      if (elOrder) elOrder.textContent = `(${orderCount})`;
+      if (elEdit) elEdit.textContent = `(${editCount})`;
+    }
+
     function renderTemplateGrid() {
+      updateEditFilterCounts();
       let filtered = allTemplates.filter((tpl) => {
         const matchCat = activeCategory === "All" || tpl.category === activeCategory;
+        const matchEdit =
+          userViewMode !== "template" ||
+          activeEditFilter === "all" ||
+          (activeEditFilter === "order_only" && tpl.allowEdit === false) ||
+          (activeEditFilter === "editable" && tpl.allowEdit !== false);
         const matchSearch =
           !searchQuery ||
           tpl.title.toLowerCase().includes(searchQuery) ||
           tpl.desc.toLowerCase().includes(searchQuery) ||
           tpl.category.toLowerCase().includes(searchQuery);
-        return matchCat && matchSearch;
+        return matchCat && matchEdit && matchSearch;
       });
 
       if (userViewMode === "popular") {
@@ -4659,6 +4801,12 @@
         card.className = "card";
         card.innerHTML = `
           <div class="card-preview-wrap" title="Click to preview">
+            <div class="card-preview-loader">
+              <div class="wave-brand" aria-label="EPOSTCARDMM">
+                <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+              </div>
+              <p class="wave-sub">Loading Please Wait...</p>
+            </div>
             <iframe sandbox="allow-scripts" loading="lazy"></iframe>
             <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
             ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
@@ -4716,7 +4864,12 @@
           </div>
         `;
 
-        card.querySelector("iframe").srcdoc = tpl.htmlContent;
+        const cardIframe = card.querySelector("iframe");
+        const cardLoader = card.querySelector(".card-preview-loader");
+        cardIframe.addEventListener("load", () => {
+          if (cardLoader) cardLoader.classList.add("hidden-loader");
+        });
+        cardIframe.srcdoc = tpl.htmlContent;
         card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
         card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
         card.querySelector(".btn-order-act").addEventListener("click", () => initiateOrder(tpl));
@@ -4850,9 +5003,17 @@
     const previewEditLinkBtn = document.getElementById("preview-edit-link-btn");
     const previewOrderBtn = document.getElementById("preview-order-btn");
 
+    const previewModalLoader = document.getElementById("preview-modal-loader");
+    previewFrame.addEventListener("load", () => {
+      if (previewModalLoader && previewFrame.srcdoc) {
+        previewModalLoader.classList.add("hidden-loader");
+      }
+    });
+
     function openPreview(tpl) {
       selectedTemplate = tpl;
       document.getElementById("preview-title").textContent = tpl.title;
+      if (previewModalLoader) previewModalLoader.classList.remove("hidden-loader");
       previewFrame.srcdoc = tpl.htmlContent;
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
       previewOrderBtn.classList.remove("hidden");
@@ -4877,13 +5038,8 @@
       if (selectedTemplate) initiateOrder(selectedTemplate);
     });
 
-    // Order Flow
+    // Order Flow (Works with or without Login, ready-made message for Order Only & Editable)
     function initiateOrder(tpl) {
-      if (!currentUser) {
-        pendingActionAfterLogin = { type: "order", tpl };
-        handleLogin();
-        return;
-      }
       openOrderModal(tpl);
     }
 
@@ -4891,8 +5047,14 @@
 
     function openOrderModal(tpl) {
       selectedTemplate = tpl;
-      const fullPrice = tpl.price || "Contact Owner";
-      document.getElementById("order-tpl-name").textContent = `${tpl.title} (${tpl.category}) — ${fullPrice}`;
+      const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
+      const fullPrice = pricing.finalPrice || "Contact Owner";
+      const typeLabel = tpl.allowEdit === false ? "Order Only" : "Editable";
+      document.getElementById("order-tpl-name").textContent = `${tpl.title} (${tpl.category} • ${typeLabel}) — ${fullPrice}`;
+      const noteEl = document.getElementById("order-note");
+      noteEl.value = tpl.allowEdit === false
+        ? `Hi Admin, I would like to order "${tpl.title}" (${fullPrice}). Please let me know the next steps.`
+        : `Hi Admin, I would like to order "${tpl.title}" (${fullPrice}).`;
       orderModal.classList.add("open");
     }
 
@@ -4901,21 +5063,24 @@
 
     document.getElementById("order-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!selectedTemplate || !currentUser) return;
+      if (!selectedTemplate) return;
 
       if (!ownerTelegramUrl) {
         showToast("Owner has not set a Telegram link yet.", "error");
         return;
       }
 
-      const fullPrice = selectedTemplate.price || "Contact Owner";
-      const note = document.getElementById("order-note").value.trim();
+      const pricing = computeDiscountedPrice(selectedTemplate.price, selectedTemplate.discount);
+      const fullPrice = pricing.finalPrice || "Contact Owner";
+      const typeLabel = selectedTemplate.allowEdit === false ? "Order Only" : "Editable";
+      const note = document.getElementById("order-note").value.trim() || "Ready to order this template.";
+      const userGmail = currentUser && currentUser.email ? currentUser.email : "Guest (Not logged in)";
       const orderText =
         `Hello Owner, I would like to order a template.\n\n` +
         `📌 Template: ${selectedTemplate.title}\n` +
-        `🏷️ Category: ${selectedTemplate.category}\n` +
+        `🏷️ Category: ${selectedTemplate.category} (${typeLabel})\n` +
         `💰 Price: ${fullPrice}\n` +
-        `📧 Gmail: ${currentUser.email}\n` +
+        `📧 Gmail: ${userGmail}\n` +
         `📝 Note: ${note}`;
 
       const targetUrl = `${ownerTelegramUrl}?text=${encodeURIComponent(orderText)}`;
