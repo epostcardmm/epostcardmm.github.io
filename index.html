@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #e6f0fa;
@@ -2012,13 +2013,28 @@
     </div>
   </div>
 
+  <!-- VPN-free Google Sign-In Modal -->
+  <div id="gis-login-modal" class="modal-backdrop" style="z-index:96;">
+    <div class="modal-box" style="max-width:360px; text-align:center;">
+      <div class="modal-head">
+        <h3>Gmail Login</h3>
+        <button type="button" id="close-gis-login-x" class="btn-neu btn-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Continue with your Google account (VPN-free)</p>
+      <div id="gis-btn-container" style="display:flex; justify-content:center; margin-bottom:12px;"></div>
+      <button type="button" id="btn-gis-fallback-popup" class="btn-neu" style="width:100%; font-size:0.78rem;">Or use standard Firebase popup</button>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
   <!-- Firebase SDKs -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2032,6 +2048,9 @@
 
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
     const PUBLIC_BASE_URL = "https://epostcardmm.github.io";
+    // VPN-free Gmail Login: Paste your Google OAuth 2.0 Web Client ID from Firebase Console -> Authentication -> Sign-in method -> Google -> Web SDK configuration
+    const GOOGLE_CLIENT_ID = "433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -2927,12 +2946,53 @@
       return sel || "Other";
     }
 
-    // Standard Firebase Google Login
+    // VPN-free Google Identity Services (GIS) + Redirect/Popup Login
+    let gisInitialized = false;
+    function initGisLogin() {
+      if (gisInitialized || !GOOGLE_CLIENT_ID || !window.google || !window.google.accounts || !window.google.accounts.id) return false;
+      try {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: async (response) => {
+            if (!response || !response.credential) return;
+            try {
+              const cred = GoogleAuthProvider.credential(response.credential);
+              await signInWithCredential(auth, cred);
+              const gm = document.getElementById("gis-login-modal");
+              if (gm) gm.classList.remove("open");
+              showToast("Gmail Login successful!", "success");
+            } catch (err) {
+              showToast("Login Error: " + err.message, "error");
+            }
+          },
+          use_fedcm_for_prompt: true
+        });
+        gisInitialized = true;
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
     getRedirectResult(auth).catch((err) => {
       if (err && err.message) console.error("Redirect login error:", err.message);
     });
 
     const handleLogin = async () => {
+      if (GOOGLE_CLIENT_ID && initGisLogin()) {
+        try {
+          window.google.accounts.id.prompt((notification) => {
+            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+              openGisButtonModal();
+            }
+          });
+          return;
+        } catch (err) {}
+      }
+      await fallbackFirebaseLogin();
+    };
+
+    async function fallbackFirebaseLogin() {
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
@@ -2946,9 +3006,32 @@
             return;
           }
         }
-        showToast("Login Error: " + err.message, "error");
+        showToast("Login Error: " + err.message + (GOOGLE_CLIENT_ID ? "" : " (Tip: Add GOOGLE_CLIENT_ID in index.html for VPN-free login)"), "error");
       }
-    };
+    }
+    function openGisButtonModal() {
+      const gm = document.getElementById("gis-login-modal");
+      const container = document.getElementById("gis-btn-container");
+      if (!gm || !container || !window.google || !window.google.accounts || !window.google.accounts.id) {
+        fallbackFirebaseLogin();
+        return;
+      }
+      container.innerHTML = "";
+      window.google.accounts.id.renderButton(container, {
+        theme: "outline",
+        size: "large",
+        shape: "pill",
+        width: 280
+      });
+      gm.classList.add("open");
+    }
+    document.getElementById("close-gis-login-x").addEventListener("click", () => {
+      document.getElementById("gis-login-modal").classList.remove("open");
+    });
+    document.getElementById("btn-gis-fallback-popup").addEventListener("click", () => {
+      document.getElementById("gis-login-modal").classList.remove("open");
+      fallbackFirebaseLogin();
+    });
     btnLogin.addEventListener("click", handleLogin);
 
     const btnToggleOwnerMode = document.getElementById("btn-toggle-owner-mode");
