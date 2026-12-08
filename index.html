@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -1768,6 +1769,34 @@
         <input type="text" id="modal-generated-link-input" readonly />
         <button type="button" id="btn-modal-copy-link" class="btn-primary">Copy Link</button>
         <button type="button" id="btn-modal-open-link" class="btn-neu">Open</button>
+        <button type="button" id="btn-modal-qr-link" class="btn-neu">QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Generator Modal (3 Styles: Square, Heart, Blurred Photo) -->
+  <div id="qr-modal" class="modal-backdrop" style="z-index:93;">
+    <div class="modal-box" style="max-width:430px; text-align:center;">
+      <div class="modal-head">
+        <h3>QR Code Generator</h3>
+        <button type="button" id="close-qr-x" class="btn-neu btn-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="cat-pill active qr-style-btn" data-qrstyle="square">Square</button>
+        <button type="button" class="cat-pill qr-style-btn" data-qrstyle="heart">Heart</button>
+        <button type="button" class="cat-pill qr-style-btn" data-qrstyle="blur">Blur Photo</button>
+      </div>
+      <div id="qr-bg-controls" class="hidden" style="margin-bottom:12px;">
+        <input type="file" id="qr-bg-file" accept="image/*" style="display:none;" />
+        <button type="button" id="btn-qr-change-photo" class="btn-neu" style="width:100%;">Change Background Photo</button>
+      </div>
+      <div style="display:flex; justify-content:center; margin-bottom:14px;">
+        <canvas id="qr-canvas" width="600" height="720" style="width:100%; max-width:300px; height:auto; border-radius:18px; box-shadow:var(--neu-out-sm); background:#fff;"></canvas>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button type="button" id="btn-qr-download" class="btn-primary" style="flex:1;">Download QR PNG</button>
       </div>
     </div>
   </div>
@@ -2159,6 +2188,8 @@
     let editorModeContext = "upload";
     let editingSourceTemplate = null;
     let activeDraftId = null;
+    let editingPublishedSlug = null;
+    let editingPublishedApprovedMs = 0;
 
     const PANE_TITLES = {
       "tab-upload": "Template Upload",
@@ -2689,7 +2720,17 @@
       uploadEditorFrame.srcdoc = "";
       uploadEditorModal.classList.add("open");
 
-      if (mode === "card" && tpl) {
+      if (mode === "edit_published" && tpl) {
+        uploadEditorTitle.textContent = `Edit Published Card "${tpl.title}"`;
+        cardEditorMetaBar.classList.remove("hidden");
+        btnSaveDraft.classList.add("hidden");
+        document.getElementById("card-link-title").value = tpl.title;
+        btnApplyEditedHtml.textContent = "Save & Update Link";
+        const editorHtml = prepareHtmlForInlineEditor(tpl.rawHtmlContent || tpl.htmlContent);
+        requestAnimationFrame(() => { uploadEditorFrame.srcdoc = editorHtml; });
+      } else if (mode === "card" && tpl) {
+        editingPublishedSlug = null;
+        editingPublishedApprovedMs = 0;
         uploadEditorTitle.textContent = isOwnerUser
           ? `Edit "${tpl.title}" & Generate Link`
           : `Edit "${tpl.title}" & Request Link`;
@@ -2784,6 +2825,27 @@
           editedStatusPill.classList.remove("hidden");
           uploadEditorModal.classList.remove("open");
           showToast("HTML edits saved!", "success");
+          return;
+        }
+
+        if (editorModeContext === "edit_published" && editingPublishedSlug) {
+          if (!isOwnerUser && (!editingPublishedApprovedMs || (Date.now() - editingPublishedApprovedMs) > 3 * 60 * 60 * 1000)) {
+            showToast("Edit window (3 hours after approval) has expired.", "error");
+            return;
+          }
+          btnApplyEditedHtml.disabled = true;
+          btnApplyEditedHtml.textContent = "Updating...";
+          const titleVal = document.getElementById("card-link-title").value.trim() || (editingSourceTemplate && editingSourceTemplate.title) || "EPOSTCARDMM";
+          await saveDocWithChunks("templates", editingPublishedSlug, {
+            title: titleVal,
+            updatedAt: serverTimestamp()
+          }, finalHtml, "", true);
+          uploadEditorModal.classList.remove("open");
+          uploadEditorFrame.srcdoc = "";
+          editingPublishedSlug = null;
+          editingPublishedApprovedMs = 0;
+          showToast("Published link updated!", "success");
+          await Promise.all([loadTemplates(), loadMyLinkRequests()]);
           return;
         }
 
@@ -2973,6 +3035,203 @@
     document.getElementById("btn-modal-open-link").addEventListener("click", () => {
       if (modalGeneratedLinkInput.value) window.open(modalGeneratedLinkInput.value, "_blank");
     });
+    document.getElementById("btn-modal-qr-link").addEventListener("click", () => {
+      if (modalGeneratedLinkInput.value) openQrModal(modalGeneratedLinkInput.value, "EPOSTCARDMM");
+    });
+
+    // QR Code Generator Modal Logic
+    const qrModal = document.getElementById("qr-modal");
+    const qrCanvas = document.getElementById("qr-canvas");
+    const qrBgControls = document.getElementById("qr-bg-controls");
+    const qrBgFileInput = document.getElementById("qr-bg-file");
+    let activeQrUrl = "";
+    let activeQrTitle = "EPOSTCARDMM";
+    let activeQrStyle = "square";
+    let qrCustomBgImage = null;
+
+    document.getElementById("close-qr-x").addEventListener("click", () => qrModal.classList.remove("open"));
+    document.querySelectorAll(".qr-style-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeQrStyle = btn.dataset.qrstyle || "square";
+        document.querySelectorAll(".qr-style-btn").forEach((b) => b.classList.toggle("active", b.dataset.qrstyle === activeQrStyle));
+        qrBgControls.classList.toggle("hidden", activeQrStyle !== "blur");
+        renderQrCanvas();
+      });
+    });
+    document.getElementById("btn-qr-change-photo").addEventListener("click", () => qrBgFileInput.click());
+    qrBgFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          qrCustomBgImage = img;
+          activeQrStyle = "blur";
+          document.querySelectorAll(".qr-style-btn").forEach((b) => b.classList.toggle("active", b.dataset.qrstyle === "blur"));
+          qrBgControls.classList.remove("hidden");
+          renderQrCanvas();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("btn-qr-download").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = `epostcard-qr-${activeQrStyle}.png`;
+      a.href = qrCanvas.toDataURL("image/png");
+      a.click();
+    });
+
+    function openQrModal(url, title = "EPOSTCARDMM") {
+      activeQrUrl = url;
+      activeQrTitle = title || "EPOSTCARDMM";
+      qrBgControls.classList.toggle("hidden", activeQrStyle !== "blur");
+      qrModal.classList.add("open");
+      renderQrCanvas();
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawHeartPath(ctx, cx, cy, size) {
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(cx, cy + topCurveHeight);
+      ctx.bezierCurveTo(cx, cy, cx - size / 2, cy, cx - size / 2, cy + topCurveHeight);
+      ctx.bezierCurveTo(cx - size / 2, cy + (size + topCurveHeight) / 2, cx, cy + (size + topCurveHeight) / 1.15, cx, cy + size);
+      ctx.bezierCurveTo(cx, cy + (size + topCurveHeight) / 1.15, cx + size / 2, cy + (size + topCurveHeight) / 2, cx + size / 2, cy + topCurveHeight);
+      ctx.bezierCurveTo(cx + size / 2, cy, cx, cy, cx, cy + topCurveHeight);
+      ctx.closePath();
+    }
+
+    function drawQrMatrix(ctx, url, boxX, boxY, boxSize, darkColor = "#0f172a") {
+      if (typeof window.qrcode !== "function") return;
+      const qr = window.qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = boxSize / count;
+      ctx.fillStyle = darkColor;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor(boxX + c * cell),
+              Math.floor(boxY + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+    }
+
+    function renderQrCanvas() {
+      const ctx = qrCanvas.getContext("2d");
+      const W = qrCanvas.width;
+      const H = qrCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (activeQrStyle === "blur") {
+        if (qrCustomBgImage) {
+          const img = qrCustomBgImage;
+          const scale = Math.max(W / img.width, H / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          const dx = (W - dw) / 2;
+          const dy = (H - dh) / 2;
+          ctx.save();
+          ctx.filter = "blur(18px)";
+          ctx.drawImage(img, dx - 20, dy - 20, dw + 40, dh + 40);
+          ctx.restore();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, "#0ea5e9");
+          grad.addColorStop(1, "#6366f1");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+        // Center frosted white card
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.shadowColor = "rgba(15, 23, 42, 0.3)";
+        ctx.shadowBlur = 28;
+        drawRoundRect(ctx, 85, 110, 430, 460, 32);
+        ctx.fill();
+        ctx.restore();
+
+        drawQrMatrix(ctx, activeQrUrl, 125, 145, 350, "#0f172a");
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 22px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(activeQrTitle.slice(0, 26), W / 2, 540);
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.font = "700 18px Inter, sans-serif";
+        ctx.fillText("SCAN TO OPEN CARD", W / 2, 640);
+      } else if (activeQrStyle === "heart") {
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, "#ffe4e6");
+        bgGrad.addColorStop(1, "#fecdd3");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Large Heart Frame
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(225, 29, 72, 0.25)";
+        ctx.shadowBlur = 26;
+        drawHeartPath(ctx, W / 2, 55, 530);
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#fb7185";
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp QR inside heart center
+        drawQrMatrix(ctx, activeQrUrl, 170, 175, 260, "#be123c");
+        ctx.fillStyle = "#be123c";
+        ctx.font = "800 22px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(activeQrTitle.slice(0, 26), W / 2, 635);
+        ctx.fillStyle = "#e11d48";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.fillText("SCAN WITH LOVE", W / 2, 670);
+      } else {
+        // Square style
+        const sqGrad = ctx.createLinearGradient(0, 0, W, H);
+        sqGrad.addColorStop(0, "#e0f2fe");
+        sqGrad.addColorStop(1, "#dbeafe");
+        ctx.fillStyle = sqGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(37, 99, 235, 0.18)";
+        ctx.shadowBlur = 24;
+        drawRoundRect(ctx, 75, 85, 450, 490, 28);
+        ctx.fill();
+        ctx.restore();
+
+        drawQrMatrix(ctx, activeQrUrl, 115, 120, 370, "#0f172a");
+        ctx.fillStyle = "#0284c7";
+        ctx.font = "800 24px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(activeQrTitle.slice(0, 26), W / 2, 540);
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 17px Inter, sans-serif";
+        ctx.fillText("EPOSTCARDMM • SCAN TO VIEW", W / 2, 645);
+      }
+    }
 
     // Owner Panel Control (Left Vertical Sidebar)
     function setOwnerPanelOpen(open, tabId = null) {
@@ -4001,11 +4260,13 @@
             publicUrl,
             ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
             isPublishedLink: true,
+            approvedAt: serverTimestamp(),
             createdAt: serverTimestamp()
           }, reqHtml);
           await updateDoc(reqRef, {
             status: "approved",
             publicUrl,
+            approvedAt: serverTimestamp(),
             updatedAt: serverTimestamp()
           });
           showToast(`Approved "${req.title || targetSlug}"!`, "success");
@@ -4338,6 +4599,7 @@
             <input type="text" value="${escapeAttr(item.publicUrl)}" readonly />
             <button type="button" class="btn-primary btn-copy-item">Copy</button>
             <button type="button" class="btn-neu btn-open-item">Open</button>
+            <button type="button" class="btn-neu btn-qr-item">QR</button>
             <button type="button" class="btn-danger btn-icon btn-del-item" title="Delete">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             </button>
@@ -4345,6 +4607,7 @@
         `;
         el.querySelector(".btn-copy-item").addEventListener("click", () => copyText(item.publicUrl));
         el.querySelector(".btn-open-item").addEventListener("click", () => window.open(item.publicUrl, "_blank"));
+        el.querySelector(".btn-qr-item").addEventListener("click", () => openQrModal(item.publicUrl, item.title));
         el.querySelector(".btn-del-item").addEventListener("click", async () => {
           const ok = await askConfirm(`Delete link "${item.title}"?`);
           if (!ok) return;
@@ -4493,11 +4756,13 @@
                 publicUrl,
                 ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
                 isPublishedLink: true,
+                approvedAt: serverTimestamp(),
                 createdAt: serverTimestamp()
               }, reqHtml);
               await updateDoc(doc(db, "link_requests", req.id), {
                 status: "approved",
                 publicUrl,
+                approvedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
               });
               showToast("Approved! Link is now live.", "success");
@@ -4604,11 +4869,19 @@
       }
 
       myLinksListEl.innerHTML = "";
+      const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
       myLinkRequests.forEach((req) => {
         const status = req.status || "pending";
         const statusClass = status === "approved" ? "status-approved" : (status === "rejected" ? "status-rejected" : "status-pending");
         const statusText = status === "approved" ? "Approved" : (status === "rejected" ? "Rejected" : "Pending Approval");
-        const url = req.publicUrl || buildPublicUrl(req.slug || req.id);
+        const slug = req.slug || req.id;
+        const url = req.publicUrl || buildPublicUrl(slug);
+        const approvedTs = req.approvedAt || req.updatedAt || req.createdAt;
+        const approvedMs = approvedTs && approvedTs.toMillis ? approvedTs.toMillis() : 0;
+        const remainingMs = approvedMs ? (THREE_HOURS_MS - (Date.now() - approvedMs)) : 0;
+        const canEditLink = status === "approved" && (isOwnerUser || remainingMs > 0);
+        const remHrs = Math.max(0, Math.floor(remainingMs / 3600000));
+        const remMins = Math.max(0, Math.floor((remainingMs % 3600000) / 60000));
 
         const el = document.createElement("div");
         el.className = "answer-item";
@@ -4622,12 +4895,46 @@
               <input type="text" value="${escapeAttr(url)}" readonly />
               <button type="button" class="btn-primary btn-copy-my">Copy</button>
               <button type="button" class="btn-neu btn-open-my">Open</button>
+              <button type="button" class="btn-neu btn-qr-my">QR</button>
+              ${canEditLink
+                ? `<button type="button" class="btn-neu btn-edit-my">${isOwnerUser ? "Edit" : `Edit (${remHrs}h ${remMins}m left)`}</button>`
+                : `<span style="font-size:0.72rem; color:var(--text-muted);">Edit expired (3h limit)</span>`}
             </div>
           ` : ""}
         `;
         if (status === "approved") {
           el.querySelector(".btn-copy-my").addEventListener("click", () => copyText(url));
           el.querySelector(".btn-open-my").addEventListener("click", () => window.open(url, "_blank"));
+          el.querySelector(".btn-qr-my").addEventListener("click", () => openQrModal(url, req.title || "EPOSTCARDMM"));
+          const editBtn = el.querySelector(".btn-edit-my");
+          if (editBtn) {
+            editBtn.addEventListener("click", async () => {
+              editBtn.disabled = true;
+              try {
+                const tplSnap = await getDoc(doc(db, "templates", slug));
+                if (!tplSnap.exists()) {
+                  showToast("Published card not found.", "error");
+                  return;
+                }
+                const tplData = tplSnap.data();
+                const resolved = await resolveDocHtml("templates", slug, tplData);
+                const liveApprovedMs = tplData.approvedAt && tplData.approvedAt.toMillis ? tplData.approvedAt.toMillis() : approvedMs;
+                editingPublishedSlug = slug;
+                editingPublishedApprovedMs = liveApprovedMs;
+                myLinksModal.classList.remove("open");
+                openUploadEditor(resolved.htmlContent, "edit_published", {
+                  id: slug,
+                  title: tplData.title || req.title || "My Card",
+                  rawHtmlContent: resolved.htmlContent,
+                  htmlContent: resolved.htmlContent
+                });
+              } catch (err) {
+                showToast("Load Error: " + err.message, "error");
+              } finally {
+                editBtn.disabled = false;
+              }
+            });
+          }
         }
         myLinksListEl.appendChild(el);
       });
@@ -5047,8 +5354,7 @@
 
     function openOrderModal(tpl) {
       selectedTemplate = tpl;
-      const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
-      const fullPrice = pricing.finalPrice || "Contact Owner";
+      const fullPrice = formatPriceKs(tpl.price) || "Contact Owner";
       const typeLabel = tpl.allowEdit === false ? "Order Only" : "Editable";
       document.getElementById("order-tpl-name").textContent = `${tpl.title} (${tpl.category} • ${typeLabel}) — ${fullPrice}`;
       const noteEl = document.getElementById("order-note");
@@ -5070,8 +5376,7 @@
         return;
       }
 
-      const pricing = computeDiscountedPrice(selectedTemplate.price, selectedTemplate.discount);
-      const fullPrice = pricing.finalPrice || "Contact Owner";
+      const fullPrice = formatPriceKs(selectedTemplate.price) || "Contact Owner";
       const typeLabel = selectedTemplate.allowEdit === false ? "Order Only" : "Editable";
       const note = document.getElementById("order-note").value.trim() || "Ready to order this template.";
       const userGmail = currentUser && currentUser.email ? currentUser.email : "Guest (Not logged in)";
