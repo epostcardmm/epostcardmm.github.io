@@ -1,155 +1,135 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EpostcardMM — Interactive Digital Card</title>
-
-  <meta property="og:title" content="EpostcardMM — Interactive Digital Card" />
-  <meta property="og:description" content="ကိုယ်ပိုင် အမှတ်တရ Digital Card & Interactive Web Page လေးကို ဖွင့်ကြည့်လိုက်ပါ။" />
-  <meta property="og:image" content="https://epost.cards/preview-banner.png" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  
+  <title>EPOSTCARDMM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #e3f1fc;
-      color: #0f2942;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      background: linear-gradient(145deg, #ecf6fe, #dcedfb);
-      box-shadow: 8px 8px 18px #bdd6eb, -8px -8px 18px #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 26px;
-      padding: 34px 24px;
-      max-width: 440px;
+    html, body {
       width: 100%;
-      text-align: center;
+      height: 100%;
+      overflow: hidden;
+      background: #e6f0fa;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-
-    /* EPOSTCARD Wave Bouncing Loader Animation */
-    @keyframes epostcardWave {
-      0%, 60%, 100% {
-        transform: translateY(0) scale(1);
-        color: #0369a1;
-      }
-      30% {
-        transform: translateY(-14px) scale(1.08);
-        color: #0ea5e9;
-      }
+    #card-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+      background: #fff;
     }
-    .wave-row {
+    .state-screen {
+      width: 100%;
+      height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      margin-bottom: 20px;
+      padding: 24px;
+      text-align: center;
+      color: #0f172a;
+      gap: 14px;
     }
-    .wave-letter {
+    .wave-brand {
       display: inline-flex;
+      gap: 2px;
+      font-weight: 800;
+      font-size: 1.65rem;
+      letter-spacing: 0.06em;
+    }
+    .wave-brand span {
+      display: inline-block;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: waveFloat 1.4s ease-in-out infinite;
+    }
+    .wave-brand span:nth-child(1) { animation-delay: 0.00s; }
+    .wave-brand span:nth-child(2) { animation-delay: 0.07s; }
+    .wave-brand span:nth-child(3) { animation-delay: 0.14s; }
+    .wave-brand span:nth-child(4) { animation-delay: 0.21s; }
+    .wave-brand span:nth-child(5) { animation-delay: 0.28s; }
+    .wave-brand span:nth-child(6) { animation-delay: 0.35s; }
+    .wave-brand span:nth-child(7) { animation-delay: 0.42s; }
+    .wave-brand span:nth-child(8) { animation-delay: 0.49s; }
+    .wave-brand span:nth-child(9) { animation-delay: 0.56s; }
+    .wave-brand span:nth-child(10) { animation-delay: 0.63s; }
+    .wave-brand span:nth-child(11) { animation-delay: 0.70s; }
+    @keyframes waveFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .error-card {
+      background: #e6f0fa;
+      box-shadow: 8px 8px 18px rgba(163, 189, 218, 0.58), -8px -8px 18px rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 26px;
+      padding: 32px 26px;
+      max-width: 400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #eff7fe, #d8eaf9);
-      box-shadow: 4px 4px 9px #b8d2e8, -4px -4px 9px #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      font-weight: 800;
-      font-size: 15px;
-      color: #0369a1;
-      animation: epostcardWave 1.4s ease-in-out infinite;
+      gap: 14px;
     }
-    @media (max-width: 420px) {
-      .wave-row { gap: 4px; }
-      .wave-letter {
-        width: 27px;
-        height: 33px;
-        border-radius: 9px;
-        font-size: 13px;
-      }
-    }
-    .loading-subtext {
-      font-size: 13px;
+    .status-tag {
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+      font-size: 0.75rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
-      color: #0369a1;
-      text-transform: uppercase;
-    }
-
-    .icon {
-      font-size: 38px;
-      margin-bottom: 12px;
-      line-height: 1;
-    }
-    h1 {
-      font-size: 18px;
-      font-weight: 800;
-      color: #0f2942;
-      margin-bottom: 8px;
-      line-height: 1.4;
-    }
-    p {
-      font-size: 13.5px;
-      color: #4c6c8a;
-      line-height: 1.65;
-    }
-    .badge {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 6px 14px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
     }
-    .badge-pending { background: #fef3c7; color: #92400e; }
-    .badge-rejected { background: #fee2e2; color: #991b1b; }
-    .badge-error { background: #d9eaf9; color: #0369a1; }
-    .btn {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 11px 20px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #0ea5e9, #0284c7);
-      box-shadow: 4px 4px 11px #b2cde4, -3px -3px 9px #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
+    .btn-home {
+      margin-top: 6px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
       text-decoration: none;
-      font-size: 13px;
       font-weight: 700;
-      transition: transform 0.18s ease;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
     }
-    .btn:hover { transform: translateY(-1px); }
+    .muted {
+      color: #475569;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body>
-  <div id="status-card" class="card">
-    <div class="wave-row" aria-label="EPOSTCARD">
-      <span class="wave-letter" style="animation-delay: 0.00s;">E</span>
-      <span class="wave-letter" style="animation-delay: 0.08s;">P</span>
-      <span class="wave-letter" style="animation-delay: 0.16s;">O</span>
-      <span class="wave-letter" style="animation-delay: 0.24s;">S</span>
-      <span class="wave-letter" style="animation-delay: 0.32s;">T</span>
-      <span class="wave-letter" style="animation-delay: 0.40s;">C</span>
-      <span class="wave-letter" style="animation-delay: 0.48s;">A</span>
-      <span class="wave-letter" style="animation-delay: 0.56s;">R</span>
-      <span class="wave-letter" style="animation-delay: 0.64s;">D</span>
+  <div id="loading-screen" class="state-screen">
+    <div class="wave-brand" aria-label="EPOSTCARDMM">
+      <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
     </div>
-    <p class="loading-subtext">Loading please wait</p>
+    <p class="muted" style="font-weight:600;">Loading Please Wait...</p>
   </div>
 
+  <div id="error-screen" class="state-screen" style="display:none;">
+    <div class="error-card">
+      <div class="wave-brand" aria-label="EPOSTCARDMM">
+        <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+      </div>
+      <span class="status-tag">Pending Approval or Not Found</span>
+      <h2 style="font-size:1.25rem; font-weight:800;">Card Unavailable</h2>
+      <p class="muted" id="error-msg">This link is either waiting for Owner approval or does not exist.</p>
+      <a class="btn-home" href="/">Back to Store</a>
+    </div>
+  </div>
+
+  <iframe id="card-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"></iframe>
+
   <script type="module">
-    const FIREBASE_CONFIG = {
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, getDocs, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
       projectId: "epostcards-f6ee2",
@@ -158,207 +138,120 @@
       appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
     };
 
-    const statusCard = document.getElementById("status-card");
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-    function showStatus({ icon, title, message, badgeText = "", badgeClass = "", showHomeBtn = false }) {
-      statusCard.innerHTML = `
-        <div class="icon">${icon}</div>
-        <h1>${title}</h1>
-        <p>${message}</p>
-        ${badgeText ? `<div class="badge ${badgeClass}">${badgeText}</div>` : ""}
-        ${showHomeBtn ? `<div><a href="./" class="btn">ပင်မစာမျက်နှာသို့ ပြန်သွားမည်</a></div>` : ""}
-      `;
-    }
+    const loadingScreen = document.getElementById("loading-screen");
+    const errorScreen = document.getElementById("error-screen");
+    const errorMsg = document.getElementById("error-msg");
+    const cardFrame = document.getElementById("card-frame");
 
-    function renderPublishedHtml(htmlString) {
-      if (!htmlString || !htmlString.trim()) {
-        showStatus({
-          icon: "⚠️",
-          title: "Page အချက်အလက် မတွေ့ပါ",
-          message: "ဤ Link အတွက် HTML အချက်အလက် မရှိသေးပါ။",
-          badgeText: "Empty Content",
-          badgeClass: "badge-error",
-          showHomeBtn: true
-        });
-        return;
-      }
-      document.open();
-      document.write(htmlString);
-      document.close();
-    }
+    function extractSlugFromPath() {
+      const params = new URLSearchParams(window.location.search);
+      const querySlug = params.get("id") || params.get("slug");
+      if (querySlug) return decodeURIComponent(querySlug).trim();
 
-    async function loadFullHtml(db, fs, collectionName, docId, data) {
-      if (!data) return "";
-      if (data.html && data.html.trim()) return data.html;
-      if (!data.isChunked || !db || !fs) return "";
+      const segments = window.location.pathname
+        .split("/")
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-      try {
-        const chunksSnap = await fs.getDocs(fs.collection(db, collectionName, docId, "chunks"));
-        const htmlParts = [];
-        chunksSnap.forEach(d => {
-          const chunk = d.data();
-          if (chunk.type === "html" || d.id.startsWith("html_")) {
-            htmlParts.push({
-              index: Number(chunk.index ?? d.id.replace("html_", "")),
-              content: chunk.content || ""
-            });
-          }
-        });
-        htmlParts.sort((a, b) => a.index - b.index);
-        return htmlParts.map(p => p.content).join("");
-      } catch (err) {
-        console.warn("Error loading chunks:", err);
+      if (segments.length === 0) return "";
+      const last = segments[segments.length - 1];
+      if (last === "404.html" || last === "view.html" || last === "index.html") {
         return "";
       }
+      return decodeURIComponent(last);
     }
 
-    function resolveRouteParams() {
-      const params = new URLSearchParams(window.location.search);
-      let projectId = (params.get("id") || "").trim();
-      const demoId = (params.get("demo") || "").trim();
-      const isPreview = params.get("preview") === "1";
+    let loadedCardMeta = null;
 
-      // https://epost.cards/xxxxxxxx ပုံစံ Link အတိုမှ ID ကို တိုက်ရိုက်ဖတ်ယူရန်
-      if (!projectId && !demoId) {
-        const pathParts = window.location.pathname.split("/").filter(Boolean);
-        const lastSegment = decodeURIComponent(pathParts[pathParts.length - 1] || "").trim();
-        const ignoredNames = ["view.html", "view", "index.html", "index", "404.html", "z.html"];
-        if (lastSegment && !ignoredNames.includes(lastSegment.toLowerCase())) {
-          projectId = lastSegment;
-        }
-      }
-
-      return { projectId, demoId, isPreview };
-    }
-
-    function getLocalFallbackProject(projectId) {
-      try {
-        const list = JSON.parse(localStorage.getItem("ts_requests") || "[]");
-        return Array.isArray(list) ? list.find(item => item && item.id === projectId) || null : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function getLocalFallbackTemplate(demoId) {
-      try {
-        const list = JSON.parse(localStorage.getItem("ts_templates") || "[]");
-        return Array.isArray(list) ? list.find(item => item && item.id === demoId) || null : null;
-      } catch {
-        return null;
-      }
-    }
-
-    async function init() {
-      const { projectId, demoId, isPreview } = resolveRouteParams();
-
-      if (!projectId && !demoId) {
-        showStatus({
-          icon: "🔗",
-          title: "Link မပြည့်စုံပါ",
-          message: "ဖွင့်လိုသော Page Link ကို မှန်ကန်စွာ ထည့်သွင်းဖွင့်လှစ်ပေးပါ။",
-          badgeText: "Invalid URL",
-          badgeClass: "badge-error",
-          showHomeBtn: true
-        });
+    async function loadCard() {
+      const slug = extractSlugFromPath();
+      if (!slug) {
+        loadingScreen.style.display = "none";
+        errorScreen.style.display = "flex";
         return;
       }
 
-      let db = null;
-      let fs = null;
-
       try {
-        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-        const { getFirestore, doc, getDoc, collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-        const app = initializeApp(FIREBASE_CONFIG);
-        db = getFirestore(app);
-        fs = { doc, getDoc, collection, getDocs };
-      } catch (err) {
-        console.warn("Firebase connection failed, trying local fallback:", err);
-      }
-
-      // 1. Demo Mode (?demo=tpl_xxx)
-      if (demoId) {
-        let tplData = null;
-        if (db && fs) {
-          try {
-            const snap = await fs.getDoc(fs.doc(db, "templates", demoId));
-            if (snap.exists()) tplData = snap.data();
-          } catch (err) {
-            console.warn("Error loading demo template:", err);
-          }
-        }
-        if (!tplData) tplData = getLocalFallbackTemplate(demoId);
-
-        if (!tplData) {
-          showStatus({
-            icon: "📂",
-            title: "Demo Template ရှာမတွေ့ပါ",
-            message: "ဤ Template ကို ဖျက်လိုက်ပြီး ဖြစ်နိုင်ပါသည်။",
-            badgeText: "Not Found",
-            badgeClass: "badge-error",
-            showHomeBtn: true
-          });
+        const snap = await getDoc(doc(db, "templates", slug));
+        if (!snap.exists()) {
+          loadingScreen.style.display = "none";
+          errorScreen.style.display = "flex";
           return;
         }
 
-        const fullHtml = await loadFullHtml(db, fs, "templates", demoId, tplData);
-        renderPublishedHtml(fullHtml);
-        return;
-      }
+        const data = snap.data();
+        loadedCardMeta = {
+          slug,
+          title: data.title || "EPOSTCARDMM",
+          ownerEmail: (data.ownerEmail || "kyikhantkyaw167298@gmail.com").toLowerCase()
+        };
 
-      // 2. User Project Mode (/xxxxxxxx or ?id=xxxxxxxx)
-      let projectData = null;
-      if (db && fs) {
-        try {
-          const snap = await fs.getDoc(fs.doc(db, "user_projects", projectId));
-          if (snap.exists()) projectData = snap.data();
-        } catch (err) {
-          console.warn("Error loading project:", err);
+        document.title = loadedCardMeta.title;
+        let fullHtml = data.htmlContent || "";
+        if (data.isChunked) {
+          const chunkSnap = await getDocs(collection(db, "templates", slug, "chunks"));
+          const parts = [];
+          chunkSnap.forEach((c) => {
+            const cd = c.data();
+            if (!cd.part || cd.part === "html") parts.push(cd);
+          });
+          parts.sort((a, b) => (a.index || 0) - (b.index || 0));
+          fullHtml = parts.map((p) => p.data || "").join("");
         }
+        cardFrame.srcdoc = fullHtml;
+        loadingScreen.style.display = "none";
+        cardFrame.style.display = "block";
+      } catch (err) {
+        loadingScreen.style.display = "none";
+        errorMsg.textContent = "Error: " + err.message;
+        errorScreen.style.display = "flex";
       }
-      if (!projectData) projectData = getLocalFallbackProject(projectId);
-
-      if (!projectData) {
-        showStatus({
-          icon: "🔍",
-          title: "Link ရှာမတွေ့ပါ",
-          message: "ဤ Link သည် မရှိတော့ပါ (သို့မဟုတ်) လိပ်စာ မှားယွင်းနေပါသည်။",
-          badgeText: "404 Not Found",
-          badgeClass: "badge-error",
-          showHomeBtn: true
-        });
-        return;
-      }
-
-      if (projectData.status === "approved" || isPreview) {
-        const fullHtml = await loadFullHtml(db, fs, "user_projects", projectId, projectData);
-        renderPublishedHtml(fullHtml);
-        return;
-      }
-
-      if (projectData.status === "rejected") {
-        showStatus({
-          icon: "❌",
-          title: "Link ကို ပယ်ဖျက်ထားပါသည်",
-          message: "ငွေပေးချေမှု အတည်မပြုနိုင်သဖြင့် Admin မှ ဤ Link ကို ပိတ်ထားပါသည်။",
-          badgeText: "Rejected",
-          badgeClass: "badge-rejected",
-          showHomeBtn: true
-        });
-        return;
-      }
-
-      showStatus({
-        icon: "⏳",
-        title: "Admin မှ စစ်ဆေးနေဆဲ ဖြစ်ပါသည်",
-        message: "ငွေလွှဲပြေစာကို Admin မှ စစ်ဆေးပြီး Approved ပေးလိုက်သည်နှင့် ဤ Link အလိုအလျောက် ပွင့်လာပါမည်။",
-        badgeText: "Pending Approval",
-        badgeClass: "badge-pending"
-      });
     }
 
-    init();
+    let answerSubmitted = false;
+    const submittedStepKeys = new Set();
+    window.addEventListener("message", async (event) => {
+      const msg = event.data;
+      if (!msg || msg.type !== "CRUSH_ANSWER" || !loadedCardMeta) return;
+
+      const isMulti = !!msg.allowMultiple || !!msg.step;
+      const stepKey = msg.sessionId || msg.step || "";
+
+      if (isMulti) {
+        if (stepKey && submittedStepKeys.has(stepKey)) return;
+        if (stepKey) submittedStepKeys.add(stepKey);
+      } else {
+        if (answerSubmitted) return;
+        answerSubmitted = true;
+      }
+
+      try {
+        const clicksText = msg.clickCounts
+          ? Object.entries(msg.clickCounts).map(([k, v]) => `${k}: ${v}`).join(", ")
+          : "";
+        const fullAnswer = clicksText
+          ? `${msg.answer}\n(Clicks: ${clicksText})`
+          : String(msg.answer || "Answered");
+
+        await addDoc(collection(db, "crush_answers"), {
+          ownerEmail: loadedCardMeta.ownerEmail,
+          cardSlug: loadedCardMeta.slug,
+          cardTitle: msg.cardTitle || loadedCardMeta.title,
+          answer: fullAnswer,
+          senderName: msg.senderName || "",
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Failed to save crush answer:", err);
+        if (isMulti && stepKey) submittedStepKeys.delete(stepKey);
+        else answerSubmitted = false;
+      }
+    });
+
+    loadCard();
   </script>
 </body>
 </html>
