@@ -1788,12 +1788,13 @@
         <button type="button" class="cat-pill qr-style-btn" data-qrstyle="heart">Heart</button>
         <button type="button" class="cat-pill qr-style-btn" data-qrstyle="blur">Blur Photo</button>
       </div>
-      <div id="qr-bg-controls" class="hidden" style="margin-bottom:12px;">
+      <div id="qr-bg-controls" style="display:flex; gap:8px; margin-bottom:12px;">
         <input type="file" id="qr-bg-file" accept="image/*" style="display:none;" />
-        <button type="button" id="btn-qr-change-photo" class="btn-neu" style="width:100%;">Change Background Photo</button>
+        <button type="button" id="btn-qr-change-photo" class="btn-neu" style="flex:1;">Blur Background Photo</button>
+        <button type="button" id="btn-qr-clear-photo" class="btn-neu hidden" style="padding:9px 12px;">Clear</button>
       </div>
       <div style="display:flex; justify-content:center; margin-bottom:14px;">
-        <canvas id="qr-canvas" width="600" height="720" style="width:100%; max-width:300px; height:auto; border-radius:18px; box-shadow:var(--neu-out-sm); background:#fff;"></canvas>
+        <canvas id="qr-canvas" width="1200" height="1440" style="width:100%; max-width:300px; height:auto; border-radius:18px; box-shadow:var(--neu-out-sm); background:#fff;"></canvas>
       </div>
       <div style="display:flex; gap:8px; justify-content:center;">
         <button type="button" id="btn-qr-download" class="btn-primary" style="flex:1;">Download QR PNG</button>
@@ -3044,6 +3045,7 @@
     const qrCanvas = document.getElementById("qr-canvas");
     const qrBgControls = document.getElementById("qr-bg-controls");
     const qrBgFileInput = document.getElementById("qr-bg-file");
+    const btnQrClearPhoto = document.getElementById("btn-qr-clear-photo");
     let activeQrUrl = "";
     let activeQrTitle = "EPOSTCARDMM";
     let activeQrStyle = "square";
@@ -3054,11 +3056,16 @@
       btn.addEventListener("click", () => {
         activeQrStyle = btn.dataset.qrstyle || "square";
         document.querySelectorAll(".qr-style-btn").forEach((b) => b.classList.toggle("active", b.dataset.qrstyle === activeQrStyle));
-        qrBgControls.classList.toggle("hidden", activeQrStyle !== "blur");
         renderQrCanvas();
       });
     });
     document.getElementById("btn-qr-change-photo").addEventListener("click", () => qrBgFileInput.click());
+    btnQrClearPhoto.addEventListener("click", () => {
+      qrCustomBgImage = null;
+      qrBgFileInput.value = "";
+      btnQrClearPhoto.classList.add("hidden");
+      renderQrCanvas();
+    });
     qrBgFileInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -3067,9 +3074,7 @@
         const img = new Image();
         img.onload = () => {
           qrCustomBgImage = img;
-          activeQrStyle = "blur";
-          document.querySelectorAll(".qr-style-btn").forEach((b) => b.classList.toggle("active", b.dataset.qrstyle === "blur"));
-          qrBgControls.classList.remove("hidden");
+          btnQrClearPhoto.classList.remove("hidden");
           renderQrCanvas();
         };
         img.src = reader.result;
@@ -3086,7 +3091,6 @@
     function openQrModal(url, title = "EPOSTCARDMM") {
       activeQrUrl = url;
       activeQrTitle = title || "EPOSTCARDMM";
-      qrBgControls.classList.toggle("hidden", activeQrStyle !== "blur");
       qrModal.classList.add("open");
       renderQrCanvas();
     }
@@ -3101,37 +3105,136 @@
       ctx.closePath();
     }
 
-    function drawHeartPath(ctx, cx, cy, size) {
-      ctx.beginPath();
-      const topCurveHeight = size * 0.3;
-      ctx.moveTo(cx, cy + topCurveHeight);
-      ctx.bezierCurveTo(cx, cy, cx - size / 2, cy, cx - size / 2, cy + topCurveHeight);
-      ctx.bezierCurveTo(cx - size / 2, cy + (size + topCurveHeight) / 2, cx, cy + (size + topCurveHeight) / 1.15, cx, cy + size);
-      ctx.bezierCurveTo(cx, cy + (size + topCurveHeight) / 1.15, cx + size / 2, cy + (size + topCurveHeight) / 2, cx + size / 2, cy + topCurveHeight);
-      ctx.bezierCurveTo(cx + size / 2, cy, cx, cy, cx, cy + topCurveHeight);
-      ctx.closePath();
+    function drawBlurredBg(ctx, W, H, defaultStops) {
+      if (qrCustomBgImage) {
+        const img = qrCustomBgImage;
+        const scale = Math.max(W / img.width, H / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        const dx = (W - dw) / 2;
+        const dy = (H - dh) / 2;
+        ctx.save();
+        ctx.filter = "blur(34px)";
+        ctx.drawImage(img, dx - 50, dy - 50, dw + 100, dh + 100);
+        ctx.restore();
+        ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, defaultStops[0]);
+        grad.addColorStop(1, defaultStops[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
     }
 
-    function drawQrMatrix(ctx, url, boxX, boxY, boxSize, darkColor = "#0f172a") {
+    function drawQrMatrix(ctx, url, centerX, boxY, maxBoxSize, darkColor = "#0f172a") {
+      if (typeof window.qrcode !== "function") return 0;
+      const qr = window.qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = Math.floor(maxBoxSize / count);
+      const actualSize = cell * count;
+      const startX = Math.round(centerX - actualSize / 2);
+      const startY = Math.round(boxY + (maxBoxSize - actualSize) / 2);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = darkColor;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
+          }
+        }
+      }
+      ctx.restore();
+      return actualSize;
+    }
+
+    // Draws rotated -45deg Heart QR just like the reference image:
+    // Center rotated square = real scannable QR; Top-left & Top-right semicircle lobes = clipped QR-pattern modules
+    function drawRotatedHeartQr(ctx, url, cx, cy, S, color = "#e11d48") {
       if (typeof window.qrcode !== "function") return;
       const qr = window.qrcode(0, "M");
       qr.addData(url);
       qr.make();
       const count = qr.getModuleCount();
-      const cell = boxSize / count;
-      ctx.fillStyle = darkColor;
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (qr.isDark(r, c)) {
+
+      // Leave a 1-module quiet margin around the real QR inside the S x S diamond
+      const cell = S / (count + 2);
+      const qrSize = cell * count;
+      const halfS = S / 2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 4);
+      ctx.imageSmoothingEnabled = false;
+
+      // 1. Draw subtle outer white heart backing so it pops cleanly on any blur background
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+      ctx.shadowBlur = 36;
+      const pad = cell * 1.4;
+      const bS = S + pad * 2;
+      const bHalf = bS / 2;
+      ctx.beginPath();
+      ctx.moveTo(-bHalf, bHalf);
+      ctx.lineTo(-bHalf, -bHalf);
+      ctx.arc(0, -bHalf, bHalf, Math.PI, 0, false);
+      ctx.arc(bHalf, 0, bHalf, -Math.PI / 2, Math.PI / 2, false);
+      ctx.lineTo(-bHalf, bHalf);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Draw decorative QR-style modules clipped to the 2 semicircle lobes (top & right in rotated space)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -halfS, halfS, Math.PI, 0, false);
+      ctx.arc(halfS, 0, halfS, -Math.PI / 2, Math.PI / 2, false);
+      ctx.lineTo(halfS, -halfS);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.fillStyle = color;
+      // Deterministic pseudo-random pattern aligned to the exact QR module grid
+      for (let r = -Math.ceil(halfS / cell) - 1; r <= count + Math.ceil(halfS / cell) + 1; r++) {
+        for (let c = -Math.ceil(halfS / cell) - 1; c <= count + Math.ceil(halfS / cell) + 1; c++) {
+          // Keep outside the real QR square (with quiet gap)
+          if (r >= -1 && r <= count && c >= -1 && c <= count) continue;
+          const seed = Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453);
+          if ((seed - Math.floor(seed)) > 0.45) {
             ctx.fillRect(
-              Math.floor(boxX + c * cell),
-              Math.floor(boxY + r * cell),
+              Math.round(-qrSize / 2 + c * cell),
+              Math.round(-qrSize / 2 + r * cell),
               Math.ceil(cell),
               Math.ceil(cell)
             );
           }
         }
       }
+      ctx.restore();
+
+      // 3. Draw the actual scannable QR code in the rotated square center
+      ctx.fillStyle = color;
+      const start = -qrSize / 2;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.round(start + c * cell),
+              Math.round(start + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+
+      ctx.restore();
     }
 
     function renderQrCanvas() {
@@ -3139,1488 +3242,70 @@
       const W = qrCanvas.width;
       const H = qrCanvas.height;
       ctx.clearRect(0, 0, W, H);
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
 
       if (activeQrStyle === "blur") {
-        if (qrCustomBgImage) {
-          const img = qrCustomBgImage;
-          const scale = Math.max(W / img.width, H / img.height);
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          const dx = (W - dw) / 2;
-          const dy = (H - dh) / 2;
-          ctx.save();
-          ctx.filter = "blur(18px)";
-          ctx.drawImage(img, dx - 20, dy - 20, dw + 40, dh + 40);
-          ctx.restore();
-          ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
-          ctx.fillRect(0, 0, W, H);
-        } else {
-          const grad = ctx.createLinearGradient(0, 0, W, H);
-          grad.addColorStop(0, "#0ea5e9");
-          grad.addColorStop(1, "#6366f1");
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, W, H);
-        }
-        // Center frosted white card
+        drawBlurredBg(ctx, W, H, ["#0ea5e9", "#6366f1"]);
+
         ctx.save();
         ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-        ctx.shadowColor = "rgba(15, 23, 42, 0.3)";
-        ctx.shadowBlur = 28;
-        drawRoundRect(ctx, 85, 110, 430, 460, 32);
+        ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
+        ctx.shadowBlur = 48;
+        drawRoundRect(ctx, 140, 170, 920, 990, 56);
         ctx.fill();
         ctx.restore();
 
-        drawQrMatrix(ctx, activeQrUrl, 125, 145, 350, "#0f172a");
+        drawQrMatrix(ctx, activeQrUrl, W / 2, 235, 720, "#0f172a");
+
         ctx.fillStyle = "#0f172a";
-        ctx.font = "800 22px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(activeQrTitle.slice(0, 26), W / 2, 540);
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.font = "700 18px Inter, sans-serif";
-        ctx.fillText("SCAN TO OPEN CARD", W / 2, 640);
+        ctx.font = "800 44px Inter, sans-serif";
+        ctx.fillText(activeQrTitle, W / 2, 1065, 820);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.font = "700 34px Inter, sans-serif";
+        ctx.fillText("SCAN TO OPEN CARD", W / 2, 1295, 900);
       } else if (activeQrStyle === "heart") {
-        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, "#ffe4e6");
-        bgGrad.addColorStop(1, "#fecdd3");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, W, H);
+        drawBlurredBg(ctx, W, H, ["#fff1f2", "#ffe4e6"]);
 
-        // Large Heart Frame
-        ctx.save();
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(225, 29, 72, 0.25)";
-        ctx.shadowBlur = 26;
-        drawHeartPath(ctx, W / 2, 55, 530);
-        ctx.fill();
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = "#fb7185";
-        ctx.stroke();
-        ctx.restore();
+        drawRotatedHeartQr(ctx, activeQrUrl, W / 2, 620, 560, "#e11d48");
 
-        // Crisp QR inside heart center
-        drawQrMatrix(ctx, activeQrUrl, 170, 175, 260, "#be123c");
-        ctx.fillStyle = "#be123c";
-        ctx.font = "800 22px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(activeQrTitle.slice(0, 26), W / 2, 635);
-        ctx.fillStyle = "#e11d48";
-        ctx.font = "700 16px Inter, sans-serif";
-        ctx.fillText("SCAN WITH LOVE", W / 2, 670);
+        ctx.fillStyle = qrCustomBgImage ? "#ffffff" : "#be123c";
+        ctx.font = "800 46px Inter, sans-serif";
+        if (qrCustomBgImage) {
+          ctx.save();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.45)";
+          ctx.shadowBlur = 12;
+          ctx.fillText(activeQrTitle, W / 2, 1215, 1000);
+          ctx.restore();
+        } else {
+          ctx.fillText(activeQrTitle, W / 2, 1215, 1000);
+        }
+
+        ctx.fillStyle = qrCustomBgImage ? "rgba(255,255,255,0.92)" : "#e11d48";
+        ctx.font = "700 32px Inter, sans-serif";
+        ctx.fillText("SCAN WITH LOVE", W / 2, 1295, 900);
       } else {
-        // Square style
-        const sqGrad = ctx.createLinearGradient(0, 0, W, H);
-        sqGrad.addColorStop(0, "#e0f2fe");
-        sqGrad.addColorStop(1, "#dbeafe");
-        ctx.fillStyle = sqGrad;
-        ctx.fillRect(0, 0, W, H);
+        drawBlurredBg(ctx, W, H, ["#e0f2fe", "#dbeafe"]);
 
         ctx.save();
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
         ctx.shadowColor = "rgba(37, 99, 235, 0.18)";
-        ctx.shadowBlur = 24;
-        drawRoundRect(ctx, 75, 85, 450, 490, 28);
+        ctx.shadowBlur = 44;
+        drawRoundRect(ctx, 130, 150, 940, 1010, 56);
         ctx.fill();
         ctx.restore();
 
-        drawQrMatrix(ctx, activeQrUrl, 115, 120, 370, "#0f172a");
+        drawQrMatrix(ctx, activeQrUrl, W / 2, 215, 740, "#0f172a");
+
         ctx.fillStyle = "#0284c7";
-        ctx.font = "800 24px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(activeQrTitle.slice(0, 26), W / 2, 540);
-        ctx.fillStyle = "#475569";
-        ctx.font = "700 17px Inter, sans-serif";
-        ctx.fillText("EPOSTCARDMM • SCAN TO VIEW", W / 2, 645);
+        ctx.font = "800 46px Inter, sans-serif";
+        ctx.fillText(activeQrTitle, W / 2, 1065, 840);
+
+        ctx.fillStyle = qrCustomBgImage ? "rgba(255,255,255,0.95)" : "#475569";
+        ctx.font = "700 34px Inter, sans-serif";
+        ctx.fillText("EPOSTCARDMM • SCAN TO VIEW", W / 2, 1295, 950);
       }
-    }
-
-    // Owner Panel Control (Left Vertical Sidebar)
-    function setOwnerPanelOpen(open, tabId = null) {
-      ownerPanelWrap.classList.toggle("open", open);
-      if (open) {
-        catalogSection.classList.add("hidden");
-        profileSection.classList.add("hidden");
-        if (tabId) switchOwnerTab(tabId);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        if (userViewMode === "profile" && currentUser) {
-          profileSection.classList.remove("hidden");
-          catalogSection.classList.add("hidden");
-        } else {
-          profileSection.classList.add("hidden");
-          catalogSection.classList.remove("hidden");
-        }
-        [dynTogglePanel, dynApprovalsBtn, dynLinksBtn, dynPaymentBtn, dynUsersBtn, dynNotifyBtn, dynBrandingBtn, dynTelegramBtn].forEach((b) => {
-          b.classList.remove("active");
-        });
-      }
-    }
-
-    function switchOwnerTab(tabId) {
-      document.querySelectorAll(".owner-tab-pane").forEach((pane) => {
-        pane.classList.toggle("active", pane.id === tabId);
-      });
-      ownerPanelActiveTitle.textContent = PANE_TITLES[tabId] || "Owner Panel";
-      dynTogglePanel.classList.toggle("active", tabId === "tab-upload");
-      dynApprovalsBtn.classList.toggle("active", tabId === "tab-approvals");
-      dynLinksBtn.classList.toggle("active", tabId === "tab-links");
-      dynPaymentBtn.classList.toggle("active", tabId === "tab-payment");
-      dynUsersBtn.classList.toggle("active", tabId === "tab-users");
-      dynNotifyBtn.classList.toggle("active", tabId === "tab-notify");
-      dynBrandingBtn.classList.toggle("active", tabId === "tab-branding");
-      dynTelegramBtn.classList.toggle("active", tabId === "tab-telegram");
-    }
-
-    dynTogglePanel.addEventListener("click", () => {
-      const willOpen = !ownerPanelWrap.classList.contains("open");
-      setOwnerPanelOpen(willOpen, willOpen ? "tab-upload" : null);
-    });
-    document.getElementById("btn-hide-owner").addEventListener("click", () => setOwnerPanelOpen(false));
-    document.getElementById("dyn-upload-plus").addEventListener("click", () => setOwnerPanelOpen(true, "tab-upload"));
-    dynApprovalsBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-approvals"));
-    dynLinksBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-links"));
-    dynPaymentBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-payment"));
-    dynUsersBtn.addEventListener("click", () => { setOwnerPanelOpen(true, "tab-users"); loadRegisteredUsers(); });
-    dynNotifyBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-notify"));
-    dynBrandingBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-branding"));
-    dynTelegramBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-telegram"));
-
-    // Approve Filter Sub-tabs
-    document.querySelectorAll(".approve-filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeApproveFilter = btn.dataset.status;
-        document.querySelectorAll(".approve-filter-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.status === activeApproveFilter);
-        });
-        renderApprovalsList();
-      });
-    });
-
-    // Custom Category Toggle
-    function bindCategorySelect(selectId, wrapId) {
-      const sel = document.getElementById(selectId);
-      const wrap = document.getElementById(wrapId);
-      sel.addEventListener("change", () => {
-        wrap.classList.toggle("hidden", sel.value !== "__custom__");
-      });
-    }
-    bindCategorySelect("tpl-category-select", "tpl-category-custom-wrap");
-    bindCategorySelect("edit-tpl-category-select", "edit-tpl-category-custom-wrap");
-
-    function resolveCategoryValue(selectId, customInputId) {
-      const sel = document.getElementById(selectId).value;
-      if (sel === "__custom__") {
-        const customVal = document.getElementById(customInputId).value.trim();
-        return customVal || "Other";
-      }
-      return sel || "Other";
-    }
-
-    // Smooth 1-click VPN-free Google Login (GIS OAuth2) + Firebase fallback
-    let googleTokenClient = null;
-    function getGoogleTokenClient() {
-      if (googleTokenClient) return googleTokenClient;
-      if (!GOOGLE_CLIENT_ID || !window.google || !window.google.accounts || !window.google.accounts.oauth2) return null;
-      googleTokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: "openid email profile",
-        callback: async (response) => {
-          if (!response || response.error) {
-            if (response && response.error && response.error !== "popup_closed_by_user" && response.error !== "access_denied") {
-              showToast("Login Error: " + response.error, "error");
-            }
-            return;
-          }
-          if (!response.access_token) return;
-          try {
-            const cred = GoogleAuthProvider.credential(null, response.access_token);
-            await signInWithCredential(auth, cred);
-            showToast("Gmail Login successful!", "success");
-          } catch (err) {
-            showToast("Login Error: " + err.message, "error");
-          }
-        }
-      });
-      return googleTokenClient;
-    }
-
-    getRedirectResult(auth).catch((err) => {
-      if (err && err.message) console.error("Redirect login error:", err.message);
-    });
-
-    const handleLogin = async () => {
-      const client = getGoogleTokenClient();
-      if (client) {
-        try {
-          client.requestAccessToken({ prompt: "select_account" });
-          return;
-        } catch (err) {}
-      }
-      await fallbackFirebaseLogin();
-    };
-
-    async function fallbackFirebaseLogin() {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        const code = err && err.code ? err.code : "";
-        if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request" || code === "auth/operation-not-supported-in-this-environment") {
-          try {
-            await signInWithRedirect(auth, provider);
-            return;
-          } catch (redirErr) {
-            showToast("Login Error: " + redirErr.message, "error");
-            return;
-          }
-        }
-        showToast("Login Error: " + err.message, "error");
-      }
-    }
-    btnLogin.addEventListener("click", handleLogin);
-
-    const btnToggleOwnerMode = document.getElementById("btn-toggle-owner-mode");
-    const toggleOwnerModeLabel = document.getElementById("toggle-owner-mode-label");
-    const pfBtnToggleOwnerMode = document.getElementById("pf-btn-toggle-owner-mode");
-    const pfToggleOwnerLabel = document.getElementById("pf-toggle-owner-label");
-
-    function applyOwnerModeUI() {
-      isOwnerUser = isActualOwner && !ownerViewAsUser;
-      ownerLeftDock.classList.toggle("hidden", !isOwnerUser);
-      ownerBadge.classList.toggle("hidden", !isOwnerUser);
-      btnToggleOwnerMode.classList.toggle("hidden", !isActualOwner);
-      pfBtnToggleOwnerMode.classList.toggle("hidden", !isActualOwner);
-
-      if (isActualOwner) {
-        toggleOwnerModeLabel.textContent = isOwnerUser ? "User Mode" : "Owner Mode";
-        pfToggleOwnerLabel.textContent = isOwnerUser ? "Switch to User Mode" : "Switch to Owner Mode";
-      }
-      if (!isOwnerUser) {
-        setOwnerPanelOpen(false);
-      }
-      renderTemplateGrid();
-      updateProfileBadgeCount();
-    }
-
-    async function toggleOwnerViewMode() {
-      if (!isActualOwner) return;
-      ownerViewAsUser = !ownerViewAsUser;
-      applyOwnerModeUI();
-      showToast(ownerViewAsUser ? "Switched to User Mode" : "Switched to Owner Mode", "info");
-      if (isOwnerUser) {
-        await Promise.all([loadAllLinkRequests(), loadRegisteredUsers()]);
-      }
-    }
-
-    btnToggleOwnerMode.addEventListener("click", toggleOwnerViewMode);
-    pfBtnToggleOwnerMode.addEventListener("click", toggleOwnerViewMode);
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      isActualOwner = !!(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
-      if (!isActualOwner) ownerViewAsUser = false;
-      isOwnerUser = isActualOwner && !ownerViewAsUser;
-
-      const headerAvatarEl = document.getElementById("header-user-avatar");
-      if (user) {
-        btnLogin.classList.add("hidden");
-        userEmailEl.textContent = user.email;
-        headerAvatarEl.classList.remove("hidden");
-        renderUserAvatarEl(headerAvatarEl, user);
-        applyOwnerModeUI();
-        updateProfileCardHeader();
-
-        if (pendingActionAfterLogin) {
-          const act = pendingActionAfterLogin;
-          pendingActionAfterLogin = null;
-          if (act.type === "order") openOrderModal(act.tpl);
-          if (act.type === "edit") openUploadEditor(act.tpl.rawHtmlContent, "card", act.tpl);
-          if (act.type === "profile") setUserViewMode("profile");
-        }
-      } else {
-        btnLogin.classList.remove("hidden");
-        isActualOwner = false;
-        ownerViewAsUser = false;
-        isOwnerUser = false;
-        ownerLeftDock.classList.add("hidden");
-        setOwnerPanelOpen(false);
-        ownerBadge.classList.add("hidden");
-        btnToggleOwnerMode.classList.add("hidden");
-        pfBtnToggleOwnerMode.classList.add("hidden");
-        headerAvatarEl.classList.add("hidden");
-        renderUserAvatarEl(headerAvatarEl, null);
-        userEmailEl.textContent = "";
-        myMessageIds = [];
-        udynProfileBadge.classList.add("hidden");
-        if (userViewMode === "profile") setUserViewMode("template");
-      }
-
-      await Promise.all([
-        loadBranding(isOwnerUser),
-        loadTelegramLink(isOwnerUser),
-        loadPaymentSettings(isOwnerUser),
-        loadTemplates(),
-        user ? loadCrushAnswers() : Promise.resolve(),
-        user ? loadMyLinkRequests() : Promise.resolve(),
-        user ? loadMyDrafts() : Promise.resolve(),
-        user ? loadNotifications(false) : Promise.resolve(),
-        isOwnerUser ? loadAllLinkRequests() : Promise.resolve()
-      ]);
-      if (user) {
-        await syncUserInfoAndPrivacy(user);
-      }
-      if (isOwnerUser) {
-        await loadRegisteredUsers();
-        await handleTelegramUrlAction();
-      }
-    });
-
-    const privacyModal = document.getElementById("privacy-modal");
-    const privacyContentBody = document.getElementById("privacy-content-body");
-
-    function openPrivacyModal(requireAccept = false) {
-      privacyContentBody.textContent = currentPrivacyPolicy || DEFAULT_PRIVACY_POLICY;
-      document.getElementById("close-privacy-x").classList.toggle("hidden", requireAccept);
-      privacyModal.classList.add("open");
-    }
-
-    document.getElementById("pf-btn-privacy").addEventListener("click", () => openPrivacyModal(false));
-    document.getElementById("close-privacy-x").addEventListener("click", () => privacyModal.classList.remove("open"));
-
-    // Owner Info Modal (Profile -> Owner Info)
-    const ownerInfoModal = document.getElementById("owner-info-modal");
-    document.getElementById("close-owner-info-x").addEventListener("click", () => ownerInfoModal.classList.remove("open"));
-    document.getElementById("pf-btn-owner-info").addEventListener("click", () => {
-      const listEl = document.getElementById("owner-info-links-list");
-      const items = [
-        { label: "Telegram", url: ownerSocialLinks.telegram || ownerTelegramUrl, color: "#0284c7" },
-        { label: "Channel", url: ownerSocialLinks.channel, color: "#2563eb" },
-        { label: "Bot", url: ownerSocialLinks.bot, color: "#059669" },
-        { label: "TikTok", url: ownerSocialLinks.tiktok, color: "#0f172a" }
-      ];
-      listEl.innerHTML = "";
-      items.forEach((it) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "profile-menu-item";
-        btn.innerHTML = `<span class="profile-menu-left" style="color:${it.color};">${escapeHtml(it.label)}</span><span style="font-size:0.76rem; color:var(--text-muted);">${it.url ? "Open ↗" : "Not set"}</span>`;
-        btn.addEventListener("click", () => {
-          if (!it.url) {
-            showToast(`${it.label} link is not set yet.`, "info");
-            return;
-          }
-          const finalUrl = it.url.startsWith("http") ? it.url : (it.url.startsWith("@") ? `https://t.me/${it.url.slice(1)}` : `https://${it.url}`);
-          window.open(finalUrl, "_blank");
-        });
-        listEl.appendChild(btn);
-      });
-      ownerInfoModal.classList.add("open");
-    });
-
-    // Notification Popup Modal (User Screen)
-    const notiPopupModal = document.getElementById("noti-popup-modal");
-    const closeNotiPopupX = document.getElementById("close-noti-popup-x");
-    const btnNotiPopupAccept = document.getElementById("btn-noti-popup-accept");
-
-    function showNotificationPopup(noti) {
-      activePopupNoti = noti;
-      document.getElementById("noti-popup-title").textContent = noti.title || "Notification";
-      document.getElementById("noti-popup-body").textContent = noti.message || "";
-      const reqAccept = noti.requireAccept !== false;
-      btnNotiPopupAccept.classList.toggle("hidden", !reqAccept);
-      closeNotiPopupX.classList.toggle("hidden", reqAccept);
-      notiPopupModal.classList.add("open");
-    }
-
-    async function dismissActiveNotiPopup() {
-      if (activePopupNoti && currentUser && currentUser.email) {
-        const myEmail = currentUser.email.trim().toLowerCase();
-        addSeenIds("epostcard_seen_notis", myEmail, [activePopupNoti.id]);
-        await updateDoc(doc(db, "notifications", activePopupNoti.id), {
-          readBy: arrayUnion(myEmail)
-        }).catch(() => {});
-        activePopupNoti.readBy = [...(activePopupNoti.readBy || []), myEmail];
-        updateProfileBadgeCount();
-      }
-      notiPopupModal.classList.remove("open");
-      activePopupNoti = null;
-      const myEmail = currentUser && currentUser.email ? currentUser.email.toLowerCase() : "";
-      const nextUnread = myNotifications.find((n) => !Array.isArray(n.readBy) || !n.readBy.includes(myEmail));
-      if (nextUnread) showNotificationPopup(nextUnread);
-    }
-
-    btnNotiPopupAccept.addEventListener("click", dismissActiveNotiPopup);
-    closeNotiPopupX.addEventListener("click", dismissActiveNotiPopup);
-
-    document.getElementById("btn-accept-privacy").addEventListener("click", async () => {
-      if (currentUser && currentUser.email) {
-        const myEmail = currentUser.email.trim().toLowerCase();
-        await setDoc(doc(db, "registered_users", myEmail), {
-          email: myEmail,
-          displayName: currentUser.displayName || "",
-          photoURL: currentUser.photoURL || "",
-          privacyAccepted: true,
-          privacyAcceptedAt: serverTimestamp(),
-          privacyHistory: arrayUnion({
-            policyText: currentPrivacyPolicy || DEFAULT_PRIVACY_POLICY,
-            acceptedAt: new Date().toISOString()
-          }),
-          lastLoginAt: serverTimestamp()
-        }, { merge: true }).catch(() => {});
-      }
-      privacyModal.classList.remove("open");
-      showToast("Privacy & Policy accepted.", "success");
-    });
-
-    async function syncUserInfoAndPrivacy(user) {
-      if (!user || !user.email) return;
-      const myEmail = user.email.trim().toLowerCase();
-      try {
-        const userRef = doc(db, "registered_users", myEmail);
-        const snap = await getDoc(userRef);
-        const existing = snap.exists() ? snap.data() : null;
-
-        if (existing && existing.banned) {
-          showToast("This Gmail account has been banned by the Owner.", "error");
-          await signOut(auth);
-          return;
-        }
-
-        await setDoc(userRef, {
-          email: myEmail,
-          displayName: user.displayName || "",
-          photoURL: user.photoURL || "",
-          lastLoginAt: serverTimestamp(),
-          ...(existing ? {} : { createdAt: serverTimestamp(), privacyAccepted: false, banned: false })
-        }, { merge: true });
-
-        const acceptedAtMs = existing && existing.privacyAcceptedAt && existing.privacyAcceptedAt.toMillis
-          ? existing.privacyAcceptedAt.toMillis()
-          : 0;
-        const needsAccept = !existing || !existing.privacyAccepted || (currentPrivacyVersion > 0 && acceptedAtMs < currentPrivacyVersion);
-        if (needsAccept && !isOwnerUser) {
-          openPrivacyModal(true);
-        }
-      } catch (err) {
-        console.error("User sync error:", err);
-      }
-    }
-
-    // Owner: Ban Email Form & Registered Users Detail Modal
-    document.getElementById("ban-email-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-      const targetEmail = document.getElementById("ban-email-input").value.trim().toLowerCase();
-      if (!targetEmail || targetEmail === OWNER_EMAIL.toLowerCase()) {
-        showToast("Invalid Gmail to ban.", "error");
-        return;
-      }
-      try {
-        await setDoc(doc(db, "registered_users", targetEmail), {
-          email: targetEmail,
-          banned: true,
-          bannedAt: serverTimestamp()
-        }, { merge: true });
-        e.target.reset();
-        showToast(`Banned ${targetEmail}`, "success");
-        await loadRegisteredUsers();
-      } catch (err) {
-        showToast("Ban Error: " + err.message, "error");
-      }
-    });
-
-    const userDetailModal = document.getElementById("user-detail-modal");
-    const udPaneLinks = document.getElementById("ud-pane-links");
-    const udPanePrivacy = document.getElementById("ud-pane-privacy");
-    const udBtnBan = document.getElementById("ud-btn-ban");
-
-    document.getElementById("close-ud-x").addEventListener("click", () => userDetailModal.classList.remove("open"));
-    document.querySelectorAll(".ud-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const t = btn.dataset.udtab;
-        document.querySelectorAll(".ud-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.udtab === t));
-        udPaneLinks.classList.toggle("hidden", t !== "links");
-        udPanePrivacy.classList.toggle("hidden", t !== "privacy");
-      });
-    });
-
-    udBtnBan.addEventListener("click", async () => {
-      if (!isOwnerUser || !activeDetailUser) return;
-      const nextBanned = !activeDetailUser.banned;
-      try {
-        await setDoc(doc(db, "registered_users", activeDetailUser.email || activeDetailUser.id), {
-          banned: nextBanned
-        }, { merge: true });
-        activeDetailUser.banned = nextBanned;
-        udBtnBan.textContent = nextBanned ? "Unban" : "Ban";
-        showToast(nextBanned ? "User banned." : "User unbanned.", "success");
-        await loadRegisteredUsers();
-      } catch (err) {
-        showToast("Error: " + err.message, "error");
-      }
-    });
-
-    async function openUserDetailModal(u) {
-      activeDetailUser = u;
-      const email = (u.email || u.id || "").toLowerCase();
-      document.getElementById("ud-title").textContent = u.displayName || email;
-      document.getElementById("ud-email").textContent = email;
-      udBtnBan.textContent = u.banned ? "Unban" : "Ban";
-      udBtnBan.classList.toggle("hidden", email === OWNER_EMAIL.toLowerCase());
-
-      // Reset to Links tab
-      document.querySelectorAll(".ud-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.udtab === "links"));
-      udPaneLinks.classList.remove("hidden");
-      udPanePrivacy.classList.add("hidden");
-
-      // Populate User's Links
-      const userReqs = allLinkRequests.filter((r) => (r.requesterEmail || r.ownerEmail || "").toLowerCase() === email);
-      if (userReqs.length === 0) {
-        udPaneLinks.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No links created by this user yet.</p>`;
-      } else {
-        udPaneLinks.innerHTML = "";
-        userReqs.forEach((req) => {
-          const status = req.status || "pending";
-          const statusClass = status === "approved" ? "status-approved" : (status === "rejected" ? "status-rejected" : "status-pending");
-          const url = req.publicUrl || buildPublicUrl(req.slug || req.id);
-          const item = document.createElement("div");
-          item.className = "answer-item";
-          item.innerHTML = `
-            <div class="answer-top">
-              <span class="answer-title">${escapeHtml(req.title || "Card")}</span>
-              <span class="status-pill ${statusClass}">${escapeHtml(status.toUpperCase())}</span>
-            </div>
-            <div class="generated-link-row">
-              <input type="text" value="${escapeAttr(url)}" readonly />
-              <button type="button" class="btn-neu btn-ud-copy">Copy</button>
-              <button type="button" class="btn-primary btn-ud-open">Open</button>
-            </div>
-          `;
-          item.querySelector(".btn-ud-copy").addEventListener("click", () => copyText(url));
-          item.querySelector(".btn-ud-open").addEventListener("click", () => window.open(url, "_blank"));
-          udPaneLinks.appendChild(item);
-        });
-      }
-
-      // Populate Privacy Accept History (each clickable to reveal accepted policyText)
-      const history = Array.isArray(u.privacyHistory) ? [...u.privacyHistory].reverse() : [];
-      if (history.length === 0 && u.privacyAccepted) {
-        const t = u.privacyAcceptedAt && u.privacyAcceptedAt.toDate ? u.privacyAcceptedAt.toDate().toLocaleString() : "Accepted";
-        history.push({ policyText: currentPrivacyPolicy || DEFAULT_PRIVACY_POLICY, acceptedAt: t });
-      }
-      if (history.length === 0) {
-        udPanePrivacy.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">User has not accepted Privacy &amp; Policy yet.</p>`;
-      } else {
-        udPanePrivacy.innerHTML = "";
-        history.forEach((h, idx) => {
-          const dStr = h.acceptedAt ? (isNaN(Date.parse(h.acceptedAt)) ? h.acceptedAt : new Date(h.acceptedAt).toLocaleString()) : "Accepted";
-          const item = document.createElement("div");
-          item.className = "answer-item";
-          item.style.cursor = "pointer";
-          item.innerHTML = `
-            <div class="answer-top">
-              <span class="answer-title">Accepted #${history.length - idx}</span>
-              <span class="answer-time">${escapeHtml(dStr)}</span>
-            </div>
-            <div class="answer-body hidden ud-policy-text">${escapeHtml(h.policyText || "")}</div>
-          `;
-          item.addEventListener("click", () => {
-            item.querySelector(".ud-policy-text").classList.toggle("hidden");
-          });
-          udPanePrivacy.appendChild(item);
-        });
-      }
-
-      userDetailModal.classList.add("open");
-    }
-
-    async function loadRegisteredUsers() {
-      if (!isOwnerUser) return;
-      const listEl = document.getElementById("users-list");
-      const countPill = document.getElementById("users-count-pill");
-      try {
-        const snap = await getDocs(collection(db, "registered_users"));
-        const users = [];
-        snap.forEach((d) => users.push({ id: d.id, ...d.data() }));
-        users.sort((a, b) => {
-          const ta = a.lastLoginAt && a.lastLoginAt.toMillis ? a.lastLoginAt.toMillis() : 0;
-          const tb = b.lastLoginAt && b.lastLoginAt.toMillis ? b.lastLoginAt.toMillis() : 0;
-          return tb - ta;
-        });
-
-        countPill.textContent = `${users.length} Users`;
-        if (users.length === 0) {
-          listEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No registered users yet.</p>`;
-          return;
-        }
-        listEl.innerHTML = "";
-        users.forEach((u) => {
-          const lastLogin = u.lastLoginAt && u.lastLoginAt.toDate ? u.lastLoginAt.toDate().toLocaleString() : "-";
-          const accepted = !!u.privacyAccepted;
-          const isBanned = !!u.banned;
-          const el = document.createElement("div");
-          el.className = "answer-item";
-          el.style.cursor = "pointer";
-          el.innerHTML = `
-            <div class="answer-top">
-              <div>
-                <span class="answer-title">${escapeHtml(u.displayName || u.email || "User")}</span>
-                <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(u.email || u.id)}</div>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
-                ${isBanned ? `<span class="status-pill status-rejected">Banned</span>` : ""}
-                <span class="status-pill ${accepted ? "status-approved" : "status-pending"}">${accepted ? "Policy Accepted" : "Pending Policy"}</span>
-              </div>
-            </div>
-            <div class="answer-foot">
-              <span>Last Login: ${escapeHtml(lastLogin)}</span>
-              <span style="color:var(--accent); font-weight:700;">View Details →</span>
-            </div>
-          `;
-          el.addEventListener("click", () => openUserDetailModal(u));
-          listEl.appendChild(el);
-        });
-      } catch (err) {
-        listEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    // Load & Save Payment Info
-    async function loadPaymentSettings(isOwner) {
-      try {
-        const snap = await getDoc(doc(db, "settings", "payment"));
-        if (snap.exists()) {
-          const d = snap.data();
-          paymentInfo = {
-            kpayName: d.kpayName || "Kyi Khant Kyaw",
-            kpayPhone: d.kpayPhone || "09797721727",
-            waveName: d.waveName || "Kyi Khant Kyaw",
-            wavePhone: d.wavePhone || "09797721727",
-            ayaName: d.ayaName || "Kyi Khant Kyaw",
-            ayaPhone: d.ayaPhone || "09691347097"
-          };
-        }
-        if (isOwner) {
-          document.getElementById("pay-kpay-name").value = paymentInfo.kpayName;
-          document.getElementById("pay-kpay-phone").value = paymentInfo.kpayPhone;
-          document.getElementById("pay-wave-name").value = paymentInfo.waveName;
-          document.getElementById("pay-wave-phone").value = paymentInfo.wavePhone;
-          document.getElementById("pay-aya-name").value = paymentInfo.ayaName;
-          document.getElementById("pay-aya-phone").value = paymentInfo.ayaPhone;
-        }
-      } catch (err) {
-        console.error("Load payment info error:", err);
-      }
-    }
-
-    document.getElementById("payment-settings-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-      const btn = document.getElementById("btn-save-payment-info");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-      try {
-        const nextPay = {
-          kpayName: document.getElementById("pay-kpay-name").value.trim(),
-          kpayPhone: document.getElementById("pay-kpay-phone").value.trim(),
-          waveName: document.getElementById("pay-wave-name").value.trim(),
-          wavePhone: document.getElementById("pay-wave-phone").value.trim(),
-          ayaName: document.getElementById("pay-aya-name").value.trim(),
-          ayaPhone: document.getElementById("pay-aya-phone").value.trim(),
-          updatedAt: serverTimestamp()
-        };
-        await setDoc(doc(db, "settings", "payment"), nextPay);
-        paymentInfo = nextPay;
-        showToast("Payment Info saved!", "success");
-      } catch (err) {
-        showToast("Save Error: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Payment Info";
-      }
-    });
-
-    // Owner Send Notification & User Read Notifications
-    document.getElementById("notify-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-      const rawTarget = document.getElementById("noti-target").value.trim().toLowerCase();
-      const targetEmail = rawTarget ? rawTarget : "all";
-      const title = document.getElementById("noti-title").value.trim();
-      const message = document.getElementById("noti-message").value.trim();
-      const requireAccept = document.getElementById("noti-require-accept").checked;
-      const btn = document.getElementById("btn-send-noti");
-      btn.disabled = true;
-      btn.textContent = "Sending...";
-      try {
-        await addDoc(collection(db, "notifications"), {
-          targetEmail,
-          title,
-          message,
-          requireAccept,
-          readBy: [],
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        document.getElementById("noti-require-accept").checked = true;
-        showToast("Notification sent!", "success");
-      } catch (err) {
-        showToast("Send Error: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send Notification";
-      }
-    });
-
-    document.getElementById("privacy-edit-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-      const privacyVal = document.getElementById("brand-privacy-input").value.trim() || DEFAULT_PRIVACY_POLICY;
-      const btn = document.getElementById("btn-save-privacy");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-      try {
-        await setDoc(doc(db, "settings", "branding"), {
-          privacyPolicy: privacyVal,
-          privacyUpdatedAt: serverTimestamp()
-        }, { merge: true });
-        currentPrivacyPolicy = privacyVal;
-        currentPrivacyVersion = Date.now();
-        showToast("Privacy & Policy updated!", "success");
-      } catch (err) {
-        showToast("Save Error: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Privacy & Policy";
-      }
-    });
-
-    const notificationsModal = document.getElementById("notifications-modal");
-    const notificationsListEl = document.getElementById("notifications-list");
-    document.getElementById("close-noti-x").addEventListener("click", () => notificationsModal.classList.remove("open"));
-
-    async function loadNotifications(markRead = false) {
-      if (!currentUser || !currentUser.email) return;
-      const myEmail = currentUser.email.trim().toLowerCase();
-      try {
-        const snap = await getDocs(collection(db, "notifications"));
-        const list = [];
-        snap.forEach((d) => {
-          const data = d.data();
-          const t = (data.targetEmail || "all").toLowerCase();
-          if (t === "all" || t === myEmail) {
-            list.push({ id: d.id, ...data });
-          }
-        });
-        list.sort((a, b) => {
-          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
-          return tb - ta;
-        });
-
-        myNotifications = list;
-        if (markRead) {
-          addSeenIds("epostcard_seen_notis", myEmail, list.map((n) => n.id));
-          await Promise.all(list.map(async (n) => {
-            if (!Array.isArray(n.readBy) || !n.readBy.includes(myEmail)) {
-              n.readBy = [...(n.readBy || []), myEmail];
-              await updateDoc(doc(db, "notifications", n.id), {
-                readBy: arrayUnion(myEmail)
-              }).catch(() => {});
-            }
-          }));
-        }
-
-        renderNotificationsList();
-        updateProfileBadgeCount();
-        if (!markRead && !isOwnerUser) {
-          const seenNotis = getSeenSet("epostcard_seen_notis", myEmail);
-          const unread = list.find((n) => (!Array.isArray(n.readBy) || !n.readBy.includes(myEmail)) && !seenNotis.has(n.id));
-          if (unread) showNotificationPopup(unread);
-        }
-      } catch (err) {
-        notificationsListEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    function renderNotificationsList() {
-      if (myNotifications.length === 0) {
-        notificationsListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No notifications yet.</p>`;
-        return;
-      }
-      notificationsListEl.innerHTML = "";
-      myNotifications.forEach((n) => {
-        const timeStr = n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().toLocaleString() : "Just now";
-        const el = document.createElement("div");
-        el.className = "answer-item";
-        el.innerHTML = `
-          <div class="answer-top">
-            <span class="answer-title">${escapeHtml(n.title || "Notification")}</span>
-            <span class="answer-time">${escapeHtml(timeStr)}</span>
-          </div>
-          <div class="answer-body">${escapeHtml(n.message || "")}</div>
-        `;
-        notificationsListEl.appendChild(el);
-      });
-    }
-
-    // Website Branding (Logo & Name)
-    function applyBrandingToUI(name, logo) {
-      const finalName = (name || "EPOSTCARDMM").trim();
-      currentSiteName = finalName;
-      currentSiteLogo = logo || "";
-
-      document.title = `${finalName} — Template Store`;
-      document.getElementById("header-site-name").textContent = finalName;
-
-      const defaultSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>`;
-      const headerLogoWrap = document.getElementById("header-logo-wrap");
-      const previewLogoBox = document.getElementById("branding-logo-preview");
-
-      if (currentSiteLogo) {
-        headerLogoWrap.innerHTML = `<img src="${escapeAttr(currentSiteLogo)}" alt="Logo" />`;
-        previewLogoBox.innerHTML = `<img src="${escapeAttr(currentSiteLogo)}" alt="Logo" />`;
-      } else {
-        headerLogoWrap.innerHTML = defaultSvg;
-        previewLogoBox.innerHTML = defaultSvg;
-      }
-    }
-
-    async function loadBranding(isOwner) {
-      try {
-        const snap = await getDoc(doc(db, "settings", "branding"));
-        if (snap.exists()) {
-          const d = snap.data();
-          applyBrandingToUI(d.siteName, d.siteLogo);
-          currentPrivacyPolicy = d.privacyPolicy || DEFAULT_PRIVACY_POLICY;
-          currentPrivacyVersion = d.privacyUpdatedAt && d.privacyUpdatedAt.toMillis ? d.privacyUpdatedAt.toMillis() : 0;
-          ownerSocialLinks = {
-            telegram: d.ownerTelegram || "",
-            channel: d.ownerChannel || "",
-            bot: d.ownerBot || "",
-            tiktok: d.ownerTiktok || ""
-          };
-          if (isOwner) {
-            document.getElementById("brand-name-input").value = d.siteName || "EPOSTCARDMM";
-            document.getElementById("brand-logo-url").value = d.siteLogo && !d.siteLogo.startsWith("data:") ? d.siteLogo : "";
-            document.getElementById("brand-privacy-input").value = currentPrivacyPolicy;
-            document.getElementById("brand-owner-telegram").value = ownerSocialLinks.telegram;
-            document.getElementById("brand-owner-channel").value = ownerSocialLinks.channel;
-            document.getElementById("brand-owner-bot").value = ownerSocialLinks.bot;
-            document.getElementById("brand-owner-tiktok").value = ownerSocialLinks.tiktok;
-          }
-        } else {
-          applyBrandingToUI("EPOSTCARDMM", "");
-          currentPrivacyPolicy = DEFAULT_PRIVACY_POLICY;
-          if (isOwner) {
-            document.getElementById("brand-name-input").value = "EPOSTCARDMM";
-            document.getElementById("brand-privacy-input").value = currentPrivacyPolicy;
-          }
-        }
-      } catch (err) {
-        console.error("Load branding error:", err);
-      }
-    }
-
-    function compressLogoFile(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (file.type === "image/svg+xml") {
-            resolve(reader.result);
-            return;
-          }
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const size = 160;
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext("2d");
-            const scale = Math.max(size / img.width, size / img.height);
-            const x = (size - img.width * scale) / 2;
-            const y = (size - img.height * scale) / 2;
-            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-            resolve(canvas.toDataURL("image/png", 0.9));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById("brand-logo-file").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const dataUrl = await compressLogoFile(file);
-        currentSiteLogo = dataUrl;
-        document.getElementById("brand-logo-url").value = "";
-        applyBrandingToUI(document.getElementById("brand-name-input").value || currentSiteName, currentSiteLogo);
-      } catch (err) {
-        showToast("Unable to read logo image: " + err.message, "error");
-      }
-    });
-
-    document.getElementById("btn-clear-logo").addEventListener("click", () => {
-      currentSiteLogo = "";
-      document.getElementById("brand-logo-file").value = "";
-      document.getElementById("brand-logo-url").value = "";
-      applyBrandingToUI(document.getElementById("brand-name-input").value || currentSiteName, "");
-    });
-
-    document.getElementById("branding-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-
-      const nameVal = document.getElementById("brand-name-input").value.trim() || "EPOSTCARDMM";
-      const urlInput = document.getElementById("brand-logo-url").value.trim();
-      const logoToSave = urlInput ? urlInput : currentSiteLogo;
-      const nextSocials = {
-        telegram: document.getElementById("brand-owner-telegram").value.trim(),
-        channel: document.getElementById("brand-owner-channel").value.trim(),
-        bot: document.getElementById("brand-owner-bot").value.trim(),
-        tiktok: document.getElementById("brand-owner-tiktok").value.trim()
-      };
-
-      const btn = document.getElementById("btn-save-branding");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      try {
-        await setDoc(doc(db, "settings", "branding"), {
-          siteName: nameVal,
-          siteLogo: logoToSave,
-          ownerTelegram: nextSocials.telegram,
-          ownerChannel: nextSocials.channel,
-          ownerBot: nextSocials.bot,
-          ownerTiktok: nextSocials.tiktok,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        ownerSocialLinks = nextSocials;
-        applyBrandingToUI(nameVal, logoToSave);
-        showToast("Site & Owner Info saved!", "success");
-      } catch (err) {
-        showToast("Save Error: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Site Info";
-      }
-    });
-
-    function formatTelegramUrl(raw) {
-      const val = raw.trim();
-      if (!val) return "";
-      if (val.startsWith("@")) return "https://t.me/" + val.slice(1);
-      if (!val.startsWith("http://") && !val.startsWith("https://")) {
-        return "https://t.me/" + val.replace(/^t\.me\//i, "");
-      }
-      return val;
-    }
-
-    async function loadTelegramLink(isOwner) {
-      try {
-        const snap = await getDoc(doc(db, "settings", "telegram"));
-        if (snap.exists()) {
-          const d = snap.data();
-          const rawLink = d.teleLink || "";
-          ownerTelegramUrl = formatTelegramUrl(rawLink);
-          tgBotToken = (d.botToken || "").trim();
-          tgChatId = (d.chatId || "").trim();
-          tgBotProxy = (d.botProxy || "https://api.telegram.org").trim().replace(/\/+$/, "");
-          if (isOwner) {
-            document.getElementById("tg-link").value = rawLink;
-            document.getElementById("tg-bot-token").value = tgBotToken;
-            document.getElementById("tg-chat-id").value = tgChatId;
-            document.getElementById("tg-bot-proxy").value = d.botProxy || "";
-          }
-        }
-      } catch (err) {
-        console.error("Load Telegram link error:", err);
-      }
-    }
-
-    document.getElementById("telegram-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-
-      const rawLink = document.getElementById("tg-link").value.trim();
-      const botTokenVal = document.getElementById("tg-bot-token").value.trim();
-      const chatIdVal = document.getElementById("tg-chat-id").value.trim();
-      const botProxyVal = document.getElementById("tg-bot-proxy").value.trim().replace(/\/+$/, "");
-      const btnSave = document.getElementById("btn-save-tg");
-      btnSave.disabled = true;
-      btnSave.textContent = "Saving...";
-
-      try {
-        await setDoc(doc(db, "settings", "telegram"), {
-          teleLink: rawLink,
-          botToken: botTokenVal,
-          chatId: chatIdVal,
-          botProxy: botProxyVal,
-          updatedAt: serverTimestamp()
-        });
-        ownerTelegramUrl = formatTelegramUrl(rawLink);
-        tgBotToken = botTokenVal;
-        tgChatId = chatIdVal;
-        tgBotProxy = botProxyVal || "https://api.telegram.org";
-        showToast("Telegram & Bot Info saved!", "success");
-      } catch (err) {
-        showToast("Save Error: " + err.message, "error");
-      } finally {
-        btnSave.disabled = false;
-        btnSave.textContent = "Save Telegram Info";
-      }
-    });
-
-    async function sendTelegramApprovalNotification({ title, requesterEmail, slug, publicUrl, paidAmount, paymentSlipDataUrl }) {
-      if (!tgBotToken || !tgChatId) return;
-      const baseAppUrl = `${window.location.origin}${window.location.pathname}`;
-      const approveUrl = `${baseAppUrl}?approve=${encodeURIComponent(slug)}`;
-      const rejectUrl = `${baseAppUrl}?reject=${encodeURIComponent(slug)}`;
-      const msgText =
-        `🔔 <b>New Link Approval Request</b>\n\n` +
-        `📌 <b>Title:</b> ${escapeHtml(title)}\n` +
-        `💰 <b>Amount:</b> ${escapeHtml(paidAmount || "-")}\n` +
-        `📧 <b>User:</b> ${escapeHtml(requesterEmail)}\n` +
-        `🆔 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n` +
-        `🔗 <b>Target Link:</b> ${escapeHtml(publicUrl)}`;
-
-      const replyMarkup = {
-        inline_keyboard: [[
-          { text: "✅ Approve", url: approveUrl },
-          { text: "❌ Reject", url: rejectUrl }
-        ]]
-      };
-
-      try {
-        if (paymentSlipDataUrl) {
-          const fd = new FormData();
-          fd.append("chat_id", tgChatId);
-          fd.append("caption", msgText);
-          fd.append("parse_mode", "HTML");
-          fd.append("reply_markup", JSON.stringify(replyMarkup));
-          fd.append("photo", dataUrlToBlob(paymentSlipDataUrl), "receipt.jpg");
-          const res = await fetch(`${tgBotProxy}/bot${tgBotToken}/sendPhoto`, {
-            method: "POST",
-            body: fd
-          });
-          if (res.ok) return;
-        }
-      } catch (err) {
-        console.error("sendPhoto failed, falling back to sendMessage:", err);
-      }
-
-      try {
-        await fetch(`${tgBotProxy}/bot${tgBotToken}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: tgChatId,
-            text: msgText,
-            parse_mode: "HTML",
-            reply_markup: replyMarkup
-          })
-        });
-      } catch (err) {
-        console.error("Telegram bot notify failed:", err);
-      }
-    }
-
-    async function handleTelegramUrlAction() {
-      if (!isOwnerUser) return;
-      const params = new URLSearchParams(window.location.search);
-      const approveSlug = params.get("approve");
-      const rejectSlug = params.get("reject");
-      if (!approveSlug && !rejectSlug) return;
-
-      const targetSlug = (approveSlug || rejectSlug).trim();
-      window.history.replaceState(null, "", window.location.pathname);
-
-      try {
-        const reqRef = doc(db, "link_requests", targetSlug);
-        const reqSnap = await getDoc(reqRef);
-        if (!reqSnap.exists()) {
-          showToast(`Request "${targetSlug}" not found.`, "error");
-          return;
-        }
-        const req = reqSnap.data();
-
-        if (approveSlug) {
-          const reqHtml = req.isChunked
-            ? (await resolveDocHtml("link_requests", targetSlug, req)).htmlContent
-            : (req.htmlContent || "");
-          const publicUrl = req.publicUrl || buildPublicUrl(targetSlug);
-          await saveDocWithChunks("templates", targetSlug, {
-            title: req.title || "EPOSTCARDMM",
-            category: req.category || "Other",
-            price: req.price || "",
-            desc: req.desc || "",
-            slug: targetSlug,
-            publicUrl,
-            ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
-            isPublishedLink: true,
-            approvedAt: serverTimestamp(),
-            createdAt: serverTimestamp()
-          }, reqHtml);
-          await updateDoc(reqRef, {
-            status: "approved",
-            publicUrl,
-            approvedAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
-          showToast(`Approved "${req.title || targetSlug}"!`, "success");
-        } else {
-          await updateDoc(reqRef, {
-            status: "rejected",
-            updatedAt: serverTimestamp()
-          });
-          await deleteDoc(doc(db, "templates", targetSlug)).catch(() => {});
-          showToast(`Rejected "${req.title || targetSlug}".`, "info");
-        }
-        await Promise.all([loadAllLinkRequests(), loadTemplates()]);
-      } catch (err) {
-        showToast("Bot Action Error: " + err.message, "error");
-      }
-    }
-
-    // Upload Template (Owner Only)
-    document.getElementById("upload-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-
-      const title = document.getElementById("tpl-title").value.trim();
-      const category = resolveCategoryValue("tpl-category-select", "tpl-category-custom");
-      const price = document.getElementById("tpl-price").value.trim();
-      const discount = Math.max(0, Math.min(99, parseInt(document.getElementById("tpl-discount").value || "0", 10) || 0));
-      const desc = document.getElementById("tpl-desc").value.trim();
-      const allowEdit = document.getElementById("tpl-allow-edit").checked;
-      const ownerEmail = getActiveOwnerEmail();
-      const file = tplFileInput.files[0];
-
-      if (!file && !editedUploadedHtml && !rawUploadedHtml) return;
-
-      const btnUpload = document.getElementById("btn-upload");
-      btnUpload.disabled = true;
-      btnUpload.textContent = "Uploading...";
-
-      try {
-        const sourceRaw = rawUploadedHtml || (await file.text());
-        const htmlContent = editedUploadedHtml || cleanUploadedHtml(sourceRaw);
-
-        let slug = generateShortSlug(7);
-        const existingSnap = await getDoc(doc(db, "templates", slug));
-        if (existingSnap.exists()) slug = `${slug}-${generateShortSlug(3)}`;
-
-        const publicUrl = buildPublicUrl(slug);
-        const minOrder = allTemplates.reduce((min, t) => Math.min(min, typeof t.sortOrder === "number" ? t.sortOrder : 0), 0) - 1;
-
-        await saveDocWithChunks("templates", slug, {
-          title,
-          category,
-          price,
-          discount,
-          desc,
-          allowEdit,
-          slug,
-          publicUrl,
-          ownerEmail,
-          isPublishedLink: false,
-          sortOrder: minOrder,
-          createdAt: serverTimestamp()
-        }, htmlContent, sourceRaw);
-
-        e.target.reset();
-        document.getElementById("tpl-allow-edit").checked = true;
-        rawUploadedHtml = "";
-        editedUploadedHtml = "";
-        btnOpenFileEditor.classList.add("hidden");
-        editedStatusPill.classList.add("hidden");
-        document.getElementById("tpl-category-custom-wrap").classList.add("hidden");
-
-        activeCategory = "All";
-        searchQuery = "";
-        if (searchInputEl) searchInputEl.value = "";
-        showToast("Template uploaded!", "success");
-        await loadTemplates();
-      } catch (err) {
-        showToast("Upload Error: " + err.message, "error");
-      } finally {
-        btnUpload.disabled = false;
-        btnUpload.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Upload Template`;
-      }
-    });
-
-    // Load Templates, Stats, Feedback & Generated Links
-    async function loadTemplates() {
-      templateListEl.innerHTML = WAVE_LOADER_HTML;
-      try {
-        const [snapshot, statsSnap, fbSnap] = await Promise.all([
-          getDocs(collection(db, "templates")),
-          getDocs(collection(db, "template_stats")).catch(() => null),
-          getDocs(collection(db, "template_feedback")).catch(() => null)
-        ]);
-
-        templateStatsMap = {};
-        if (statsSnap) {
-          statsSnap.forEach((d) => {
-            templateStatsMap[d.id] = d.data().usageCount || 0;
-          });
-        }
-
-        feedbackMap = {};
-        if (fbSnap) {
-          fbSnap.forEach((d) => {
-            const fd = d.data();
-            feedbackMap[d.id] = {
-              likes: Array.isArray(fd.likes) ? fd.likes : [],
-              commentCount: fd.commentCount || 0
-            };
-          });
-        }
-
-        allTemplates = [];
-        generatedLinks = [];
-
-        const docItems = [];
-        snapshot.forEach((docSnap) => docItems.push({ id: docSnap.id, data: docSnap.data() }));
-
-        const resolvedItems = await Promise.all(docItems.map(async ({ id, data }) => {
-          const slug = data.slug || id;
-          const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
-          const resolved = data.isPublishedLink
-            ? { htmlContent: data.htmlContent || "", rawHtmlContent: "" }
-            : await resolveDocHtml("templates", id, data);
-          return {
-            id,
-            slug,
-            publicUrl: buildPublicUrl(slug),
-            ownerEmail: data.ownerEmail || OWNER_EMAIL,
-            title: data.title || "Untitled",
-            category: data.category || "Other",
-            price: data.price || "",
-            discount: Number(data.discount) || 0,
-            desc: data.desc || "",
-            allowEdit: data.allowEdit !== false,
-            htmlContent: resolved.htmlContent,
-            rawHtmlContent: resolved.rawHtmlContent,
-            isPublishedLink: !!data.isPublishedLink,
-            sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
-            createdMs
-          };
-        }));
-
-        resolvedItems.forEach((item) => {
-          if (item.isPublishedLink) generatedLinks.push(item);
-          else allTemplates.push(item);
-        });
-
-        allTemplates.sort((a, b) => {
-          if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-          return b.createdMs - a.createdMs;
-        });
-        generatedLinks.sort((a, b) => b.createdMs - a.createdMs);
-
-        renderCategoryBar();
-        renderTemplateGrid();
-        renderGeneratedLinksList();
-      } catch (err) {
-        templateListEl.innerHTML = `<p style="color:var(--danger); font-size:0.9rem;">Error: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    // Like & Comments
-    async function toggleLike(tplId) {
-      if (!currentUser || !currentUser.email) {
-        handleLogin();
-        return;
-      }
-      const myEmail = currentUser.email.trim().toLowerCase();
-      const fb = feedbackMap[tplId] || { likes: [], commentCount: 0 };
-      const alreadyLiked = fb.likes.includes(myEmail);
-
-      if (alreadyLiked) {
-        fb.likes = fb.likes.filter((e) => e !== myEmail);
-      } else {
-        fb.likes = [...fb.likes, myEmail];
-      }
-      feedbackMap[tplId] = fb;
-      renderTemplateGrid();
-
-      try {
-        await setDoc(doc(db, "template_feedback", tplId), {
-          likes: alreadyLiked ? arrayRemove(myEmail) : arrayUnion(myEmail)
-        }, { merge: true });
-      } catch (err) {
-        showToast("Like Error: " + err.message, "error");
-      }
-    }
-
-    const commentsModal = document.getElementById("comments-modal");
-    const commentsListEl = document.getElementById("comments-list");
-    document.getElementById("close-comments-x").addEventListener("click", () => commentsModal.classList.remove("open"));
-
-    async function openCommentsModal(tpl) {
-      activeCommentTpl = tpl;
-      document.getElementById("comments-modal-title").textContent = `Comments — ${tpl.title}`;
-      commentsModal.classList.add("open");
-      await loadComments(tpl.id);
-    }
-
-    async function loadComments(tplId) {
-      commentsListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">Loading Please Wait...</p>`;
-      try {
-        const snap = await getDocs(collection(db, "template_feedback", tplId, "comments"));
-        const items = [];
-        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-        items.sort((a, b) => {
-          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
-          return tb - ta;
-        });
-
-        feedbackMap[tplId] = { ...(feedbackMap[tplId] || { likes: [] }), commentCount: items.length };
-        renderTemplateGrid();
-
-        if (items.length === 0) {
-          commentsListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No comments yet. Be the first!</p>`;
-          return;
-        }
-
-        const myEmail = currentUser && currentUser.email ? currentUser.email.toLowerCase() : "";
-        commentsListEl.innerHTML = "";
-        items.forEach((c) => {
-          const timeStr = c.createdAt && c.createdAt.toDate ? c.createdAt.toDate().toLocaleString() : "Just now";
-          const canDel = isOwnerUser || (myEmail && c.userEmail === myEmail);
-          const el = document.createElement("div");
-          el.className = "answer-item";
-          el.innerHTML = `
-            <div class="answer-top">
-              <span class="answer-title" style="font-size:0.82rem;">${escapeHtml(c.userEmail || "User")}</span>
-              <span class="answer-time">${escapeHtml(timeStr)}</span>
-            </div>
-            <div class="answer-body">${escapeHtml(c.text || "")}</div>
-            ${canDel ? `
-              <div class="answer-foot" style="justify-content:flex-end;">
-                <button type="button" class="btn-danger btn-icon btn-del-cmt" title="Delete">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                </button>
-              </div>
-            ` : ""}
-          `;
-          if (canDel) {
-            el.querySelector(".btn-del-cmt").addEventListener("click", async () => {
-              await deleteDoc(doc(db, "template_feedback", tplId, "comments", c.id));
-              await setDoc(doc(db, "template_feedback", tplId), { commentCount: increment(-1) }, { merge: true }).catch(() => {});
-              await loadComments(tplId);
-            });
-          }
-          commentsListEl.appendChild(el);
-        });
-      } catch (err) {
-        commentsListEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    document.getElementById("comment-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!activeCommentTpl) return;
-      if (!currentUser) {
-        handleLogin();
-        return;
-      }
-      const txt = document.getElementById("comment-input").value.trim();
-      if (!txt) return;
-      const btn = document.getElementById("btn-post-comment");
-      btn.disabled = true;
-      try {
-        await addDoc(collection(db, "template_feedback", activeCommentTpl.id, "comments"), {
-          userEmail: currentUser.email.trim().toLowerCase(),
-          text: txt,
-          createdAt: serverTimestamp()
-        });
-        await setDoc(doc(db, "template_feedback", activeCommentTpl.id), {
-          commentCount: increment(1)
-        }, { merge: true });
-        e.target.reset();
-        await loadComments(activeCommentTpl.id);
-      } catch (err) {
-        showToast("Comment Error: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // Owner: Reorder Template Up/Down
-    async function moveTemplateOrder(tplIndex, direction) {
-      if (!isOwnerUser) return;
-      const targetIndex = tplIndex + direction;
-      if (targetIndex < 0 || targetIndex >= allTemplates.length) return;
-
-      allTemplates.forEach((t, idx) => { t.sortOrder = idx * 10; });
-
-      const current = allTemplates[tplIndex];
-      const neighbor = allTemplates[targetIndex];
-      const tempOrder = current.sortOrder;
-      current.sortOrder = neighbor.sortOrder;
-      neighbor.sortOrder = tempOrder;
-
-      allTemplates.sort((a, b) => a.sortOrder - b.sortOrder);
-      renderTemplateGrid();
-
-      try {
-        await Promise.all([
-          updateDoc(doc(db, "templates", current.id), { sortOrder: current.sortOrder }),
-          updateDoc(doc(db, "templates", neighbor.id), { sortOrder: neighbor.sortOrder })
-        ]);
-      } catch (err) {
-        showToast("Order Error: " + err.message, "error");
-      }
-    }
-
-    function renderGeneratedLinksList() {
-      linksCountPill.textContent = `${generatedLinks.length} Links`;
-
-      if (generatedLinks.length === 0) {
-        generatedLinksListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No links generated yet.</p>`;
-        return;
-      }
-
-      generatedLinksListEl.innerHTML = "";
-      generatedLinks.forEach((item) => {
-        const el = document.createElement("div");
-        el.className = "answer-item";
-        el.innerHTML = `
-          <div class="answer-top">
-            <span class="answer-title">${escapeHtml(item.title)}</span>
-            <span class="answer-time">${escapeHtml(item.ownerEmail)}</span>
-          </div>
-          <div class="generated-link-row">
-            <input type="text" value="${escapeAttr(item.publicUrl)}" readonly />
-            <button type="button" class="btn-primary btn-copy-item">Copy</button>
-            <button type="button" class="btn-neu btn-open-item">Open</button>
-            <button type="button" class="btn-neu btn-qr-item">QR</button>
-            <button type="button" class="btn-danger btn-icon btn-del-item" title="Delete">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            </button>
-          </div>
-        `;
-        el.querySelector(".btn-copy-item").addEventListener("click", () => copyText(item.publicUrl));
-        el.querySelector(".btn-open-item").addEventListener("click", () => window.open(item.publicUrl, "_blank"));
-        el.querySelector(".btn-qr-item").addEventListener("click", () => openQrModal(item.publicUrl, item.title));
-        el.querySelector(".btn-del-item").addEventListener("click", async () => {
-          const ok = await askConfirm(`Delete link "${item.title}"?`);
-          if (!ok) return;
-          try {
-            await deleteDoc(doc(db, "templates", item.id));
-            showToast("Link deleted.", "success");
-            await loadTemplates();
-          } catch (err) {
-            showToast("Delete Error: " + err.message, "error");
-          }
-        });
-        generatedLinksListEl.appendChild(el);
-      });
     }
 
     // Owner: Load & Manage User Link Requests (with Payment Receipt)
