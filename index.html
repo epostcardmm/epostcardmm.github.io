@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" async defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -2119,7 +2119,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
@@ -2136,7 +2136,14 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch {
+      db = getFirestore(app);
+    }
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
@@ -4461,7 +4468,7 @@
 
     // Load Templates, Stats, Feedback & Generated Links
     let templatesLoadedOnce = false;
-    function withTimeout(promise, ms = 18000) {
+    function withTimeout(promise, ms = 45000) {
       return Promise.race([
         promise,
         new Promise((_, reject) => setTimeout(() => reject(new Error("Connection timeout. Please check your internet or Firestore rules.")), ms))
@@ -4539,35 +4546,50 @@
 
         const docItems = [];
         snapshot.forEach((docSnap) => docItems.push({ id: docSnap.id, data: docSnap.data() }));
+        docItems.sort((a, b) => {
+          const sa = typeof a.data.sortOrder === "number" ? a.data.sortOrder : -(a.data.createdAt?.toMillis?.() || 0);
+          const sb = typeof b.data.sortOrder === "number" ? b.data.sortOrder : -(b.data.createdAt?.toMillis?.() || 0);
+          return sa - sb;
+        });
 
-        const resolvedItems = await Promise.all(docItems.map(async ({ id, data }) => {
-          const slug = data.slug || id;
-          const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
-          const resolved = await resolveDocHtml("templates", id, data);
-          return {
-            id,
-            slug,
-            publicUrl: buildPublicUrl(slug),
-            ownerEmail: data.ownerEmail || OWNER_EMAIL,
-            title: data.title || "Untitled",
-            category: data.category || "Other",
-            price: data.price || "",
-            discount: Number(data.discount) || 0,
-            desc: data.desc || "",
-            allowEdit: data.allowEdit !== false,
-            htmlContent: resolved.htmlContent,
-            rawHtmlContent: resolved.rawHtmlContent,
-            isPublishedLink: false,
-            sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
-            createdMs
-          };
-        }));
+        const resolvedItems = [];
+        const BATCH_SIZE = 2;
+        for (let i = 0; i < docItems.length; i += BATCH_SIZE) {
+          const batch = docItems.slice(i, i + BATCH_SIZE);
+          const batchResults = await Promise.all(batch.map(async ({ id, data }) => {
+            const slug = data.slug || id;
+            const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
+            const resolved = await resolveDocHtml("templates", id, data);
+            return {
+              id,
+              slug,
+              publicUrl: buildPublicUrl(slug),
+              ownerEmail: data.ownerEmail || OWNER_EMAIL,
+              title: data.title || "Untitled",
+              category: data.category || "Other",
+              price: data.price || "",
+              discount: Number(data.discount) || 0,
+              desc: data.desc || "",
+              allowEdit: data.allowEdit !== false,
+              htmlContent: resolved.htmlContent,
+              rawHtmlContent: resolved.rawHtmlContent,
+              isPublishedLink: false,
+              sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
+              createdMs
+            };
+          }));
+          resolvedItems.push(...batchResults);
+          if (allTemplates.length === 0 || i + BATCH_SIZE >= docItems.length) {
+            allTemplates = [...resolvedItems];
+            renderCategoryBar();
+            renderTemplateGrid();
+          }
+        }
 
         resolvedItems.sort((a, b) => {
           if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
           return b.createdMs - a.createdMs;
         });
-
         allTemplates = resolvedItems;
         templatesLoadedOnce = true;
         renderCategoryBar();
