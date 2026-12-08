@@ -609,7 +609,7 @@
       max-height: 250px;
       border-radius: 14px;
       overflow: hidden;
-      background: #fff;
+      background: var(--bg);
       box-shadow: var(--neu-in);
       border: 1px solid rgba(255, 255, 255, 0.85);
       cursor: pointer;
@@ -3182,24 +3182,6 @@
       ctx.rotate(-Math.PI / 4);
       ctx.imageSmoothingEnabled = false;
 
-      // White heart backing
-      ctx.save();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-      ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
-      ctx.shadowBlur = 36;
-      const pad = cell * 1.4;
-      const bS = S + pad * 2;
-      const bHalf = bS / 2;
-      ctx.beginPath();
-      ctx.moveTo(-bHalf, bHalf);
-      ctx.lineTo(-bHalf, -bHalf);
-      ctx.arc(0, -bHalf, bHalf, Math.PI, 0, false);
-      ctx.arc(bHalf, 0, bHalf, -Math.PI / 2, Math.PI / 2, false);
-      ctx.lineTo(-bHalf, bHalf);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
       // Decorative QR-style modules clipped to the 2 semicircle lobes
       ctx.save();
       ctx.beginPath();
@@ -3296,19 +3278,19 @@
       } else {
         drawBlurredBg(ctx, W, H, ["#e0f2fe", "#dbeafe"]);
 
-        ctx.save();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-        ctx.shadowColor = "rgba(37, 99, 235, 0.18)";
-        ctx.shadowBlur = 44;
-        drawRoundRect(ctx, 130, 150, 940, 1010, 56);
-        ctx.fill();
-        ctx.restore();
+        drawQrMatrix(ctx, activeQrUrl, W / 2, 215, 760, "#0f172a");
 
-        drawQrMatrix(ctx, activeQrUrl, W / 2, 215, 740, "#0f172a");
-
-        ctx.fillStyle = "#0284c7";
+        ctx.fillStyle = qrCustomBgImage ? "#ffffff" : "#0284c7";
         ctx.font = "800 46px Inter, sans-serif";
-        ctx.fillText(activeQrTitle, W / 2, 1065, 840);
+        if (qrCustomBgImage) {
+          ctx.save();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.45)";
+          ctx.shadowBlur = 12;
+          ctx.fillText(activeQrTitle, W / 2, 1085, 900);
+          ctx.restore();
+        } else {
+          ctx.fillText(activeQrTitle, W / 2, 1085, 900);
+        }
 
         ctx.fillStyle = qrCustomBgImage ? "rgba(255,255,255,0.95)" : "#475569";
         ctx.font = "700 34px Inter, sans-serif";
@@ -5300,7 +5282,7 @@
               </div>
               <p class="wave-sub">Loading Please Wait...</p>
             </div>
-            <iframe sandbox="allow-scripts" loading="lazy"></iframe>
+            <iframe sandbox="allow-scripts"></iframe>
             <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
             ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
             <div class="preview-overlay">
@@ -5362,9 +5344,13 @@
         const mountCardIframe = () => {
           if (cardIframe.dataset.mounted) return;
           cardIframe.dataset.mounted = "1";
-          const hideLoader = () => { if (cardLoader) cardLoader.classList.add("hidden-loader"); };
+          const hideLoader = () => {
+            if (!cardLoader) return;
+            requestAnimationFrame(() => {
+              setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
+            });
+          };
           cardIframe.addEventListener("load", hideLoader, { once: true });
-          setTimeout(hideLoader, 2500);
           cardIframe.srcdoc = tpl.htmlContent;
         };
         if ("IntersectionObserver" in window) {
@@ -5523,7 +5509,6 @@
       document.getElementById("preview-title").textContent = tpl.title;
       if (previewModalLoader) {
         previewModalLoader.classList.remove("hidden-loader");
-        setTimeout(() => previewModalLoader.classList.add("hidden-loader"), 2500);
       }
       previewFrame.srcdoc = tpl.htmlContent;
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
