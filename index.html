@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EPOSTCARDMM — Template Store</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -3542,6 +3544,7 @@
         await syncUserInfoAndPrivacy(user);
       }
       if (isOwnerUser) {
+        loadGeneratedLinksForOwner();
         await loadRegisteredUsers();
         await handleTelegramUrlAction();
       }
@@ -4425,6 +4428,37 @@
       }
     });
 
+    // Lightweight IndexedDB Cache for instant startup
+    function idbGetCache(key) {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open("epostcard_cache_db", 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+          };
+          req.onsuccess = () => {
+            const tx = req.result.transaction("kv", "readonly");
+            const g = tx.objectStore("kv").get(key);
+            g.onsuccess = () => resolve(g.result || null);
+            g.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+    function idbSetCache(key, val) {
+      try {
+        const req = indexedDB.open("epostcard_cache_db", 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+        };
+        req.onsuccess = () => {
+          const tx = req.result.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(val, key);
+        };
+      } catch {}
+    }
+
     // Load Templates, Stats, Feedback & Generated Links
     let templatesLoadedOnce = false;
     function withTimeout(promise, ms = 18000) {
@@ -4434,11 +4468,53 @@
       ]);
     }
 
-    async function loadTemplates() {
-      templateListEl.innerHTML = WAVE_LOADER_HTML;
+    async function loadGeneratedLinksForOwner() {
+      if (!isOwnerUser) return;
       try {
+        const qLinks = query(collection(db, "templates"), where("isPublishedLink", "==", true));
+        const snap = await getDocs(qLinks);
+        const links = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const slug = data.slug || docSnap.id;
+          const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
+          links.push({
+            id: docSnap.id,
+            slug,
+            publicUrl: buildPublicUrl(slug),
+            ownerEmail: data.ownerEmail || OWNER_EMAIL,
+            title: data.title || "Untitled",
+            createdMs
+          });
+        });
+        links.sort((a, b) => b.createdMs - a.createdMs);
+        generatedLinks = links;
+        renderGeneratedLinksList();
+      } catch (err) {
+        console.error("Load owner links error:", err);
+      }
+    }
+
+    async function loadTemplates(useCacheFirst = true) {
+      if (useCacheFirst && allTemplates.length === 0) {
+        const cached = await idbGetCache("store_templates_v1");
+        if (cached && Array.isArray(cached.templates) && cached.templates.length > 0) {
+          allTemplates = cached.templates;
+          templateStatsMap = cached.stats || {};
+          feedbackMap = cached.feedback || {};
+          renderCategoryBar();
+          renderTemplateGrid();
+        } else {
+          templateListEl.innerHTML = WAVE_LOADER_HTML;
+        }
+      } else if (allTemplates.length === 0) {
+        templateListEl.innerHTML = WAVE_LOADER_HTML;
+      }
+
+      try {
+        const storeQuery = query(collection(db, "templates"), where("isPublishedLink", "==", false));
         const [snapshot, statsSnap, fbSnap] = await withTimeout(Promise.all([
-          getDocs(collection(db, "templates")),
+          getDocs(storeQuery),
           getDocs(collection(db, "template_stats")).catch(() => null),
           getDocs(collection(db, "template_feedback")).catch(() => null)
         ]));
@@ -4461,18 +4537,13 @@
           });
         }
 
-        allTemplates = [];
-        generatedLinks = [];
-
         const docItems = [];
         snapshot.forEach((docSnap) => docItems.push({ id: docSnap.id, data: docSnap.data() }));
 
         const resolvedItems = await Promise.all(docItems.map(async ({ id, data }) => {
           const slug = data.slug || id;
           const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
-          const resolved = data.isPublishedLink
-            ? { htmlContent: data.htmlContent || "", rawHtmlContent: "" }
-            : await resolveDocHtml("templates", id, data);
+          const resolved = await resolveDocHtml("templates", id, data);
           return {
             id,
             slug,
@@ -4486,39 +4557,41 @@
             allowEdit: data.allowEdit !== false,
             htmlContent: resolved.htmlContent,
             rawHtmlContent: resolved.rawHtmlContent,
-            isPublishedLink: !!data.isPublishedLink,
+            isPublishedLink: false,
             sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
             createdMs
           };
         }));
 
-        resolvedItems.forEach((item) => {
-          if (item.isPublishedLink) generatedLinks.push(item);
-          else allTemplates.push(item);
-        });
-
-        allTemplates.sort((a, b) => {
+        resolvedItems.sort((a, b) => {
           if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
           return b.createdMs - a.createdMs;
         });
-        generatedLinks.sort((a, b) => b.createdMs - a.createdMs);
 
+        allTemplates = resolvedItems;
         templatesLoadedOnce = true;
         renderCategoryBar();
         renderTemplateGrid();
-        renderGeneratedLinksList();
+        idbSetCache("store_templates_v1", {
+          templates: allTemplates,
+          stats: templateStatsMap,
+          feedback: feedbackMap
+        });
+        if (isOwnerUser) loadGeneratedLinksForOwner();
       } catch (err) {
-        templateListEl.innerHTML = `
-          <div style="grid-column:1/-1; text-align:center; padding:24px;">
-            <p style="color:var(--danger); font-size:0.9rem; margin-bottom:12px;">Error: ${escapeHtml(err.message)}</p>
-            <button type="button" class="btn-primary" onclick="location.reload()">Retry</button>
-          </div>
-        `;
+        if (allTemplates.length === 0) {
+          templateListEl.innerHTML = `
+            <div style="grid-column:1/-1; text-align:center; padding:24px;">
+              <p style="color:var(--danger); font-size:0.9rem; margin-bottom:12px;">Error: ${escapeHtml(err.message)}</p>
+              <button type="button" class="btn-primary" onclick="location.reload()">Retry</button>
+            </div>
+          `;
+        }
       }
     }
 
     // Start loading catalog immediately without waiting for Auth
-    loadTemplates();
+    loadTemplates(true);
 
     // Like & Comments
     async function toggleLike(tplId) {
@@ -5264,10 +5337,25 @@
 
         const cardIframe = card.querySelector("iframe");
         const cardLoader = card.querySelector(".card-preview-loader");
-        cardIframe.addEventListener("load", () => {
-          if (cardLoader) cardLoader.classList.add("hidden-loader");
-        });
-        cardIframe.srcdoc = tpl.htmlContent;
+        const mountCardIframe = () => {
+          if (cardIframe.dataset.mounted) return;
+          cardIframe.dataset.mounted = "1";
+          const hideLoader = () => { if (cardLoader) cardLoader.classList.add("hidden-loader"); };
+          cardIframe.addEventListener("load", hideLoader, { once: true });
+          setTimeout(hideLoader, 2500);
+          cardIframe.srcdoc = tpl.htmlContent;
+        };
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver((entries, obs) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              obs.disconnect();
+              mountCardIframe();
+            }
+          }, { rootMargin: "220px" });
+          io.observe(card);
+        } else {
+          mountCardIframe();
+        }
         card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
         card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
         card.querySelector(".btn-order-act").addEventListener("click", () => initiateOrder(tpl));
@@ -5411,7 +5499,10 @@
     function openPreview(tpl) {
       selectedTemplate = tpl;
       document.getElementById("preview-title").textContent = tpl.title;
-      if (previewModalLoader) previewModalLoader.classList.remove("hidden-loader");
+      if (previewModalLoader) {
+        previewModalLoader.classList.remove("hidden-loader");
+        setTimeout(() => previewModalLoader.classList.add("hidden-loader"), 2500);
+      }
       previewFrame.srcdoc = tpl.htmlContent;
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
       previewOrderBtn.classList.remove("hidden");
