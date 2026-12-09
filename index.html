@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1338,6 +1338,7 @@
       </button>
     </div>
     <div class="user-area">
+      <button type="button" id="btn-lang-toggle" class="btn-neu" style="padding:6px 11px; font-size:0.76rem; border-radius:999px; font-weight:700;" title="Switch Language (MM / ENG)">🌐 <span id="lang-toggle-label">EN</span></button>
       <div id="header-user-avatar" class="header-user-avatar hidden"></div>
       <span id="user-email" class="user-email"></span>
       <button id="btn-login" class="btn-primary">Gmail Login</button>
@@ -1682,6 +1683,13 @@
               Privacy &amp; Policy
             </span>
           </button>
+          <button type="button" class="profile-menu-item" id="pf-btn-lang">
+            <span class="profile-menu-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span id="pf-lang-label">Language</span>
+            </span>
+            <span class="answers-badge" id="pf-lang-badge">ENG / MM</span>
+          </button>
           <button type="button" class="profile-menu-item hidden" id="pf-btn-toggle-owner-mode">
             <span class="profile-menu-left" style="color:var(--primary-dark);">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M21 3l-7 7"/><path d="M3 3l7 7"/></svg>
@@ -1771,6 +1779,7 @@
       </div>
       <div id="card-editor-meta-bar" class="editor-meta-bar hidden">
         <input type="text" id="card-link-title" placeholder="Card Title (e.g. Alex & Mia)" />
+        <input type="email" id="card-owner-email" class="hidden" placeholder="Answer Gmail (e.g. user@gmail.com)" title="Gmail where answers will be sent" />
       </div>
       <iframe id="upload-editor-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals"></iframe>
     </div>
@@ -2267,6 +2276,273 @@
       "tab-telegram": "Telegram & Bot Info"
     };
 
+    let currentLang = "mm";
+    try {
+      const savedLang = localStorage.getItem("epostcard_lang");
+      if (savedLang === "mm" || savedLang === "en") currentLang = savedLang;
+    } catch {}
+
+    const I18N = {
+      en: {
+        login: "Gmail Login",
+        ownerBadge: "Owner",
+        userMode: "User Mode",
+        ownerMode: "Owner Mode",
+        switchToUserMode: "Switch to User Mode",
+        switchToOwnerMode: "Switch to Owner Mode",
+        browseTemplates: "Browse Templates",
+        popularTemplates: "Popular Templates",
+        searchPlaceholder: "Search templates...",
+        loadingWait: "Loading Please Wait...",
+        noTemplates: "No templates found.",
+        template: "Template",
+        all: "All",
+        orderOnly: "Order Only",
+        editable: "Editable",
+        popular: "Popular",
+        myProfile: "My Profile",
+        notifications: "Notifications",
+        myLink: "My Link",
+        myDraft: "My Draft",
+        myMessage: "My Message",
+        ownerInfo: "Owner Info",
+        privacyPolicy: "Privacy & Policy",
+        languageLabel: "Language",
+        logOut: "Log Out",
+        preview: "Preview",
+        order: "Order",
+        edit: "Edit",
+        seeMore: "See more",
+        seeLess: "See less",
+        cardTitlePlaceholder: "Card Title (e.g. Alex & Mia)",
+        answerGmailPlaceholder: "Answer Gmail (e.g. user@gmail.com)",
+        saveDraft: "Save Draft",
+        generateLink: "Generate Link",
+        proceedPayment: "Proceed to Payment",
+        saveUpdateLink: "Save & Update Link",
+        saveEdits: "Save Edits",
+        close: "Close",
+        linkReady: "Link Ready",
+        linkReadySub: "Your customized card link is ready to share.",
+        copyLink: "Copy Link",
+        open: "Open",
+        paymentReceipt: "Payment & Receipt",
+        uploadReceiptLabel: "Upload Payment Receipt / Screenshot",
+        cancel: "Cancel",
+        submitApproval: "Submit & Request Approval",
+        orderViaTg: "Order via Telegram",
+        orderNoteLabel: "Names / Date / Custom Notes",
+        msgOwnerTg: "Message Owner on Telegram",
+        comments: "Comments",
+        commentPlaceholder: "Write a comment...",
+        postComment: "Post Comment",
+        qrTitle: "QR Code Generator",
+        downloadQr: "Download QR PNG",
+        confirmAction: "Confirm Action",
+        deleteBtn: "Delete",
+        invalidGmail: "Please enter a valid Gmail address.",
+        copied: "Copied to clipboard!",
+        linkGeneratedCopied: "Link generated & copied!",
+        linkUpdated: "Published link updated!",
+        paneTitles: {
+          "tab-upload": "Template Upload",
+          "tab-approvals": "Approve Requests",
+          "tab-links": "Generated Links",
+          "tab-payment": "Payment Info",
+          "tab-users": "Registered Users",
+          "tab-notify": "Send Notification",
+          "tab-branding": "Website Logo & Name",
+          "tab-telegram": "Telegram & Bot Info"
+        }
+      },
+      mm: {
+        login: "Gmail ဖြင့်ဝင်ရန်",
+        ownerBadge: "ပိုင်ရှင်",
+        userMode: "User မုဒ်",
+        ownerMode: "Owner မုဒ်",
+        switchToUserMode: "User မုဒ်သို့ ပြောင်းရန်",
+        switchToOwnerMode: "Owner မုဒ်သို့ ပြောင်းရန်",
+        browseTemplates: "တမ်းပလိတ်များ ကြည့်ရန်",
+        popularTemplates: "လူကြိုက်များသော တမ်းပလိတ်များ",
+        searchPlaceholder: "တမ်းပလိတ် ရှာရန်...",
+        loadingWait: "ခဏစောင့်ပါ...",
+        noTemplates: "တမ်းပလိတ် မတွေ့ပါ။",
+        template: "တမ်းပလိတ်",
+        all: "အားလုံး",
+        orderOnly: "အော်ဒါသီးသန့်",
+        editable: "ပြင်ဆင်နိုင်သော",
+        popular: "လူကြိုက်များ",
+        myProfile: "ပရိုဖိုင်",
+        notifications: "အသိပေးချက်များ",
+        myLink: "ကျွန်ုပ်၏ လင့်ခ်များ",
+        myDraft: "မူကြမ်းများ",
+        myMessage: "ဝင်လာသော စာများ",
+        ownerInfo: "ပိုင်ရှင် အချက်အလက်",
+        privacyPolicy: "ကိုယ်ရေးလုံခြုံမှု မူဝါဒ",
+        languageLabel: "ဘာသာစကား",
+        logOut: "ထွက်ရန်",
+        preview: "ကြည့်ရန်",
+        order: "မှာယူရန်",
+        edit: "ပြင်ရန်",
+        seeMore: "ပိုကြည့်ရန်",
+        seeLess: "လျှော့ကြည့်ရန်",
+        cardTitlePlaceholder: "ကတ်ခေါင်းစဉ် (ဥပမာ - Alex & Mia)",
+        answerGmailPlaceholder: "အဖြေဝင်မည့် Gmail (ဥပမာ - user@gmail.com)",
+        saveDraft: "မူကြမ်းသိမ်းရန်",
+        generateLink: "လင့်ခ်ထုတ်ရန်",
+        proceedPayment: "ငွေပေးချေရန်",
+        saveUpdateLink: "သိမ်းပြီး လင့်ခ်ပြင်ရန်",
+        saveEdits: "ပြင်ဆင်မှု သိမ်းရန်",
+        close: "ပိတ်ရန်",
+        linkReady: "လင့်ခ် အသင့်ဖြစ်ပါပြီ",
+        linkReadySub: "သင်ပြင်ဆင်ထားသော ကတ်လင့်ခ်ကို မျှဝေနိုင်ပါပြီ။",
+        copyLink: "လင့်ခ်ကူးရန်",
+        open: "ဖွင့်ရန်",
+        paymentReceipt: "ငွေပေးချေမှုနှင့် ပြေစာ",
+        uploadReceiptLabel: "ငွေလွှဲပြေစာ / Screenshot တင်ရန်",
+        cancel: "မလုပ်တော့ပါ",
+        submitApproval: "တင်သွင်းပြီး အတည်ပြုချက်တောင်းရန်",
+        orderViaTg: "Telegram မှ မှာယူရန်",
+        orderNoteLabel: "အမည် / ရက်စွဲ / မှတ်ချက်",
+        msgOwnerTg: "Telegram မှ ပိုင်ရှင်ထံ ပို့ရန်",
+        comments: "မှတ်ချက်များ",
+        commentPlaceholder: "မှတ်ချက်ရေးရန်...",
+        postComment: "မှတ်ချက်တင်ရန်",
+        qrTitle: "QR ကုဒ် ထုတ်ရန်",
+        downloadQr: "QR PNG ဒေါင်းလုဒ်ဆွဲရန်",
+        confirmAction: "အတည်ပြုပါ",
+        deleteBtn: "ဖျက်ရန်",
+        invalidGmail: "မှန်ကန်သော Gmail လိပ်စာ ထည့်ပေးပါ။",
+        copied: "ကူးယူပြီးပါပြီ!",
+        linkGeneratedCopied: "လင့်ခ်ထုတ်ပြီး ကူးယူပြီးပါပြီ!",
+        linkUpdated: "လင့်ခ်ကို အသစ်ပြင်ဆင်ပြီးပါပြီ!",
+        paneTitles: {
+          "tab-upload": "တမ်းပလိတ် တင်ရန်",
+          "tab-approvals": "တောင်းဆိုမှု အတည်ပြုရန်",
+          "tab-links": "ထုတ်ထားသော လင့်ခ်များ",
+          "tab-payment": "ငွေပေးချေမှု အချက်အလက်",
+          "tab-users": "မှတ်ပုံတင်ထားသူများ",
+          "tab-notify": "အသိပေးချက် ပို့ရန်",
+          "tab-branding": "ဝဘ်ဆိုက် လိုဂိုနှင့် အမည်",
+          "tab-telegram": "Telegram နှင့် Bot အချက်အလက်"
+        }
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function applyLanguage(lang, skipRerender = false) {
+      currentLang = lang === "mm" ? "mm" : "en";
+      try { localStorage.setItem("epostcard_lang", currentLang); } catch {}
+      document.documentElement.lang = currentLang === "mm" ? "my" : "en";
+
+      const langLabel = document.getElementById("lang-toggle-label");
+      if (langLabel) langLabel.textContent = currentLang === "mm" ? "MM" : "ENG";
+      const pfLangBadge = document.getElementById("pf-lang-badge");
+      if (pfLangBadge) pfLangBadge.textContent = currentLang === "mm" ? "မြန်မာ" : "ENG";
+      const pfLangLabel = document.getElementById("pf-lang-label");
+      if (pfLangLabel) pfLangLabel.textContent = t("languageLabel");
+
+      const setTxt = (sel, txt) => {
+        const el = document.querySelector(sel);
+        if (el) el.textContent = txt;
+      };
+      const setPh = (sel, txt) => {
+        const el = document.querySelector(sel);
+        if (el) el.placeholder = txt;
+      };
+
+      setTxt("#btn-login", t("login"));
+      setTxt("#owner-badge", t("ownerBadge"));
+      setTxt("#search-input", "");
+      setPh("#search-input", t("searchPlaceholder"));
+      setPh("#card-link-title", t("cardTitlePlaceholder"));
+      setPh("#card-owner-email", t("answerGmailPlaceholder"));
+      setPh("#comment-input", t("commentPlaceholder"));
+
+      setTxt("#udyn-popular span", t("popular"));
+      setTxt("#udyn-profile span:first-of-type", t("myProfile"));
+      if (typeof udynTemplateLabel !== "undefined" && udynTemplateLabel) {
+        udynTemplateLabel.textContent =
+          activeEditFilter === "order_only" ? t("orderOnly") :
+          activeEditFilter === "editable" ? t("editable") : t("template");
+      }
+
+      const efAll = document.querySelector('#template-filter-popover .cat-pill[data-editfilter="all"]');
+      if (efAll && efAll.firstChild) efAll.firstChild.textContent = t("all") + " ";
+      const efOrder = document.querySelector('#template-filter-popover .cat-pill[data-editfilter="order_only"]');
+      if (efOrder && efOrder.firstChild) efOrder.firstChild.textContent = t("orderOnly") + " ";
+      const efEdit = document.querySelector('#template-filter-popover .cat-pill[data-editfilter="editable"]');
+      if (efEdit && efEdit.firstChild) efEdit.firstChild.textContent = t("editable") + " ";
+
+      if (typeof catalogHeading !== "undefined" && catalogHeading) {
+        catalogHeading.textContent = userViewMode === "popular" ? t("popularTemplates") : t("browseTemplates");
+      }
+
+      setTxt("#profile-section h3", t("myProfile"));
+      const setProfileBtnText = (id, text) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const left = btn.querySelector(".profile-menu-left");
+        if (!left) return;
+        const nodes = Array.from(left.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim());
+        if (nodes.length > 0) {
+          nodes[nodes.length - 1].textContent = " " + text;
+        }
+      };
+      setProfileBtnText("pf-btn-notifications", t("notifications"));
+      setProfileBtnText("pf-btn-my-links", t("myLink"));
+      setProfileBtnText("pf-btn-my-drafts", t("myDraft"));
+      setProfileBtnText("pf-btn-my-messages", t("myMessage"));
+      setProfileBtnText("pf-btn-owner-info", t("ownerInfo"));
+      setProfileBtnText("pf-btn-privacy", t("privacyPolicy"));
+      setProfileBtnText("pf-btn-logout", t("logOut"));
+
+      setTxt("#btn-save-draft", t("saveDraft"));
+      setTxt("#btn-close-upload-editor", t("close"));
+      setTxt("#link-result-modal .modal-head h3", t("linkReady"));
+      setTxt("#link-result-modal .modal-box > p", t("linkReadySub"));
+      setTxt("#btn-modal-copy-link", t("copyLink"));
+      setTxt("#btn-modal-open-link", t("open"));
+      setTxt("#payment-modal .modal-head h3", t("paymentReceipt"));
+      setTxt('label[for="pay-slip-file"]', t("uploadReceiptLabel"));
+      setTxt("#cancel-payment-btn", t("cancel"));
+      setTxt("#btn-submit-payment", t("submitApproval"));
+      setTxt("#order-modal .modal-head h3", t("orderViaTg"));
+      setTxt('label[for="order-note"]', t("orderNoteLabel"));
+      setTxt("#close-order", t("cancel"));
+      setTxt('#order-form button[type="submit"]', t("msgOwnerTg"));
+      setTxt("#btn-post-comment", t("postComment"));
+      setTxt("#qr-modal .modal-head h3", t("qrTitle"));
+      setTxt("#btn-qr-download", t("downloadQr"));
+      setTxt("#confirm-modal .modal-head h3", t("confirmAction"));
+      setTxt("#confirm-cancel", t("cancel"));
+      setTxt("#confirm-ok", t("deleteBtn"));
+      setTxt("#preview-edit-link-btn", currentLang === "mm" ? "ပြင်ပြီး လင့်ခ်ထုတ်ရန်" : "Edit & Get Link");
+      setTxt("#preview-order-btn", currentLang === "mm" ? "အခုမှာယူရန်" : "Order Now");
+      setTxt("#close-preview", t("close"));
+
+      if (isActualOwner) {
+        const toggleLabel = document.getElementById("toggle-owner-mode-label");
+        const pfToggleLabel = document.getElementById("pf-toggle-owner-label");
+        if (toggleLabel) toggleLabel.textContent = isOwnerUser ? t("userMode") : t("ownerMode");
+        if (pfToggleLabel) pfToggleLabel.textContent = isOwnerUser ? t("switchToUserMode") : t("switchToOwnerMode");
+      }
+
+      const activePane = document.querySelector(".owner-tab-pane.active");
+      if (activePane && ownerPanelActiveTitle) {
+        ownerPanelActiveTitle.textContent = (I18N[currentLang].paneTitles && I18N[currentLang].paneTitles[activePane.id]) || PANE_TITLES[activePane.id] || "Owner Panel";
+      }
+
+      if (!skipRerender && typeof allTemplates !== "undefined" && allTemplates.length > 0) {
+        renderCategoryBar();
+        renderTemplateGrid(true);
+      }
+    }
+
+
     const WAVE_LOADER_HTML = `
       <div class="wave-loader-box">
         <div class="wave-brand" aria-label="EPOSTCARDMM">
@@ -2638,7 +2914,7 @@
       } else {
         profileSection.classList.add("hidden");
         catalogSection.classList.remove("hidden");
-        catalogHeading.textContent = mode === "popular" ? "Popular Templates" : "Browse Templates";
+        catalogHeading.textContent = mode === "popular" ? t("popularTemplates") : t("browseTemplates");
         renderTemplateGrid(false);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2646,6 +2922,20 @@
 
     const tplFilterPopover = document.getElementById("template-filter-popover");
     const udynTemplateLabel = udynTemplateBtn.querySelector("span");
+
+    const btnLangToggle = document.getElementById("btn-lang-toggle");
+    if (btnLangToggle) {
+      btnLangToggle.addEventListener("click", () => {
+        applyLanguage(currentLang === "en" ? "mm" : "en");
+      });
+    }
+    const pfBtnLang = document.getElementById("pf-btn-lang");
+    if (pfBtnLang) {
+      pfBtnLang.addEventListener("click", () => {
+        applyLanguage(currentLang === "en" ? "mm" : "en");
+      });
+    }
+    applyLanguage(currentLang, true);
 
     udynTemplateBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -2674,8 +2964,8 @@
         });
         if (udynTemplateLabel) {
           udynTemplateLabel.textContent =
-            activeEditFilter === "order_only" ? "Order Only" :
-            activeEditFilter === "editable" ? "Editable" : "Template";
+            activeEditFilter === "order_only" ? t("orderOnly") :
+            activeEditFilter === "editable" ? t("editable") : t("template");
         }
         tplFilterPopover.classList.add("hidden");
         renderTemplateGrid();
@@ -2784,12 +3074,17 @@
       uploadEditorFrame.srcdoc = "";
       uploadEditorModal.classList.add("open");
 
+      const cardOwnerEmailInput = document.getElementById("card-owner-email");
       if (mode === "edit_published" && tpl) {
         uploadEditorTitle.textContent = `Edit Published Card "${tpl.title}"`;
         cardEditorMetaBar.classList.remove("hidden");
         btnSaveDraft.classList.add("hidden");
         document.getElementById("card-link-title").value = tpl.title;
-        btnApplyEditedHtml.textContent = "Save & Update Link";
+        if (cardOwnerEmailInput) {
+          cardOwnerEmailInput.classList.toggle("hidden", !isOwnerUser);
+          cardOwnerEmailInput.value = (tpl.ownerEmail || getActiveOwnerEmail()).trim().toLowerCase();
+        }
+        btnApplyEditedHtml.textContent = t("saveUpdateLink");
         const editorHtml = prepareHtmlForInlineEditor(tpl.rawHtmlContent || tpl.htmlContent);
         requestAnimationFrame(() => { uploadEditorFrame.srcdoc = editorHtml; });
       } else if (mode === "card" && tpl) {
@@ -2801,14 +3096,19 @@
         cardEditorMetaBar.classList.remove("hidden");
         btnSaveDraft.classList.remove("hidden");
         document.getElementById("card-link-title").value = tpl.title;
-        btnApplyEditedHtml.textContent = isOwnerUser ? "Generate Link" : "Proceed to Payment";
+        if (cardOwnerEmailInput) {
+          cardOwnerEmailInput.classList.toggle("hidden", !isOwnerUser);
+          cardOwnerEmailInput.value = getActiveOwnerEmail();
+        }
+        btnApplyEditedHtml.textContent = isOwnerUser ? t("generateLink") : t("proceedPayment");
         const editorHtml = prepareHtmlForInlineEditor(tpl.rawHtmlContent || tpl.htmlContent);
         requestAnimationFrame(() => { uploadEditorFrame.srcdoc = editorHtml; });
       } else {
         uploadEditorTitle.textContent = "Edit Uploaded HTML";
         cardEditorMetaBar.classList.add("hidden");
+        if (cardOwnerEmailInput) cardOwnerEmailInput.classList.add("hidden");
         btnSaveDraft.classList.add("hidden");
-        btnApplyEditedHtml.textContent = "Save Edits";
+        btnApplyEditedHtml.textContent = t("saveEdits");
         requestAnimationFrame(() => { uploadEditorFrame.srcdoc = htmlStr; });
       }
     }
@@ -2882,6 +3182,9 @@
     // Editor Primary Action
     btnApplyEditedHtml.addEventListener("click", async () => {
       try {
+        const rawEditedHtml = (uploadEditorFrame.contentDocument && uploadEditorFrame.contentDocument.documentElement)
+          ? ("<!DOCTYPE html>\n" + uploadEditorFrame.contentDocument.documentElement.outerHTML)
+          : "";
         const finalHtml = extractEditedHtmlFromFrame();
 
         if (editorModeContext === "upload") {
@@ -2897,25 +3200,41 @@
             showToast("Edit window (3 days after approval) has expired.", "error");
             return;
           }
+          const cardOwnerEmailEl = document.getElementById("card-owner-email");
+          const rawEditEmail = isOwnerUser && cardOwnerEmailEl ? cardOwnerEmailEl.value.trim().toLowerCase() : "";
+          if (isOwnerUser && rawEditEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEditEmail)) {
+            showToast(t("invalidGmail"), "error");
+            return;
+          }
           btnApplyEditedHtml.disabled = true;
           btnApplyEditedHtml.textContent = "Updating...";
           const titleVal = document.getElementById("card-link-title").value.trim() || (editingSourceTemplate && editingSourceTemplate.title) || "EPOSTCARDMM";
-          await saveDocWithChunks("templates", editingPublishedSlug, {
+          const updatePayload = {
             title: titleVal,
             updatedAt: serverTimestamp()
-          }, finalHtml, "", true);
+          };
+          if (isOwnerUser && rawEditEmail) {
+            updatePayload.ownerEmail = rawEditEmail;
+          }
+          await saveDocWithChunks("templates", editingPublishedSlug, updatePayload, finalHtml, rawEditedHtml || finalHtml, true);
           uploadEditorModal.classList.remove("open");
           uploadEditorFrame.srcdoc = "";
           editingPublishedSlug = null;
           editingPublishedApprovedMs = 0;
-          showToast("Published link updated!", "success");
+          showToast(t("linkUpdated"), "success");
           await Promise.all([loadTemplates(), loadMyLinkRequests()]);
           return;
         }
 
         if (!currentUser || !editingSourceTemplate) return;
         const titleVal = document.getElementById("card-link-title").value.trim() || editingSourceTemplate.title;
-        const ownerEmailVal = getActiveOwnerEmail();
+        const cardOwnerEmailEl = document.getElementById("card-owner-email");
+        const rawCustomEmail = isOwnerUser && cardOwnerEmailEl ? cardOwnerEmailEl.value.trim().toLowerCase() : "";
+        if (isOwnerUser && rawCustomEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawCustomEmail)) {
+          showToast(t("invalidGmail"), "error");
+          return;
+        }
+        const ownerEmailVal = (isOwnerUser && rawCustomEmail) ? rawCustomEmail : getActiveOwnerEmail();
         const sourceTplId = editingSourceTemplate.templateId || editingSourceTemplate.id;
 
         if (isOwnerUser) {
@@ -2938,7 +3257,7 @@
             sourceTemplateId: sourceTplId,
             isPublishedLink: true,
             createdAt: serverTimestamp()
-          }, finalHtml);
+          }, finalHtml, rawEditedHtml || finalHtml);
           await incrementTemplateUsage(sourceTplId);
 
           if (activeDraftId) {
@@ -2959,6 +3278,7 @@
             ownerEmailVal,
             sourceTplId,
             finalHtml,
+            rawEditedHtml: rawEditedHtml || finalHtml,
             paidAmount: pricing.finalPrice,
             template: editingSourceTemplate
           };
@@ -3059,7 +3379,7 @@
           paidAmount: sub.paidAmount || "",
           status: "pending",
           createdAt: serverTimestamp()
-        }, sub.finalHtml);
+        }, sub.finalHtml, sub.rawEditedHtml || sub.finalHtml);
 
         await incrementTemplateUsage(sub.sourceTplId);
 
@@ -3402,7 +3722,7 @@
       document.querySelectorAll(".owner-tab-pane").forEach((pane) => {
         pane.classList.toggle("active", pane.id === tabId);
       });
-      ownerPanelActiveTitle.textContent = PANE_TITLES[tabId] || "Owner Panel";
+      ownerPanelActiveTitle.textContent = (I18N[currentLang] && I18N[currentLang].paneTitles && I18N[currentLang].paneTitles[tabId]) || PANE_TITLES[tabId] || "Owner Panel";
       dynTogglePanel.classList.toggle("active", tabId === "tab-upload");
       dynApprovalsBtn.classList.toggle("active", tabId === "tab-approvals");
       dynLinksBtn.classList.toggle("active", tabId === "tab-links");
@@ -3533,8 +3853,8 @@
       pfBtnToggleOwnerMode.classList.toggle("hidden", !isActualOwner);
 
       if (isActualOwner) {
-        toggleOwnerModeLabel.textContent = isOwnerUser ? "User Mode" : "Owner Mode";
-        pfToggleOwnerLabel.textContent = isOwnerUser ? "Switch to User Mode" : "Switch to Owner Mode";
+        toggleOwnerModeLabel.textContent = isOwnerUser ? t("userMode") : t("ownerMode");
+        pfToggleOwnerLabel.textContent = isOwnerUser ? t("switchToUserMode") : t("switchToOwnerMode");
       }
       if (!isOwnerUser) {
         setOwnerPanelOpen(false);
@@ -4391,9 +4711,9 @@
         const req = reqSnap.data();
 
         if (approveSlug) {
-          const reqHtml = req.isChunked
-            ? (await resolveDocHtml("link_requests", targetSlug, req)).htmlContent
-            : (req.htmlContent || "");
+          const reqResolved = await resolveDocHtml("link_requests", targetSlug, req);
+          const reqHtml = reqResolved.htmlContent || "";
+          const reqRawHtml = reqResolved.rawHtmlContent || reqHtml;
           const publicUrl = req.publicUrl || buildPublicUrl(targetSlug);
           await saveDocWithChunks("templates", targetSlug, {
             title: req.title || "EPOSTCARDMM",
@@ -4407,7 +4727,7 @@
             isPublishedLink: true,
             approvedAt: serverTimestamp(),
             createdAt: serverTimestamp()
-          }, reqHtml);
+          }, reqHtml, reqRawHtml);
           await updateDoc(reqRef, {
             status: "approved",
             publicUrl,
@@ -4847,6 +5167,7 @@
             <button type="button" class="btn-primary btn-copy-item">Copy</button>
             <button type="button" class="btn-neu btn-open-item">Open</button>
             <button type="button" class="btn-neu btn-qr-item">QR</button>
+            <button type="button" class="btn-neu btn-edit-item">${escapeHtml(t("edit"))}</button>
             <button type="button" class="btn-danger btn-icon btn-del-item" title="Delete">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             </button>
@@ -4855,6 +5176,33 @@
         el.querySelector(".btn-copy-item").addEventListener("click", () => copyText(item.publicUrl));
         el.querySelector(".btn-open-item").addEventListener("click", () => window.open(item.publicUrl, "_blank"));
         el.querySelector(".btn-qr-item").addEventListener("click", () => openQrModal(item.publicUrl, item.title));
+        el.querySelector(".btn-edit-item").addEventListener("click", async () => {
+          const btn = el.querySelector(".btn-edit-item");
+          btn.disabled = true;
+          try {
+            const tplSnap = await getDoc(doc(db, "templates", item.id));
+            if (!tplSnap.exists()) {
+              showToast("Published card not found.", "error");
+              return;
+            }
+            const tplData = tplSnap.data();
+            const resolved = await resolveDocHtml("templates", item.id, tplData);
+            const editorHtml = resolved.rawHtmlContent || resolved.htmlContent || "";
+            editingPublishedSlug = item.id;
+            editingPublishedApprovedMs = Date.now();
+            openUploadEditor(editorHtml, "edit_published", {
+              id: item.id,
+              title: tplData.title || item.title || "Card",
+              ownerEmail: tplData.ownerEmail || item.ownerEmail || getActiveOwnerEmail(),
+              rawHtmlContent: editorHtml,
+              htmlContent: editorHtml
+            });
+          } catch (err) {
+            showToast("Load Error: " + err.message, "error");
+          } finally {
+            btn.disabled = false;
+          }
+        });
         el.querySelector(".btn-del-item").addEventListener("click", async () => {
           const ok = await askConfirm(`Delete link "${item.title}"?`);
           if (!ok) return;
@@ -4991,9 +5339,9 @@
             try {
               const slug = req.slug || req.id;
               const publicUrl = req.publicUrl || buildPublicUrl(slug);
-              const reqHtml = req.isChunked
-                ? (await resolveDocHtml("link_requests", req.id, req)).htmlContent
-                : (req.htmlContent || "");
+              const reqResolved = await resolveDocHtml("link_requests", req.id, req);
+              const reqHtml = reqResolved.htmlContent || "";
+              const reqRawHtml = reqResolved.rawHtmlContent || reqHtml;
               await saveDocWithChunks("templates", slug, {
                 title: req.title || "EPOSTCARDMM",
                 category: req.category || "Other",
@@ -5006,7 +5354,7 @@
                 isPublishedLink: true,
                 approvedAt: serverTimestamp(),
                 createdAt: serverTimestamp()
-              }, reqHtml);
+              }, reqHtml, reqRawHtml);
               await updateDoc(doc(db, "link_requests", req.id), {
                 status: "approved",
                 publicUrl,
@@ -5169,9 +5517,10 @@
                 const tplData = tplSnap.data();
                 const liveApprovedMs = tplData.approvedAt && tplData.approvedAt.toMillis ? tplData.approvedAt.toMillis() : approvedMs;
                 const sourceTplId = tplData.sourceTemplateId || req.sourceTemplateId || req.templateId || "";
-                let editorSourceHtml = "";
+                const resolved = await resolveDocHtml("templates", slug, tplData);
+                let editorSourceHtml = resolved.rawHtmlContent || resolved.htmlContent || "";
 
-                if (sourceTplId) {
+                if (!editorSourceHtml && sourceTplId) {
                   const cachedSrc = allTemplates.find((t) => t.id === sourceTplId);
                   if (cachedSrc) {
                     editorSourceHtml = cachedSrc.rawHtmlContent || cachedSrc.htmlContent || "";
@@ -5184,17 +5533,13 @@
                   }
                 }
 
-                if (!editorSourceHtml) {
-                  const resolved = await resolveDocHtml("templates", slug, tplData);
-                  editorSourceHtml = resolved.rawHtmlContent || resolved.htmlContent || "";
-                }
-
                 editingPublishedSlug = slug;
                 editingPublishedApprovedMs = liveApprovedMs;
                 myLinksModal.classList.remove("open");
                 openUploadEditor(editorSourceHtml, "edit_published", {
                   id: slug,
                   title: tplData.title || req.title || "My Card",
+                  ownerEmail: tplData.ownerEmail || req.ownerEmail || getActiveOwnerEmail(),
                   rawHtmlContent: editorSourceHtml,
                   htmlContent: editorSourceHtml,
                   sourceTemplateId: sourceTplId
@@ -5375,7 +5720,7 @@
             <h4>${escapeHtml(tpl.title)}</h4>
             <div class="desc-wrap" style="margin-top:4px;">
               <p class="desc">${escapeHtml(descText)}</p>
-              ${showSeeMore ? `<button type="button" class="btn-see-more">See more</button>` : ""}
+              ${showSeeMore ? `<button type="button" class="btn-see-more">${escapeHtml(t("seeMore"))}</button>` : ""}
             </div>
           </div>
           <div class="social-row">
@@ -5387,12 +5732,12 @@
             </button>
           </div>
           <div class="card-actions">
-            <button type="button" class="btn-neu btn-grow btn-preview">Preview</button>
-            <button type="button" class="btn-primary btn-grow btn-order-act">Order</button>
+            <button type="button" class="btn-neu btn-grow btn-preview">${escapeHtml(t("preview"))}</button>
+            <button type="button" class="btn-primary btn-grow btn-order-act">${escapeHtml(t("order"))}</button>
             ${tpl.allowEdit !== false ? `
               <button type="button" class="btn-neu btn-visual-edit" style="padding:9px 11px; font-size:0.82rem;" title="${isOwnerUser ? "Edit & Generate Link" : "Edit & Pay for Link"}">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                Edit
+                ${escapeHtml(t("edit"))}
               </button>
             ` : ""}
             ${isOwnerUser ? `
@@ -5452,7 +5797,7 @@
         const descEl = card.querySelector(".desc");
         seeMoreBtn.addEventListener("click", () => {
           const expanded = descEl.classList.toggle("expanded");
-          seeMoreBtn.textContent = expanded ? "See less" : "See more";
+          seeMoreBtn.textContent = expanded ? t("seeLess") : t("seeMore");
         });
       }
 
