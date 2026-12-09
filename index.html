@@ -4642,18 +4642,24 @@
       const baseAppUrl = `${window.location.origin}${window.location.pathname}`;
       const approveUrl = `${baseAppUrl}?approve=${encodeURIComponent(slug)}`;
       const rejectUrl = `${baseAppUrl}?reject=${encodeURIComponent(slug)}`;
-      const msgText =
-        `🔔 <b>New Link Approval Request</b>\n\n` +
-        `📌 <b>Title:</b> ${escapeHtml(title)}\n` +
-        `💰 <b>Amount:</b> ${escapeHtml(paidAmount || "-")}\n` +
-        `📧 <b>User:</b> ${escapeHtml(requesterEmail)}\n` +
-        `🆔 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n` +
-        `🔗 <b>Target Link:</b> ${escapeHtml(publicUrl)}`;
+      const msgText = currentLang === "mm"
+        ? `🔔 <b>Link အတည်ပြုချက် တောင်းဆိုမှုအသစ်</b>\n\n` +
+          `📌 <b>ခေါင်းစဉ်:</b> ${escapeHtml(title)}\n` +
+          `💰 <b>ပမာဏ:</b> ${escapeHtml(paidAmount || "-")}\n` +
+          `📧 <b>အသုံးပြုသူ:</b> ${escapeHtml(requesterEmail)}\n` +
+          `🆔 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n` +
+          `🔗 <b>လင့်ခ်:</b> ${escapeHtml(publicUrl)}`
+        : `🔔 <b>New Link Approval Request</b>\n\n` +
+          `📌 <b>Title:</b> ${escapeHtml(title)}\n` +
+          `💰 <b>Amount:</b> ${escapeHtml(paidAmount || "-")}\n` +
+          `📧 <b>User:</b> ${escapeHtml(requesterEmail)}\n` +
+          `🆔 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n` +
+          `🔗 <b>Target Link:</b> ${escapeHtml(publicUrl)}`;
 
       const replyMarkup = {
         inline_keyboard: [[
-          { text: "✅ Approve", url: approveUrl },
-          { text: "❌ Reject", url: rejectUrl }
+          { text: currentLang === "mm" ? "✅ အတည်ပြုမည်" : "✅ Approve", url: approveUrl },
+          { text: currentLang === "mm" ? "❌ ငြင်းပယ်မည်" : "❌ Reject", url: rejectUrl }
         ]]
       };
 
@@ -6047,13 +6053,19 @@
 
     function openOrderModal(tpl) {
       selectedTemplate = tpl;
-      const fullPrice = formatPriceKs(tpl.price) || "Contact Owner";
-      const typeLabel = tpl.allowEdit === false ? "Order Only" : "Editable";
+      const fullPrice = formatPriceKs(tpl.price) || (currentLang === "mm" ? "ပိုင်ရှင်နှင့် ဆက်သွယ်ပါ" : "Contact Owner");
+      const typeLabel = tpl.allowEdit === false ? t("orderOnly") : t("editable");
       document.getElementById("order-tpl-name").textContent = `${tpl.title} (${tpl.category} • ${typeLabel}) — ${fullPrice}`;
       const noteEl = document.getElementById("order-note");
-      noteEl.value = tpl.allowEdit === false
-        ? `Hi Admin, I would like to order "${tpl.title}" (${fullPrice}). Please let me know the next steps.`
-        : `Hi Admin, I would like to order "${tpl.title}" (${fullPrice}).`;
+      if (currentLang === "mm") {
+        noteEl.value = tpl.allowEdit === false
+          ? `မင်္ဂလာပါ Admin၊ "${tpl.title}" (${fullPrice}) ကို မှာယူချင်ပါတယ်။ ရှေ့ဆက်လုပ်ဆောင်ရမည့် အဆင့်များကို ပြောပြပေးပါ။`
+          : `မင်္ဂလာပါ Admin၊ "${tpl.title}" (${fullPrice}) ကို မှာယူချင်ပါတယ်။`;
+      } else {
+        noteEl.value = tpl.allowEdit === false
+          ? `Hi Admin, I would like to order "${tpl.title}" (${fullPrice}). Please let me know the next steps.`
+          : `Hi Admin, I would like to order "${tpl.title}" (${fullPrice}).`;
+      }
       orderModal.classList.add("open");
     }
 
@@ -6069,17 +6081,23 @@
         return;
       }
 
-      const fullPrice = formatPriceKs(selectedTemplate.price) || "Contact Owner";
-      const typeLabel = selectedTemplate.allowEdit === false ? "Order Only" : "Editable";
-      const note = document.getElementById("order-note").value.trim() || "Ready to order this template.";
-      const userGmail = currentUser && currentUser.email ? currentUser.email : "Guest (Not logged in)";
-      const orderText =
-        `Hello Owner, I would like to order a template.\n\n` +
-        `📌 Template: ${selectedTemplate.title}\n` +
-        `🏷️ Category: ${selectedTemplate.category} (${typeLabel})\n` +
-        `💰 Price: ${fullPrice}\n` +
-        `📧 Gmail: ${userGmail}\n` +
-        `📝 Note: ${note}`;
+      const fullPrice = formatPriceKs(selectedTemplate.price) || (currentLang === "mm" ? "ပိုင်ရှင်နှင့် ဆက်သွယ်ပါ" : "Contact Owner");
+      const typeLabel = selectedTemplate.allowEdit === false ? t("orderOnly") : t("editable");
+      const note = document.getElementById("order-note").value.trim() || (currentLang === "mm" ? "ဒီ Template ကို မှာယူရန် အသင့်ဖြစ်ပါပြီ။" : "Ready to order this template.");
+      const userGmail = currentUser && currentUser.email ? currentUser.email : (currentLang === "mm" ? "ဧည့်သည် (Login မဝင်ရသေးပါ)" : "Guest (Not logged in)");
+      const orderText = currentLang === "mm"
+        ? `မင်္ဂလာပါ Admin၊ Template တစ်ခု မှာယူချင်ပါတယ်။\n\n` +
+          `📌 Template: ${selectedTemplate.title}\n` +
+          `🏷️ အမျိုးအစား: ${selectedTemplate.category} (${typeLabel})\n` +
+          `💰 ဈေးနှုန်း: ${fullPrice}\n` +
+          `📧 Gmail: ${userGmail}\n` +
+          `📝 မှတ်ချက်: ${note}`
+        : `Hello Owner, I would like to order a template.\n\n` +
+          `📌 Template: ${selectedTemplate.title}\n` +
+          `🏷️ Category: ${selectedTemplate.category} (${typeLabel})\n` +
+          `💰 Price: ${fullPrice}\n` +
+          `📧 Gmail: ${userGmail}\n` +
+          `📝 Note: ${note}`;
 
       const targetUrl = `${ownerTelegramUrl}?text=${encodeURIComponent(orderText)}`;
       orderModal.classList.remove("open");
