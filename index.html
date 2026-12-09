@@ -2893,8 +2893,8 @@
         }
 
         if (editorModeContext === "edit_published" && editingPublishedSlug) {
-          if (!isOwnerUser && (!editingPublishedApprovedMs || (Date.now() - editingPublishedApprovedMs) > 3 * 60 * 60 * 1000)) {
-            showToast("Edit window (3 hours after approval) has expired.", "error");
+          if (!isOwnerUser && (!editingPublishedApprovedMs || (Date.now() - editingPublishedApprovedMs) > 3 * 24 * 60 * 60 * 1000)) {
+            showToast("Edit window (3 days after approval) has expired.", "error");
             return;
           }
           btnApplyEditedHtml.disabled = true;
@@ -4403,6 +4403,7 @@
             slug: targetSlug,
             publicUrl,
             ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
+            sourceTemplateId: req.sourceTemplateId || "",
             isPublishedLink: true,
             approvedAt: serverTimestamp(),
             createdAt: serverTimestamp()
@@ -5001,6 +5002,7 @@
                 slug,
                 publicUrl,
                 ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
+                sourceTemplateId: req.sourceTemplateId || "",
                 isPublishedLink: true,
                 approvedAt: serverTimestamp(),
                 createdAt: serverTimestamp()
@@ -5115,7 +5117,7 @@
       }
 
       myLinksListEl.innerHTML = "";
-      const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+      const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
       myLinkRequests.forEach((req) => {
         const status = req.status || "pending";
         const statusClass = status === "approved" ? "status-approved" : (status === "rejected" ? "status-rejected" : "status-pending");
@@ -5124,10 +5126,12 @@
         const url = req.publicUrl || buildPublicUrl(slug);
         const approvedTs = req.approvedAt || req.updatedAt || req.createdAt;
         const approvedMs = approvedTs && approvedTs.toMillis ? approvedTs.toMillis() : 0;
-        const remainingMs = approvedMs ? (THREE_HOURS_MS - (Date.now() - approvedMs)) : 0;
+        const remainingMs = approvedMs ? (THREE_DAYS_MS - (Date.now() - approvedMs)) : 0;
         const canEditLink = status === "approved" && (isOwnerUser || remainingMs > 0);
-        const remHrs = Math.max(0, Math.floor(remainingMs / 3600000));
+        const remDays = Math.max(0, Math.floor(remainingMs / 86400000));
+        const remHrs = Math.max(0, Math.floor((remainingMs % 86400000) / 3600000));
         const remMins = Math.max(0, Math.floor((remainingMs % 3600000) / 60000));
+        const remLabel = remDays > 0 ? `${remDays}d ${remHrs}h left` : `${remHrs}h ${remMins}m left`;
 
         const el = document.createElement("div");
         el.className = "answer-item";
@@ -5143,8 +5147,8 @@
               <button type="button" class="btn-neu btn-open-my">Open</button>
               <button type="button" class="btn-neu btn-qr-my">QR</button>
               ${canEditLink
-                ? `<button type="button" class="btn-neu btn-edit-my">${isOwnerUser ? "Edit" : `Edit (${remHrs}h ${remMins}m left)`}</button>`
-                : `<span style="font-size:0.72rem; color:var(--text-muted);">Edit expired (3h limit)</span>`}
+                ? `<button type="button" class="btn-neu btn-edit-my">${isOwnerUser ? "Edit" : `Edit (${remLabel})`}</button>`
+                : `<span style="font-size:0.72rem; color:var(--text-muted);">Edit expired (3d limit)</span>`}
             </div>
           ` : ""}
         `;
@@ -5163,16 +5167,37 @@
                   return;
                 }
                 const tplData = tplSnap.data();
-                const resolved = await resolveDocHtml("templates", slug, tplData);
                 const liveApprovedMs = tplData.approvedAt && tplData.approvedAt.toMillis ? tplData.approvedAt.toMillis() : approvedMs;
+                const sourceTplId = tplData.sourceTemplateId || req.sourceTemplateId || req.templateId || "";
+                let editorSourceHtml = "";
+
+                if (sourceTplId) {
+                  const cachedSrc = allTemplates.find((t) => t.id === sourceTplId);
+                  if (cachedSrc) {
+                    editorSourceHtml = cachedSrc.rawHtmlContent || cachedSrc.htmlContent || "";
+                  } else {
+                    const srcSnap = await getDoc(doc(db, "templates", sourceTplId));
+                    if (srcSnap.exists()) {
+                      const srcResolved = await resolveDocHtml("templates", sourceTplId, srcSnap.data());
+                      editorSourceHtml = srcResolved.rawHtmlContent || srcResolved.htmlContent || "";
+                    }
+                  }
+                }
+
+                if (!editorSourceHtml) {
+                  const resolved = await resolveDocHtml("templates", slug, tplData);
+                  editorSourceHtml = resolved.rawHtmlContent || resolved.htmlContent || "";
+                }
+
                 editingPublishedSlug = slug;
                 editingPublishedApprovedMs = liveApprovedMs;
                 myLinksModal.classList.remove("open");
-                openUploadEditor(resolved.htmlContent, "edit_published", {
+                openUploadEditor(editorSourceHtml, "edit_published", {
                   id: slug,
                   title: tplData.title || req.title || "My Card",
-                  rawHtmlContent: resolved.htmlContent,
-                  htmlContent: resolved.htmlContent
+                  rawHtmlContent: editorSourceHtml,
+                  htmlContent: editorSourceHtml,
+                  sourceTemplateId: sourceTplId
                 });
               } catch (err) {
                 showToast("Load Error: " + err.message, "error");
