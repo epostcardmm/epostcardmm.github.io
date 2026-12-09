@@ -590,7 +590,30 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card.card-editable {
+      border: 1.5px solid rgba(234, 179, 8, 0.45);
+      background: linear-gradient(180deg, rgba(254, 249, 195, 0.34) 0%, var(--surface) 42%);
+    }
+    .card.card-order-only {
+      border: 1.5px solid rgba(59, 130, 246, 0.32);
+      background: linear-gradient(180deg, rgba(219, 234, 254, 0.4) 0%, var(--surface) 42%);
+    }
+    .btn-visual-edit,
+    .btn-edit-my,
+    #preview-edit-link-btn {
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #422006;
+      border: 1px solid rgba(202, 138, 4, 0.45);
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.26);
+      font-weight: 700;
+    }
+    .btn-visual-edit:hover,
+    .btn-edit-my:hover,
+    #preview-edit-link-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
     }
     .card:hover {
       transform: translateY(-4px);
@@ -654,21 +677,44 @@
     }
     .template-filter-popover {
       position: absolute;
-      bottom: calc(100% + 10px);
-      left: 0;
+      bottom: calc(100% + 12px);
+      left: 6px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(230, 240, 250, 0.96);
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18), var(--neu-out);
-      border: var(--border-soft);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18), var(--neu-out);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       border-radius: 999px;
       padding: 6px 8px;
       white-space: nowrap;
+      max-width: calc(100vw - 24px);
       z-index: 45;
       animation: fadePopUp 0.18s ease;
+    }
+    .template-filter-popover::before {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 42px;
+      border-width: 8px 8px 0 8px;
+      border-style: solid;
+      border-color: rgba(148, 163, 184, 0.45) transparent transparent transparent;
+    }
+    .template-filter-popover::after {
+      content: "";
+      position: absolute;
+      top: calc(100% - 1px);
+      left: 43px;
+      border-width: 7px 7px 0 7px;
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.96) transparent transparent transparent;
+    }
+    .template-filter-popover .cat-pill {
+      padding: 6px 10px;
+      font-size: 0.76rem;
     }
     @keyframes fadePopUp {
       from { opacity: 0; transform: translateY(6px); }
@@ -5276,7 +5322,7 @@
       const showSeeMore = descText.length > 52;
 
       const card = document.createElement("div");
-      card.className = "card";
+      card.className = "card " + (tpl.allowEdit !== false ? "card-editable" : "card-order-only");
       card.innerHTML = `
         <div class="card-preview-wrap" title="Click to preview">
           <div class="card-preview-loader">
