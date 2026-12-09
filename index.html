@@ -1790,6 +1790,16 @@
         <button type="button" class="cat-pill qr-style-btn" data-qrstyle="heart">Heart</button>
         <button type="button" class="cat-pill qr-style-btn" data-qrstyle="blur">Blur Photo</button>
       </div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">QR Color:</span>
+        <button type="button" class="qr-color-dot" data-qrcolor="#0f172a" style="width:24px; height:24px; padding:0; border-radius:50%; background:#0f172a; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Dark"></button>
+        <button type="button" class="qr-color-dot" data-qrcolor="#e11d48" style="width:24px; height:24px; padding:0; border-radius:50%; background:#e11d48; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Rose"></button>
+        <button type="button" class="qr-color-dot" data-qrcolor="#0284c7" style="width:24px; height:24px; padding:0; border-radius:50%; background:#0284c7; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Blue"></button>
+        <button type="button" class="qr-color-dot" data-qrcolor="#7c3aed" style="width:24px; height:24px; padding:0; border-radius:50%; background:#7c3aed; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Purple"></button>
+        <button type="button" class="qr-color-dot" data-qrcolor="#059669" style="width:24px; height:24px; padding:0; border-radius:50%; background:#059669; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Green"></button>
+        <button type="button" class="qr-color-dot" data-qrcolor="#ffffff" style="width:24px; height:24px; padding:0; border-radius:50%; background:#ffffff; border:2px solid #cbd5e1; box-shadow:0 2px 6px rgba(0,0,0,0.15);" title="White"></button>
+        <input type="color" id="qr-color-picker" value="#0f172a" title="Custom QR Color" style="width:30px; height:26px; min-height:auto; padding:2px; border-radius:8px; cursor:pointer; box-shadow:var(--neu-out-sm);" />
+      </div>
       <div id="qr-bg-controls" style="display:flex; gap:8px; margin-bottom:12px;">
         <input type="file" id="qr-bg-file" accept="image/*" style="display:none;" />
         <button type="button" id="btn-qr-change-photo" class="btn-neu" style="flex:1;">Blur Background Photo</button>
@@ -2583,7 +2593,7 @@
         profileSection.classList.add("hidden");
         catalogSection.classList.remove("hidden");
         catalogHeading.textContent = mode === "popular" ? "Popular Templates" : "Browse Templates";
-        renderTemplateGrid();
+        renderTemplateGrid(false);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -3052,9 +3062,12 @@
     const qrCanvas = document.getElementById("qr-canvas");
     const qrBgFileInput = document.getElementById("qr-bg-file");
     const btnQrClearPhoto = document.getElementById("btn-qr-clear-photo");
+    const qrColorPicker = document.getElementById("qr-color-picker");
     let activeQrUrl = "";
     let activeQrTitle = "EPOSTCARDMM";
     let activeQrStyle = "square";
+    let activeQrColor = "#0f172a";
+    let qrUserPickedColor = false;
     let qrCustomBgImage = null;
 
     document.getElementById("close-qr-x").addEventListener("click", () => qrModal.classList.remove("open"));
@@ -3062,9 +3075,28 @@
       btn.addEventListener("click", () => {
         activeQrStyle = btn.dataset.qrstyle || "square";
         document.querySelectorAll(".qr-style-btn").forEach((b) => b.classList.toggle("active", b.dataset.qrstyle === activeQrStyle));
+        if (!qrUserPickedColor) {
+          activeQrColor = activeQrStyle === "heart" ? "#e11d48" : "#0f172a";
+          if (qrColorPicker) qrColorPicker.value = activeQrColor;
+        }
         renderQrCanvas();
       });
     });
+    document.querySelectorAll(".qr-color-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        activeQrColor = dot.dataset.qrcolor || "#0f172a";
+        qrUserPickedColor = true;
+        if (qrColorPicker) qrColorPicker.value = activeQrColor;
+        renderQrCanvas();
+      });
+    });
+    if (qrColorPicker) {
+      qrColorPicker.addEventListener("input", (e) => {
+        activeQrColor = e.target.value || "#0f172a";
+        qrUserPickedColor = true;
+        renderQrCanvas();
+      });
+    }
     document.getElementById("btn-qr-change-photo").addEventListener("click", () => qrBgFileInput.click());
     btnQrClearPhoto.addEventListener("click", () => {
       qrCustomBgImage = null;
@@ -3246,9 +3278,9 @@
         ctx.fill();
         ctx.restore();
 
-        drawQrMatrix(ctx, activeQrUrl, W / 2, 235, 720, "#0f172a");
+        drawQrMatrix(ctx, activeQrUrl, W / 2, 235, 720, activeQrColor);
 
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = activeQrColor === "#ffffff" ? "#0f172a" : activeQrColor;
         ctx.font = "800 44px Inter, sans-serif";
         ctx.fillText(activeQrTitle, W / 2, 1065, 820);
 
@@ -3258,9 +3290,9 @@
       } else if (activeQrStyle === "heart") {
         drawBlurredBg(ctx, W, H, ["#fff1f2", "#ffe4e6"]);
 
-        drawRotatedHeartQr(ctx, activeQrUrl, W / 2, 620, 560, "#e11d48");
+        drawRotatedHeartQr(ctx, activeQrUrl, W / 2, 620, 560, activeQrColor);
 
-        ctx.fillStyle = qrCustomBgImage ? "#ffffff" : "#be123c";
+        ctx.fillStyle = qrCustomBgImage ? "#ffffff" : (activeQrColor === "#ffffff" ? "#be123c" : activeQrColor);
         ctx.font = "800 46px Inter, sans-serif";
         if (qrCustomBgImage) {
           ctx.save();
@@ -3272,15 +3304,15 @@
           ctx.fillText(activeQrTitle, W / 2, 1215, 1000);
         }
 
-        ctx.fillStyle = qrCustomBgImage ? "rgba(255,255,255,0.92)" : "#e11d48";
+        ctx.fillStyle = qrCustomBgImage ? "rgba(255,255,255,0.92)" : (activeQrColor === "#ffffff" ? "#e11d48" : activeQrColor);
         ctx.font = "700 32px Inter, sans-serif";
         ctx.fillText("SCAN WITH LOVE", W / 2, 1295, 900);
       } else {
         drawBlurredBg(ctx, W, H, ["#e0f2fe", "#dbeafe"]);
 
-        drawQrMatrix(ctx, activeQrUrl, W / 2, 215, 760, "#0f172a");
+        drawQrMatrix(ctx, activeQrUrl, W / 2, 215, 760, activeQrColor);
 
-        ctx.fillStyle = qrCustomBgImage ? "#ffffff" : "#0284c7";
+        ctx.fillStyle = qrCustomBgImage ? "#ffffff" : (activeQrColor === "#ffffff" ? "#0284c7" : activeQrColor);
         ctx.font = "800 46px Inter, sans-serif";
         if (qrCustomBgImage) {
           ctx.save();
@@ -3461,7 +3493,7 @@
       if (!isOwnerUser) {
         setOwnerPanelOpen(false);
       }
-      renderTemplateGrid();
+      renderTemplateGrid(true);
       updateProfileBadgeCount();
     }
 
@@ -4575,7 +4607,7 @@
         allTemplates = resolvedItems;
         templatesLoadedOnce = true;
         renderCategoryBar();
-        renderTemplateGrid();
+        renderTemplateGrid(true);
         idbSetCache("store_templates_v1", {
           templates: allTemplates,
           stats: templateStatsMap,
@@ -5230,8 +5262,178 @@
       if (elEdit) elEdit.textContent = `(${editCount})`;
     }
 
-    function renderTemplateGrid() {
+    const cardDomCache = new Map();
+    let emptyMsgEl = null;
+
+    function buildTemplateCard(tpl) {
+      const popCount = templateStatsMap[tpl.id] || 0;
+      const globalIndex = allTemplates.findIndex((t) => t.id === tpl.id);
+      const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
+      const fb = feedbackMap[tpl.id] || { likes: [], commentCount: 0 };
+      const myEmail = currentUser && currentUser.email ? currentUser.email.toLowerCase() : "";
+      const isLiked = myEmail && fb.likes.includes(myEmail);
+      const descText = tpl.desc || "Interactive HTML Template";
+      const showSeeMore = descText.length > 52;
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-preview-wrap" title="Click to preview">
+          <div class="card-preview-loader">
+            <div class="wave-brand" aria-label="EPOSTCARDMM">
+              <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+            </div>
+            <p class="wave-sub">Loading Please Wait...</p>
+          </div>
+          <iframe sandbox="allow-scripts"></iframe>
+          <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
+          ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
+          <div class="preview-overlay">
+            <span class="preview-pill">Preview</span>
+          </div>
+          <div class="preview-price-bar">
+            <span class="preview-price-pill">
+              ${pricing.oldPrice ? `<span class="preview-price-old">${escapeHtml(pricing.oldPrice)}</span>` : ""}
+              <span>${escapeHtml(pricing.finalPrice)}</span>
+            </span>
+            ${pricing.discountPct > 0 ? `<span class="preview-discount-pill">${pricing.discountPct}% OFF</span>` : ""}
+          </div>
+        </div>
+        <div class="card-body">
+          <div>
+            <h4>${escapeHtml(tpl.title)}</h4>
+            <div class="desc-wrap" style="margin-top:4px;">
+              <p class="desc">${escapeHtml(descText)}</p>
+              ${showSeeMore ? `<button type="button" class="btn-see-more">See more</button>` : ""}
+            </div>
+          </div>
+          <div class="social-row">
+            <button type="button" class="btn-social btn-like ${isLiked ? "liked" : ""}">
+              <span class="like-icon">${isLiked ? "❤️" : "🤍"}</span> <span class="like-count">${fb.likes.length}</span>
+            </button>
+            <button type="button" class="btn-social btn-comment">
+              <span>💬</span> <span class="cmt-count">${fb.commentCount}</span>
+            </button>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-neu btn-grow btn-preview">Preview</button>
+            <button type="button" class="btn-primary btn-grow btn-order-act">Order</button>
+            ${tpl.allowEdit !== false ? `
+              <button type="button" class="btn-neu btn-visual-edit" style="padding:9px 11px; font-size:0.82rem;" title="${isOwnerUser ? "Edit & Generate Link" : "Edit & Pay for Link"}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Edit
+              </button>
+            ` : ""}
+            ${isOwnerUser ? `
+              <button type="button" class="btn-neu btn-icon btn-move-up" title="Move Up" ${globalIndex <= 0 ? "disabled" : ""}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+              <button type="button" class="btn-neu btn-icon btn-move-down" title="Move Down" ${globalIndex >= allTemplates.length - 1 ? "disabled" : ""}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="btn-neu btn-icon btn-edit" title="Edit Template Info">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+              <button type="button" class="btn-danger btn-icon btn-delete" title="Delete Template">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      `;
+
+      const cardIframe = card.querySelector("iframe");
+      const cardLoader = card.querySelector(".card-preview-loader");
+      const mountCardIframe = () => {
+        if (cardIframe.dataset.mounted) return;
+        cardIframe.dataset.mounted = "1";
+        const hideLoader = () => {
+          if (!cardLoader) return;
+          requestAnimationFrame(() => {
+            setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
+          });
+        };
+        cardIframe.addEventListener("load", hideLoader, { once: true });
+        cardIframe.srcdoc = tpl.htmlContent;
+      };
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            obs.disconnect();
+            mountCardIframe();
+          }
+        }, { rootMargin: "220px" });
+        io.observe(card);
+      } else {
+        mountCardIframe();
+      }
+
+      card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
+      card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
+      card.querySelector(".btn-order-act").addEventListener("click", () => initiateOrder(tpl));
+      const visualEditBtn = card.querySelector(".btn-visual-edit");
+      if (visualEditBtn) visualEditBtn.addEventListener("click", () => openUploadEditor(tpl.rawHtmlContent, "card", tpl));
+      card.querySelector(".btn-like").addEventListener("click", () => toggleLike(tpl.id));
+      card.querySelector(".btn-comment").addEventListener("click", () => openCommentsModal(tpl));
+
+      const seeMoreBtn = card.querySelector(".btn-see-more");
+      if (seeMoreBtn) {
+        const descEl = card.querySelector(".desc");
+        seeMoreBtn.addEventListener("click", () => {
+          const expanded = descEl.classList.toggle("expanded");
+          seeMoreBtn.textContent = expanded ? "See less" : "See more";
+        });
+      }
+
+      if (isOwnerUser) {
+        card.querySelector(".btn-move-up").addEventListener("click", () => {
+          const idx = allTemplates.findIndex((t) => t.id === tpl.id);
+          moveTemplateOrder(idx, -1);
+        });
+        card.querySelector(".btn-move-down").addEventListener("click", () => {
+          const idx = allTemplates.findIndex((t) => t.id === tpl.id);
+          moveTemplateOrder(idx, 1);
+        });
+        card.querySelector(".btn-edit").addEventListener("click", () => openEditModal(tpl));
+        card.querySelector(".btn-delete").addEventListener("click", async () => {
+          const ok = await askConfirm(`Delete template "${tpl.title}"?`);
+          if (ok) {
+            try {
+              await deleteDoc(doc(db, "templates", tpl.id));
+              showToast("Template deleted.", "success");
+              await loadTemplates(false);
+            } catch (err) {
+              showToast("Delete Error: " + err.message, "error");
+            }
+          }
+        });
+      }
+      return card;
+    }
+
+    function renderTemplateGrid(forceRebuild = false) {
       updateEditFilterCounts();
+      if (allTemplates.length === 0) {
+        cardDomCache.clear();
+        templateListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem; grid-column:1/-1;">No templates found.</p>`;
+        return;
+      }
+
+      if (forceRebuild || cardDomCache.size === 0) {
+        cardDomCache.clear();
+        templateListEl.innerHTML = "";
+        emptyMsgEl = document.createElement("p");
+        emptyMsgEl.className = "hidden";
+        emptyMsgEl.style.cssText = "color:var(--text-muted); font-size:0.9rem; grid-column:1/-1;";
+        emptyMsgEl.textContent = "No templates found.";
+        templateListEl.appendChild(emptyMsgEl);
+        allTemplates.forEach((tpl) => {
+          const card = buildTemplateCard(tpl);
+          cardDomCache.set(tpl.id, card);
+          templateListEl.appendChild(card);
+        });
+      }
+
       let filtered = allTemplates.filter((tpl) => {
         const matchCat = activeCategory === "All" || tpl.category === activeCategory;
         const matchEdit =
@@ -5256,151 +5458,37 @@
         });
       }
 
-      if (filtered.length === 0) {
-        templateListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem; grid-column:1/-1;">No templates found.</p>`;
-        return;
-      }
-
+      const orderMap = new Map();
+      filtered.forEach((t, idx) => orderMap.set(t.id, idx));
       const myEmail = currentUser && currentUser.email ? currentUser.email.toLowerCase() : "";
-      templateListEl.innerHTML = "";
-      filtered.forEach((tpl) => {
-        const popCount = templateStatsMap[tpl.id] || 0;
-        const globalIndex = allTemplates.findIndex((t) => t.id === tpl.id);
-        const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
+
+      allTemplates.forEach((tpl) => {
+        const card = cardDomCache.get(tpl.id);
+        if (!card) return;
+        if (orderMap.has(tpl.id)) {
+          card.classList.remove("hidden");
+          card.style.order = String(orderMap.get(tpl.id));
+        } else {
+          card.classList.add("hidden");
+        }
+        // Sync like/comment counts in-place without touching iframe!
         const fb = feedbackMap[tpl.id] || { likes: [], commentCount: 0 };
         const isLiked = myEmail && fb.likes.includes(myEmail);
-        const descText = tpl.desc || "Interactive HTML Template";
-        const showSeeMore = descText.length > 52;
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-preview-wrap" title="Click to preview">
-            <div class="card-preview-loader">
-              <div class="wave-brand" aria-label="EPOSTCARDMM">
-                <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
-              </div>
-              <p class="wave-sub">Loading Please Wait...</p>
-            </div>
-            <iframe sandbox="allow-scripts"></iframe>
-            <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
-            ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
-            <div class="preview-overlay">
-              <span class="preview-pill">Preview</span>
-            </div>
-            <div class="preview-price-bar">
-              <span class="preview-price-pill">
-                ${pricing.oldPrice ? `<span class="preview-price-old">${escapeHtml(pricing.oldPrice)}</span>` : ""}
-                <span>${escapeHtml(pricing.finalPrice)}</span>
-              </span>
-              ${pricing.discountPct > 0 ? `<span class="preview-discount-pill">${pricing.discountPct}% OFF</span>` : ""}
-            </div>
-          </div>
-          <div class="card-body">
-            <div>
-              <h4>${escapeHtml(tpl.title)}</h4>
-              <div class="desc-wrap" style="margin-top:4px;">
-                <p class="desc">${escapeHtml(descText)}</p>
-                ${showSeeMore ? `<button type="button" class="btn-see-more">See more</button>` : ""}
-              </div>
-            </div>
-            <div class="social-row">
-              <button type="button" class="btn-social btn-like ${isLiked ? "liked" : ""}">
-                <span>${isLiked ? "❤️" : "🤍"}</span> <span>${fb.likes.length}</span>
-              </button>
-              <button type="button" class="btn-social btn-comment">
-                <span>💬</span> <span>${fb.commentCount}</span>
-              </button>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn-neu btn-grow btn-preview">Preview</button>
-              <button type="button" class="btn-primary btn-grow btn-order-act">Order</button>
-              ${tpl.allowEdit !== false ? `
-                <button type="button" class="btn-neu btn-visual-edit" style="padding:9px 11px; font-size:0.82rem;" title="${isOwnerUser ? "Edit & Generate Link" : "Edit & Pay for Link"}">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                  Edit
-                </button>
-              ` : ""}
-              ${isOwnerUser ? `
-                <button type="button" class="btn-neu btn-icon btn-move-up" title="Move Up" ${globalIndex <= 0 ? "disabled" : ""}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
-                </button>
-                <button type="button" class="btn-neu btn-icon btn-move-down" title="Move Down" ${globalIndex >= allTemplates.length - 1 ? "disabled" : ""}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <button type="button" class="btn-neu btn-icon btn-edit" title="Edit Template Info">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                </button>
-                <button type="button" class="btn-danger btn-icon btn-delete" title="Delete Template">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                </button>
-              ` : ""}
-            </div>
-          </div>
-        `;
-
-        const cardIframe = card.querySelector("iframe");
-        const cardLoader = card.querySelector(".card-preview-loader");
-        const mountCardIframe = () => {
-          if (cardIframe.dataset.mounted) return;
-          cardIframe.dataset.mounted = "1";
-          const hideLoader = () => {
-            if (!cardLoader) return;
-            requestAnimationFrame(() => {
-              setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
-            });
-          };
-          cardIframe.addEventListener("load", hideLoader, { once: true });
-          cardIframe.srcdoc = tpl.htmlContent;
-        };
-        if ("IntersectionObserver" in window) {
-          const io = new IntersectionObserver((entries, obs) => {
-            if (entries.some((e) => e.isIntersecting)) {
-              obs.disconnect();
-              mountCardIframe();
-            }
-          }, { rootMargin: "220px" });
-          io.observe(card);
-        } else {
-          mountCardIframe();
+        const likeBtn = card.querySelector(".btn-like");
+        if (likeBtn) {
+          likeBtn.classList.toggle("liked", !!isLiked);
+          const icon = likeBtn.querySelector(".like-icon");
+          const cnt = likeBtn.querySelector(".like-count");
+          if (icon) icon.textContent = isLiked ? "❤️" : "🤍";
+          if (cnt) cnt.textContent = String(fb.likes.length);
         }
-        card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
-        card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
-        card.querySelector(".btn-order-act").addEventListener("click", () => initiateOrder(tpl));
-        const visualEditBtn = card.querySelector(".btn-visual-edit");
-        if (visualEditBtn) visualEditBtn.addEventListener("click", () => openUploadEditor(tpl.rawHtmlContent, "card", tpl));
-        card.querySelector(".btn-like").addEventListener("click", () => toggleLike(tpl.id));
-        card.querySelector(".btn-comment").addEventListener("click", () => openCommentsModal(tpl));
-
-        const seeMoreBtn = card.querySelector(".btn-see-more");
-        if (seeMoreBtn) {
-          const descEl = card.querySelector(".desc");
-          seeMoreBtn.addEventListener("click", () => {
-            const expanded = descEl.classList.toggle("expanded");
-            seeMoreBtn.textContent = expanded ? "See less" : "See more";
-          });
-        }
-
-        if (isOwnerUser) {
-          card.querySelector(".btn-move-up").addEventListener("click", () => moveTemplateOrder(globalIndex, -1));
-          card.querySelector(".btn-move-down").addEventListener("click", () => moveTemplateOrder(globalIndex, 1));
-          card.querySelector(".btn-edit").addEventListener("click", () => openEditModal(tpl));
-          card.querySelector(".btn-delete").addEventListener("click", async () => {
-            const ok = await askConfirm(`Delete template "${tpl.title}"?`);
-            if (ok) {
-              try {
-                await deleteDoc(doc(db, "templates", tpl.id));
-                showToast("Template deleted.", "success");
-                await loadTemplates();
-              } catch (err) {
-                showToast("Delete Error: " + err.message, "error");
-              }
-            }
-          });
-        }
-
-        templateListEl.appendChild(card);
+        const cmtCnt = card.querySelector(".cmt-count");
+        if (cmtCnt) cmtCnt.textContent = String(fb.commentCount);
       });
+
+      if (emptyMsgEl) {
+        emptyMsgEl.classList.toggle("hidden", filtered.length > 0);
+      }
     }
 
     // Edit Existing Template Metadata Modal
