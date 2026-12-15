@@ -2266,6 +2266,9 @@
     let activeCommentTpl = null;
     let pendingActionAfterLogin = null;
     let pendingUserSubmission = null;
+    let pendingEditAfterPayment = null;
+    let verifiedSlipForCurrentEdit = "";
+    let paymentModalMode = "post_edit";
     let compressedPaymentSlipDataUrl = "";
     let ownerTelegramUrl = "";
     let tgBotToken = "";
@@ -2365,6 +2368,7 @@
         uploadReceiptLabel: "Upload Payment Receipt / Screenshot",
         cancel: "Cancel",
         submitApproval: "Submit & Request Approval",
+        continueToEdit: "Upload Receipt & Continue to Edit",
         orderViaTg: "Order via Telegram",
         orderNoteLabel: "Names / Date / Custom Notes",
         msgOwnerTg: "Message Owner on Telegram",
@@ -2439,6 +2443,7 @@
         uploadReceiptLabel: "ငွေလွှဲပြေစာ / Screenshot တင်ရန်",
         cancel: "မလုပ်တော့ပါ",
         submitApproval: "တင်သွင်းပြီး အတည်ပြုချက်တောင်းရန်",
+        continueToEdit: "ပြေစာတင်ပြီး ဆက်လက်ပြင်ဆင်မည်",
         orderViaTg: "Telegram မှ မှာယူရန်",
         orderNoteLabel: "အမည် / ရက်စွဲ / မှတ်ချက်",
         msgOwnerTg: "Telegram မှ ပိုင်ရှင်ထံ ပို့ရန်",
@@ -3104,6 +3109,13 @@
         return;
       }
 
+      if (mode === "card" && !isOwnerUser && tpl && !verifiedSlipForCurrentEdit) {
+        pendingEditAfterPayment = { htmlStr, tpl, draftId };
+        const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
+        openPaymentModal(pricing, "pre_edit");
+        return;
+      }
+
       editorModeContext = mode;
       editingSourceTemplate = tpl;
       activeDraftId = draftId;
@@ -3137,7 +3149,7 @@
           cardOwnerEmailInput.classList.toggle("hidden", !isOwnerUser);
           cardOwnerEmailInput.value = getActiveOwnerEmail();
         }
-        btnApplyEditedHtml.textContent = isOwnerUser ? t("generateLink") : t("proceedPayment");
+        btnApplyEditedHtml.textContent = isOwnerUser ? t("generateLink") : (verifiedSlipForCurrentEdit ? t("submitApproval") : t("proceedPayment"));
         const editorHtml = prepareHtmlForInlineEditor(tpl.rawHtmlContent || tpl.htmlContent);
         requestAnimationFrame(() => { uploadEditorFrame.srcdoc = editorHtml; });
       } else {
@@ -3157,6 +3169,7 @@
     document.getElementById("btn-close-upload-editor").addEventListener("click", () => {
       uploadEditorModal.classList.remove("open");
       uploadEditorFrame.srcdoc = "";
+      verifiedSlipForCurrentEdit = "";
     });
 
     function extractEditedHtmlFromFrame() {
@@ -3308,7 +3321,6 @@
           await copyText(publicUrl, "Link generated & copied!");
           await loadTemplates();
         } else {
-          // User must pay & upload receipt before submitting approval request
           const pricing = computeDiscountedPrice(editingSourceTemplate.price, editingSourceTemplate.discount);
           pendingUserSubmission = {
             titleVal,
@@ -3319,20 +3331,32 @@
             paidAmount: pricing.finalPrice,
             template: editingSourceTemplate
           };
-          openPaymentModal(pricing);
+          if (verifiedSlipForCurrentEdit) {
+            btnApplyEditedHtml.disabled = true;
+            btnApplyEditedHtml.textContent = "Submitting...";
+            await submitUserLinkRequest(pendingUserSubmission, verifiedSlipForCurrentEdit);
+            verifiedSlipForCurrentEdit = "";
+          } else {
+            openPaymentModal(pricing, "post_edit");
+          }
         }
       } catch (err) {
         showToast("Error: " + err.message, "error");
       } finally {
         btnApplyEditedHtml.disabled = false;
         btnApplyEditedHtml.textContent = editorModeContext === "card"
-          ? (isOwnerUser ? "Generate Link" : "Proceed to Payment")
-          : "Save Edits";
+          ? (isOwnerUser ? t("generateLink") : (verifiedSlipForCurrentEdit ? t("submitApproval") : t("proceedPayment")))
+          : t("saveEdits");
       }
     });
 
     // Payment Modal Logic
-    function openPaymentModal(pricing) {
+    function openPaymentModal(pricing, mode = "post_edit") {
+      paymentModalMode = mode;
+      const submitPayBtn = document.getElementById("btn-submit-payment");
+      if (submitPayBtn) {
+        submitPayBtn.textContent = mode === "pre_edit" ? t("continueToEdit") : t("submitApproval");
+      }
       document.getElementById("payment-amount-label").textContent = pricing.discountPct > 0
         ? `Amount to Pay: ${pricing.finalPrice} (${pricing.discountPct}% OFF from ${pricing.oldPrice})`
         : `Amount to Pay: ${pricing.finalPrice || "Contact Owner"}`;
@@ -3383,68 +3407,83 @@
     document.getElementById("close-payment-x").addEventListener("click", () => paymentModal.classList.remove("open"));
     document.getElementById("cancel-payment-btn").addEventListener("click", () => paymentModal.classList.remove("open"));
 
+    async function submitUserLinkRequest(sub, slipDataUrl) {
+      let slug = generateShortSlug(7);
+      const existingSnap = await getDoc(doc(db, "templates", slug));
+      if (existingSnap.exists()) slug = `${slug}-${generateShortSlug(3)}`;
+      const publicUrl = buildPublicUrl(slug);
+
+      await saveDocWithChunks("link_requests", slug, {
+        title: sub.titleVal,
+        category: sub.template.category || "Other",
+        price: sub.paidAmount || sub.template.price || "",
+        desc: sub.template.desc || "",
+        slug,
+        publicUrl,
+        ownerEmail: sub.ownerEmailVal,
+        requesterEmail: sub.ownerEmailVal,
+        sourceTemplateId: sub.sourceTplId,
+        paymentSlip: slipDataUrl,
+        paidAmount: sub.paidAmount || "",
+        status: "pending",
+        createdAt: serverTimestamp()
+      }, sub.finalHtml, sub.rawEditedHtml || sub.finalHtml);
+
+      await incrementTemplateUsage(sub.sourceTplId);
+
+      if (activeDraftId) {
+        await deleteDoc(doc(db, "user_drafts", activeDraftId)).catch(() => {});
+        activeDraftId = null;
+        await loadMyDrafts();
+      }
+
+      await sendTelegramApprovalNotification({
+        title: sub.titleVal,
+        requesterEmail: sub.ownerEmailVal,
+        slug,
+        publicUrl,
+        paidAmount: sub.paidAmount,
+        paymentSlipDataUrl: slipDataUrl
+      });
+
+      paymentModal.classList.remove("open");
+      uploadEditorModal.classList.remove("open");
+      uploadEditorFrame.srcdoc = "";
+      pendingUserSubmission = null;
+      showToast("Payment receipt sent! Check My Profile -> My Link once approved.", "success");
+      await loadMyLinkRequests();
+    }
+
     document.getElementById("payment-submit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!pendingUserSubmission || !currentUser) return;
+      if (!currentUser) return;
       if (!compressedPaymentSlipDataUrl) {
         showToast("Please upload your payment receipt screenshot.", "error");
         return;
       }
 
+      if (paymentModalMode === "pre_edit") {
+        if (!pendingEditAfterPayment) return;
+        verifiedSlipForCurrentEdit = compressedPaymentSlipDataUrl;
+        const editTarget = pendingEditAfterPayment;
+        pendingEditAfterPayment = null;
+        paymentModal.classList.remove("open");
+        openUploadEditor(editTarget.htmlStr, "card", editTarget.tpl, editTarget.draftId);
+        return;
+      }
+
+      if (!pendingUserSubmission) return;
       const btn = document.getElementById("btn-submit-payment");
       btn.disabled = true;
       btn.textContent = "Submitting...";
 
       try {
-        const sub = pendingUserSubmission;
-        let slug = generateShortSlug(7);
-        const existingSnap = await getDoc(doc(db, "templates", slug));
-        if (existingSnap.exists()) slug = `${slug}-${generateShortSlug(3)}`;
-        const publicUrl = buildPublicUrl(slug);
-
-        await saveDocWithChunks("link_requests", slug, {
-          title: sub.titleVal,
-          category: sub.template.category || "Other",
-          price: sub.paidAmount || sub.template.price || "",
-          desc: sub.template.desc || "",
-          slug,
-          publicUrl,
-          ownerEmail: sub.ownerEmailVal,
-          requesterEmail: sub.ownerEmailVal,
-          sourceTemplateId: sub.sourceTplId,
-          paymentSlip: compressedPaymentSlipDataUrl,
-          paidAmount: sub.paidAmount || "",
-          status: "pending",
-          createdAt: serverTimestamp()
-        }, sub.finalHtml, sub.rawEditedHtml || sub.finalHtml);
-
-        await incrementTemplateUsage(sub.sourceTplId);
-
-        if (activeDraftId) {
-          await deleteDoc(doc(db, "user_drafts", activeDraftId)).catch(() => {});
-          activeDraftId = null;
-          await loadMyDrafts();
-        }
-
-        await sendTelegramApprovalNotification({
-          title: sub.titleVal,
-          requesterEmail: sub.ownerEmailVal,
-          slug,
-          publicUrl,
-          paidAmount: sub.paidAmount,
-          paymentSlipDataUrl: compressedPaymentSlipDataUrl
-        });
-
-        paymentModal.classList.remove("open");
-        uploadEditorModal.classList.remove("open");
-        pendingUserSubmission = null;
-        showToast("Payment receipt sent! Check My Profile -> My Link once approved.", "success");
-        await loadMyLinkRequests();
+        await submitUserLinkRequest(pendingUserSubmission, compressedPaymentSlipDataUrl);
       } catch (err) {
         showToast("Submit Error: " + err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Submit & Request Approval";
+        btn.textContent = t("submitApproval");
       }
     });
 
