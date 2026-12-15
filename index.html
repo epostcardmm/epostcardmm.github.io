@@ -399,6 +399,7 @@
       font-weight: 600;
       color: var(--text-muted);
     }
+    textarea { resize: none; }
     input, textarea, select {
       width: 100%;
       min-height: 44px;
@@ -582,6 +583,7 @@
 
     /* Neumorphic Template Card */
     .card {
+      min-width: 0;
       background: var(--surface);
       box-shadow: var(--neu-out);
       border: var(--border-soft);
@@ -613,7 +615,6 @@
     .btn-edit-my:hover,
     #preview-edit-link-btn:hover {
       filter: brightness(1.04);
-      transform: translateY(-1px);
     }
     .card:hover {
       transform: translateY(-4px);
@@ -889,20 +890,52 @@
 
     .card-actions {
       display: flex;
+      flex-direction: column;
       gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
+      align-items: stretch;
+      width: 100%;
     }
-    .card-actions .btn-grow {
-      flex: 1;
-      padding: 8px 8px;
+    .card-main-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    .card-main-actions > button {
+      width: 100%;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      padding: 0 10px;
       font-size: 0.78rem;
       border-radius: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 0 auto;
+    }
+    .card-main-actions > button:hover,
+    .card-main-actions > button:active {
+      transform: none;
+    }
+    .card-owner-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      width: 100%;
     }
     @media (max-width: 640px) {
       .card h4 { font-size: 0.82rem; }
       .desc { font-size: 0.72rem; }
-      .card-actions .btn-grow { padding: 7px 6px; font-size: 0.72rem; }
+      .card-main-actions > button {
+        height: 34px;
+        min-height: 34px;
+        max-height: 34px;
+        padding: 0 8px;
+        font-size: 0.72rem;
+      }
       .card-actions .btn-icon { width: 31px; height: 31px; border-radius: 10px; }
     }
 
@@ -2311,7 +2344,9 @@
         logOut: "Log Out",
         preview: "Preview",
         order: "Order",
+        orderToAdmin: "Order To Admin",
         edit: "Edit",
+        editAndGetLink: "Edit and Get Link",
         seeMore: "See more",
         seeLess: "See less",
         cardTitlePlaceholder: "Card Title (e.g. Alex & Mia)",
@@ -2383,7 +2418,9 @@
         logOut: "ထွက်ရန်",
         preview: "ကြည့်ရန်",
         order: "မှာယူရန်",
+        orderToAdmin: "Admin ထံ မှာယူရန်",
         edit: "ပြင်ရန်",
+        editAndGetLink: "ပြင်ပြီး လင့်ခ်ထုတ်ရန်",
         seeMore: "ပိုကြည့်ရန်",
         seeLess: "လျှော့ကြည့်ရန်",
         cardTitlePlaceholder: "ကတ်ခေါင်းစဉ် (ဥပမာ - Alex & Mia)",
@@ -5738,27 +5775,31 @@
             </button>
           </div>
           <div class="card-actions">
-            <button type="button" class="btn-neu btn-grow btn-preview">${escapeHtml(t("preview"))}</button>
-            <button type="button" class="btn-primary btn-grow btn-order-act">${escapeHtml(t("order"))}</button>
-            ${tpl.allowEdit !== false ? `
-              <button type="button" class="btn-neu btn-visual-edit" style="padding:9px 11px; font-size:0.82rem;" title="${isOwnerUser ? "Edit & Generate Link" : "Edit & Pay for Link"}">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                ${escapeHtml(t("edit"))}
-              </button>
-            ` : ""}
+            <div class="card-main-actions">
+              <button type="button" class="btn-neu btn-preview">${escapeHtml(t("preview"))}</button>
+              <button type="button" class="btn-primary btn-order-act">${escapeHtml(t("orderToAdmin"))}</button>
+              ${tpl.allowEdit !== false ? `
+                <button type="button" class="btn-neu btn-visual-edit" title="${isOwnerUser ? "Edit & Generate Link" : "Edit & Pay for Link"}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  ${escapeHtml(t("editAndGetLink"))}
+                </button>
+              ` : ""}
+            </div>
             ${isOwnerUser ? `
-              <button type="button" class="btn-neu btn-icon btn-move-up" title="Move Up" ${globalIndex <= 0 ? "disabled" : ""}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
-              </button>
-              <button type="button" class="btn-neu btn-icon btn-move-down" title="Move Down" ${globalIndex >= allTemplates.length - 1 ? "disabled" : ""}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-              <button type="button" class="btn-neu btn-icon btn-edit" title="Edit Template Info">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              </button>
-              <button type="button" class="btn-danger btn-icon btn-delete" title="Delete Template">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-              </button>
+              <div class="card-owner-actions">
+                <button type="button" class="btn-neu btn-icon btn-move-up" title="Move Up" ${globalIndex <= 0 ? "disabled" : ""}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
+                </button>
+                <button type="button" class="btn-neu btn-icon btn-move-down" title="Move Down" ${globalIndex >= allTemplates.length - 1 ? "disabled" : ""}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <button type="button" class="btn-neu btn-icon btn-edit" title="Edit Template Info">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <button type="button" class="btn-danger btn-icon btn-delete" title="Delete Template">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
             ` : ""}
           </div>
         </div>
