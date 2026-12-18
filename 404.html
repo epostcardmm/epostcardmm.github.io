@@ -106,49 +106,9 @@
       font-size: 0.9rem;
       line-height: 1.55;
     }
-    #tiktok-bar {
-      display: none;
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #fff;
-      padding: 7px 10px 7px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      align-items: center;
-      gap: 10px;
-      white-space: nowrap;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      max-width: calc(100vw - 24px);
-    }
-    #tiktok-close-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      font-size: 0.85rem;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body>
-  <div id="tiktok-bar" role="status">
-    <span>အပေါ်ညာဘက် <b>•••</b> → <b>Open in Browser</b></span>
-    <button type="button" id="tiktok-close-btn" aria-label="Close">×</button>
-  </div>
 
   <div id="loading-screen" class="state-screen">
     <div class="wave-brand" aria-label="EPOSTCARDMM">
@@ -171,21 +131,6 @@
 
   <iframe id="card-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"></iframe>
 
-  <script>
-    (function () {
-      const ua = navigator.userAgent || "";
-      const bar = document.getElementById("tiktok-bar");
-      const closeBtn = document.getElementById("tiktok-close-btn");
-      if (/TikTok|musical_ly|BytedanceWebview|ByteLocale/i.test(ua) && bar) {
-        bar.style.display = "flex";
-      }
-      if (closeBtn && bar) {
-        closeBtn.addEventListener("click", () => {
-          bar.style.display = "none";
-        });
-      }
-    })();
-  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
