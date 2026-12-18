@@ -2305,14 +2305,9 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    let db;
-    try {
-      db = initializeFirestore(app, {
-        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-      });
-    } catch {
-      db = getFirestore(app);
-    }
+    // Use default in-memory cache to avoid Firestore 10.12.2 IndexedDB corruption
+    // ("INTERNAL ASSERTION FAILED: Unexpected state") on Android Chrome / Custom Tabs.
+    const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
@@ -2360,7 +2355,7 @@
       waveName: "Kyi Khant Kyaw",
       wavePhone: "09797721727",
       ayaName: "Kyi Khant Kyaw",
-      ayaPhone: "09691437097"
+      ayaPhone: "09691347097"
     };
 
     // Upload & Inline Edit State
@@ -4450,7 +4445,7 @@
             waveName: d.waveName || "Kyi Khant Kyaw",
             wavePhone: d.wavePhone || "09797721727",
             ayaName: d.ayaName || "Kyi Khant Kyaw",
-            ayaPhone: d.ayaPhone || "09691437097"
+            ayaPhone: d.ayaPhone || "09691347097"
           };
         }
         if (isOwner) {
