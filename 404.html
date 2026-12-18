@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EPOSTCARDMM</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EPOSTCARDMM" />
+  <meta property="og:title" content="EPOSTCARDMM — Digital E-Card" />
+  <meta property="og:description" content="သင့်အတွက် အထူးပြင်ဆင်ထားသော E-Card လေးကို ဖွင့်ကြည့်လိုက်ပါ။" />
+  <meta property="og:url" content="https://epost.cards/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -101,9 +106,90 @@
       font-size: 0.9rem;
       line-height: 1.55;
     }
+    #tiktok-banner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tiktok-card {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 28px 22px;
+      max-width: 360px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .tiktok-arrow {
+      position: fixed;
+      top: 14px;
+      right: 22px;
+      font-size: 1.9rem;
+      color: #38bdf8;
+      animation: bounceArrow 1.1s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes bounceArrow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .tiktok-btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .tiktok-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tiktok-btn-copy {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+    }
+    .tiktok-btn-dismiss {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
+  <div id="tiktok-banner" role="dialog" aria-modal="true" aria-labelledby="tiktok-title">
+    <div class="tiktok-arrow" aria-hidden="true">↗</div>
+    <div class="tiktok-card">
+      <div id="tiktok-title" style="font-size:1.15rem; font-weight:800;">Browser မှာ ဖွင့်ကြည့်ပေးပါ</div>
+      <p style="font-size:0.9rem; line-height:1.65; color:#cbd5e1;">
+        TikTok Browser ထဲမှာ တိုက်ရိုက်ဖွင့်ရင် အဆင်မပြေတတ်ပါဘူး။<br />
+        အပေါ်ညာဘက်ထောင့်က <b style="color:#fff;">•••</b> ကိုနှိပ်ပြီး<br />
+        <b style="color:#38bdf8;">"Open in Browser"</b> ကိုရွေးပေးပါ။
+      </p>
+      <div class="tiktok-btn-row">
+        <button type="button" id="tiktok-copy-btn" class="tiktok-btn tiktok-btn-copy">Link ကူးယူမည်</button>
+        <button type="button" id="tiktok-dismiss-btn" class="tiktok-btn tiktok-btn-dismiss">ဆက်ကြည့်မည်</button>
+      </div>
+    </div>
+  </div>
+
   <div id="loading-screen" class="state-screen">
     <div class="wave-brand" aria-label="EPOSTCARDMM">
       <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
@@ -125,11 +211,47 @@
 
   <iframe id="card-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"></iframe>
 
+  <script>
+    (function () {
+      const ua = navigator.userAgent || "";
+      const isTikTok = /TikTok|musical_ly|BytedanceWebview|ByteLocale/i.test(ua);
+      const banner = document.getElementById("tiktok-banner");
+      if (isTikTok && banner) {
+        banner.style.display = "flex";
+      }
+      const dismissBtn = document.getElementById("tiktok-dismiss-btn");
+      if (dismissBtn && banner) {
+        dismissBtn.addEventListener("click", () => {
+          banner.style.display = "none";
+        });
+      }
+      const copyBtn = document.getElementById("tiktok-copy-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const url = window.location.href;
+          try {
+            await navigator.clipboard.writeText(url);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          copyBtn.textContent = "ကူးယူပြီးပါပြီ!";
+          setTimeout(() => { copyBtn.textContent = "Link ကူးယူမည်"; }, 2000);
+        });
+      }
+    })();
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, getDocs, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = {
+    // Primary (New) Firebase project — matches index.html
+    const primaryFirebaseConfig = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
       projectId: "epostcards-f6ee2",
@@ -138,8 +260,22 @@
       appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    // Legacy (Old) Firebase project — keeps all previously generated links working
+    const legacyFirebaseConfig = {
+      apiKey: "AIzaSyABLyugUYZYqMD_oKzIfOb96I_1XCAxcac",
+      authDomain: "epostcard-order.firebaseapp.com",
+      projectId: "epostcard-order",
+      storageBucket: "epostcard-order.firebasestorage.app",
+      messagingSenderId: "1022837822401",
+      appId: "1:1022837822401:web:6a7f40cf77cc9e3fc7d540",
+      measurementId: "G-RBZKELP0ZZ"
+    };
+
+    const primaryApp = initializeApp(primaryFirebaseConfig);
+    const primaryDb = getFirestore(primaryApp);
+
+    const legacyApp = initializeApp(legacyFirebaseConfig, "legacy");
+    const legacyDb = getFirestore(legacyApp);
 
     const loadingScreen = document.getElementById("loading-screen");
     const errorScreen = document.getElementById("error-screen");
@@ -158,13 +294,29 @@
 
       if (segments.length === 0) return "";
       const last = segments[segments.length - 1];
-      if (last === "404.html" || last === "view.html" || last === "index.html") {
+      if (last === "404.html" || last === "view.html" || last === "index.html" || last === "order") {
         return "";
       }
       return decodeURIComponent(last);
     }
 
+    async function findCardInDatabases(slug) {
+      const sources = [primaryDb, legacyDb];
+      for (const dbInstance of sources) {
+        try {
+          const snap = await getDoc(doc(dbInstance, "templates", slug));
+          if (snap.exists()) {
+            return { dbInstance, data: snap.data() };
+          }
+        } catch (err) {
+          console.warn("Firestore lookup skipped for a database:", err);
+        }
+      }
+      return null;
+    }
+
     let loadedCardMeta = null;
+    let activeDb = primaryDb;
 
     async function loadCard() {
       const slug = extractSlugFromPath();
@@ -175,14 +327,15 @@
       }
 
       try {
-        const snap = await getDoc(doc(db, "templates", slug));
-        if (!snap.exists()) {
+        const result = await findCardInDatabases(slug);
+        if (!result) {
           loadingScreen.style.display = "none";
           errorScreen.style.display = "flex";
           return;
         }
 
-        const data = snap.data();
+        activeDb = result.dbInstance;
+        const data = result.data;
         loadedCardMeta = {
           slug,
           title: data.title || "EPOSTCARDMM",
@@ -192,7 +345,7 @@
         document.title = loadedCardMeta.title;
         let fullHtml = data.htmlContent || "";
         if (data.isChunked) {
-          const chunkSnap = await getDocs(collection(db, "templates", slug, "chunks"));
+          const chunkSnap = await getDocs(collection(activeDb, "templates", slug, "chunks"));
           const parts = [];
           chunkSnap.forEach((c) => {
             const cd = c.data();
@@ -236,7 +389,7 @@
           ? `${msg.answer}\n(Clicks: ${clicksText})`
           : String(msg.answer || "Answered");
 
-        await addDoc(collection(db, "crush_answers"), {
+        await addDoc(collection(activeDb, "crush_answers"), {
           ownerEmail: loadedCardMeta.ownerEmail,
           cardSlug: loadedCardMeta.slug,
           cardTitle: msg.cardTitle || loadedCardMeta.title,
