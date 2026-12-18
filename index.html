@@ -1070,6 +1070,36 @@
       color: var(--accent);
     }
 
+    /* Payment Toggle Buttons ("လွှဲမယ်" / "ငွေလွှဲပြီးပြီ") */
+    .pay-status-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pay-toggle-btn {
+      padding: 11px 12px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--text-muted);
+      box-shadow: var(--neu-out-sm);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      transition: all 0.2s ease;
+    }
+    .pay-toggle-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30);
+    }
+    .pay-toggle-btn.paid-btn.active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.30);
+    }
+
     /* Payment Cards inside Payment Modal */
     .pay-methods-list {
       display: flex;
@@ -1078,25 +1108,79 @@
       margin-bottom: 14px;
     }
     .pay-method-item {
-      background: var(--surface-soft);
-      box-shadow: var(--neu-in);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 16px;
+      padding: 13px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      border: 2px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .pay-method-item:hover {
+      transform: translateY(-1px);
+    }
+    .pay-method-item.pay-kpay {
+      background: linear-gradient(135deg, #0057a8 0%, #0ea5e9 100%);
+      border-color: #0284c7;
+      box-shadow: 0 6px 18px rgba(0, 87, 168, 0.28);
+      color: #ffffff;
+    }
+    .pay-method-item.pay-wave {
+      background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+      border-color: #eab308;
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.32);
+      color: #422006;
+    }
+    .pay-method-item.pay-aya {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+      border-color: #b91c1c;
+      box-shadow: 0 6px 18px rgba(127, 29, 29, 0.32);
+      color: #ffffff;
+    }
+    .pay-method-info {
+      min-width: 0;
     }
     .pay-method-info strong {
-      font-size: 0.85rem;
-      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 800;
       display: block;
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
     }
     .pay-method-info span {
-      font-size: 0.8rem;
-      color: var(--text-main);
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: block;
+      word-break: break-word;
     }
+    .pay-method-item .btn-copy-pay {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      font-weight: 800;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .pay-method-item.pay-kpay .btn-copy-pay { color: #0057a8; }
+    .pay-method-item.pay-wave .btn-copy-pay { color: #854d0e; }
+    .pay-method-item.pay-aya .btn-copy-pay { color: #7f1d1d; }
+
+    .slip-warning-box {
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+    #slip-warning-modal { z-index: 96; }
     .slip-preview-img {
       width: 100%;
       max-height: 200px;
@@ -1827,13 +1911,19 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <p id="payment-amount-label" style="font-size:0.9rem; font-weight:800; color:var(--accent); margin-bottom:12px;"></p>
+      <p id="payment-amount-label" style="font-size:0.92rem; font-weight:800; color:var(--accent); margin-bottom:12px;"></p>
+
+      <div class="pay-status-toggle">
+        <button type="button" id="btn-pay-later" class="pay-toggle-btn active">လွှဲမယ်</button>
+        <button type="button" id="btn-pay-done" class="pay-toggle-btn paid-btn">ငွေလွှဲပြီးပြီ</button>
+      </div>
 
       <div id="pay-methods-list" class="pay-methods-list"></div>
 
-      <form id="payment-submit-form">
+      <form id="payment-submit-form" class="hidden">
         <div class="field">
           <label for="pay-slip-file">Upload Payment Receipt / Screenshot</label>
+          <div class="slip-warning-box">ငွေလွှဲပြေစာသာထည့်ရန်<br>ငွေလွှဲပြေစာနှင့်မသက်ဆိုင်သော ပုံများထည့်ပါက Link ရမည်မဟုတ်ပါ</div>
           <input type="file" id="pay-slip-file" accept="image/*" required />
           <img id="pay-slip-preview" class="slip-preview-img hidden" alt="Payment Slip Preview" />
         </div>
@@ -1842,6 +1932,22 @@
           <button type="submit" id="btn-submit-payment" class="btn-primary">Submit &amp;</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Payment Slip Warning Modal (shown when clicking Choose File) -->
+  <div id="slip-warning-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:390px; text-align:center;">
+      <div class="modal-head" style="justify-content:center; margin-bottom:10px;">
+        <h3 style="color:#dc2626;">⚠️ သတိပြုရန်</h3>
+      </div>
+      <div class="slip-warning-box" style="font-size:0.9rem; padding:14px 12px; margin-bottom:18px; text-align:center;">
+        ငွေလွှဲပြေစာသာထည့်ရန်<br>ငွေလွှဲပြေစာနှင့်မသက်ဆိုင်သော ပုံများထည့်ပါက Link ရမည်မဟုတ်ပါ
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" id="slip-warning-cancel" class="btn-neu">မလုပ်တော့ပါ</button>
+        <button type="button" id="slip-warning-ok" class="btn-primary">နားလည်ပါပြီ၊ ပုံရွေးမည်</button>
+      </div>
     </div>
   </div>
 
@@ -2773,7 +2879,12 @@
       try {
         const parser = new DOMParser();
         const parsedDoc = parser.parseFromString(htmlStr, "text/html");
-        if (parsedDoc.documentElement.dataset && parsedDoc.documentElement.dataset.selfEditable === "true") {
+        const isSelfEditable =
+          (parsedDoc.documentElement.dataset && parsedDoc.documentElement.dataset.selfEditable === "true") ||
+          (parsedDoc.body && (parsedDoc.body.classList.contains("published-mode") || parsedDoc.body.classList.contains("edit-mode"))) ||
+          parsedDoc.documentElement.hasAttribute("data-published") ||
+          parsedDoc.querySelector(".editable-text") !== null;
+        if (isSelfEditable) {
           parsedDoc.documentElement.removeAttribute("data-published");
           if (parsedDoc.body) {
             parsedDoc.body.classList.remove("published-mode");
@@ -2781,6 +2892,14 @@
           }
           parsedDoc.querySelectorAll(".editable-text").forEach((el) => {
             el.setAttribute("contenteditable", "true");
+          });
+          // Clear forced inline display:none left by published/cleaned HTML on multi-page templates
+          const p1 = parsedDoc.getElementById("page1");
+          const p2 = parsedDoc.getElementById("page2");
+          if (p1 && p1.style.display === "none") p1.style.display = "";
+          if (p2 && p2.style.display === "none") p2.style.display = "";
+          parsedDoc.querySelectorAll('[id^="page"]').forEach((pg) => {
+            if (pg.style && pg.style.display === "none") pg.style.display = "";
           });
           return "<!DOCTYPE html>\n" + parsedDoc.documentElement.outerHTML;
         }
@@ -3189,6 +3308,9 @@
       btnSaveDraft.disabled = true;
       btnSaveDraft.textContent = "Saving...";
       try {
+        const rawEditedHtml = (uploadEditorFrame.contentDocument && uploadEditorFrame.contentDocument.documentElement)
+          ? ("<!DOCTYPE html>\n" + uploadEditorFrame.contentDocument.documentElement.outerHTML)
+          : "";
         const finalHtml = extractEditedHtmlFromFrame();
         const titleVal = document.getElementById("card-link-title").value.trim() || editingSourceTemplate.title;
         const ownerEmail = getActiveOwnerEmail();
@@ -3203,7 +3325,7 @@
           discount: editingSourceTemplate.discount || 0,
           desc: editingSourceTemplate.desc || "",
           updatedAt: serverTimestamp()
-        }, finalHtml);
+        }, finalHtml, rawEditedHtml || finalHtml);
 
         activeDraftId = draftDocId;
         showToast("Saved to My Draft!", "success");
@@ -3351,6 +3473,49 @@
     });
 
     // Payment Modal Logic
+    const btnPayLater = document.getElementById("btn-pay-later");
+    const btnPayDone = document.getElementById("btn-pay-done");
+    const payMethodsListEl = document.getElementById("pay-methods-list");
+    const paymentSubmitForm = document.getElementById("payment-submit-form");
+    const slipWarningModal = document.getElementById("slip-warning-modal");
+    let allowSlipFilePick = false;
+
+    function setPaymentStep(step) {
+      const isPaid = step === "paid";
+      if (btnPayLater) btnPayLater.classList.toggle("active", !isPaid);
+      if (btnPayDone) btnPayDone.classList.toggle("active", isPaid);
+      if (payMethodsListEl) payMethodsListEl.classList.toggle("hidden", isPaid);
+      if (paymentSubmitForm) paymentSubmitForm.classList.toggle("hidden", !isPaid);
+    }
+
+    if (btnPayLater) btnPayLater.addEventListener("click", () => setPaymentStep("pay_now"));
+    if (btnPayDone) btnPayDone.addEventListener("click", () => setPaymentStep("paid"));
+
+    if (paySlipFileInput) {
+      paySlipFileInput.addEventListener("click", (e) => {
+        if (allowSlipFilePick) {
+          allowSlipFilePick = false;
+          return;
+        }
+        e.preventDefault();
+        if (slipWarningModal) slipWarningModal.classList.add("open");
+      });
+    }
+    const slipWarnCancel = document.getElementById("slip-warning-cancel");
+    const slipWarnOk = document.getElementById("slip-warning-ok");
+    if (slipWarnCancel) {
+      slipWarnCancel.addEventListener("click", () => {
+        slipWarningModal.classList.remove("open");
+      });
+    }
+    if (slipWarnOk) {
+      slipWarnOk.addEventListener("click", () => {
+        slipWarningModal.classList.remove("open");
+        allowSlipFilePick = true;
+        paySlipFileInput.click();
+      });
+    }
+
     function openPaymentModal(pricing, mode = "post_edit") {
       paymentModalMode = mode;
       const submitPayBtn = document.getElementById("btn-submit-payment");
@@ -3363,20 +3528,20 @@
 
       const listEl = document.getElementById("pay-methods-list");
       const methods = [
-        { label: "KBZPay (Kpay)", name: paymentInfo.kpayName, phone: paymentInfo.kpayPhone },
-        { label: "WavePay", name: paymentInfo.waveName, phone: paymentInfo.wavePhone },
-        { label: "AYA Pay", name: paymentInfo.ayaName, phone: paymentInfo.ayaPhone }
+        { cls: "pay-kpay", label: "KBZPay (Kpay)", name: paymentInfo.kpayName, phone: paymentInfo.kpayPhone },
+        { cls: "pay-wave", label: "WavePay", name: paymentInfo.waveName, phone: paymentInfo.wavePhone },
+        { cls: "pay-aya", label: "AYA Pay", name: paymentInfo.ayaName, phone: paymentInfo.ayaPhone }
       ];
       listEl.innerHTML = "";
       methods.forEach((m) => {
         const item = document.createElement("div");
-        item.className = "pay-method-item";
+        item.className = `pay-method-item ${m.cls}`;
         item.innerHTML = `
           <div class="pay-method-info">
             <strong>${escapeHtml(m.label)}</strong>
             <span>${escapeHtml(m.name)} — ${escapeHtml(m.phone)}</span>
           </div>
-          <button type="button" class="btn-neu btn-copy-pay" style="padding:7px 12px; font-size:0.78rem;">Copy</button>
+          <button type="button" class="btn-copy-pay">Copy</button>
         `;
         item.querySelector(".btn-copy-pay").addEventListener("click", () => copyText(m.phone, `${m.label} number copied!`));
         listEl.appendChild(item);
@@ -3385,6 +3550,7 @@
       paySlipFileInput.value = "";
       compressedPaymentSlipDataUrl = "";
       paySlipPreview.classList.add("hidden");
+      setPaymentStep("pay_now");
       paymentModal.classList.add("open");
     }
 
@@ -4773,6 +4939,24 @@
       }
     }
 
+    async function sendRejectNotification(req, targetSlug) {
+      const userEmail = ((req && (req.requesterEmail || req.ownerEmail)) || "").trim().toLowerCase();
+      if (!userEmail) return;
+      const cardTitle = (req && req.title) || targetSlug || "Card";
+      try {
+        await addDoc(collection(db, "notifications"), {
+          targetEmail: userEmail,
+          title: "❌ Link တောင်းဆိုမှု ငြင်းပယ်ခံရပါသည်",
+          message: `"${cardTitle}" အတွက် သင်တင်သွင်းထားသော ငွေလွှဲပြေစာ / Link တောင်းဆိုမှုကို Owner မှ ငြင်းပယ်လိုက်ပါသည်။ ပြေစာမှန်ကန်ကြောင်း ပြန်လည်စစ်ဆေးပြီး ထပ်မံတင်သွင်းနိုင်ပါသည်။`,
+          requireAccept: true,
+          readBy: [],
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Reject notification error:", err);
+      }
+    }
+
     async function handleTelegramUrlAction() {
       if (!isOwnerUser) return;
       const params = new URLSearchParams(window.location.search);
@@ -4823,6 +5007,7 @@
             updatedAt: serverTimestamp()
           });
           await deleteDoc(doc(db, "templates", targetSlug)).catch(() => {});
+          await sendRejectNotification(req, targetSlug);
           showToast(`Rejected "${req.title || targetSlug}".`, "info");
         }
         await Promise.all([loadAllLinkRequests(), loadTemplates()]);
@@ -5462,6 +5647,7 @@
                 updatedAt: serverTimestamp()
               });
               await deleteDoc(doc(db, "templates", slug)).catch(() => {});
+              await sendRejectNotification(req, slug);
               showToast("Request rejected.", "info");
               await Promise.all([loadAllLinkRequests(), loadTemplates()]);
             } catch (err) {
@@ -5689,10 +5875,11 @@
         `;
         el.querySelector(".btn-continue-draft").addEventListener("click", async () => {
           myDraftsModal.classList.remove("open");
-          const draftHtml = draft.isChunked
-            ? (await resolveDocHtml("user_drafts", draft.id, draft)).htmlContent
-            : (draft.htmlContent || "");
-          openUploadEditor(draftHtml, "card", {
+          const resolvedDraft = draft.isChunked
+            ? await resolveDocHtml("user_drafts", draft.id, draft)
+            : { htmlContent: draft.htmlContent || "", rawHtmlContent: draft.rawHtmlContent || draft.htmlContent || "" };
+          const draftRawHtml = resolvedDraft.rawHtmlContent || resolvedDraft.htmlContent || "";
+          openUploadEditor(draftRawHtml, "card", {
             id: draft.templateId || draft.id,
             templateId: draft.templateId || draft.id,
             title: draft.title || "Draft",
@@ -5700,7 +5887,8 @@
             price: draft.price || "",
             discount: draft.discount || 0,
             desc: draft.desc || "",
-            rawHtmlContent: draftHtml
+            rawHtmlContent: draftRawHtml,
+            htmlContent: resolvedDraft.htmlContent || draftRawHtml
           }, draft.id);
         });
         el.querySelector(".btn-del-draft").addEventListener("click", async () => {
