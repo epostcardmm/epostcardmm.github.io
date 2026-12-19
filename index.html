@@ -2462,6 +2462,7 @@
         copied: "Copied to clipboard!",
         linkGeneratedCopied: "Link generated & copied!",
         linkUpdated: "Published link updated!",
+        approvedAtLabel: "Approved",
         paneTitles: {
           "tab-upload": "Template Upload",
           "tab-approvals": "Approve Requests",
@@ -2537,6 +2538,7 @@
         copied: "ကူးယူပြီးပါပြီ!",
         linkGeneratedCopied: "လင့်ခ်ထုတ်ပြီး ကူးယူပြီးပါပြီ!",
         linkUpdated: "လင့်ခ်ကို အသစ်ပြင်ဆင်ပြီးပါပြီ!",
+        approvedAtLabel: "Approve ဖြစ်သည့်အချိန်",
         paneTitles: {
           "tab-upload": "တမ်းပလိတ် တင်ရန်",
           "tab-approvals": "တောင်းဆိုမှု အတည်ပြုရန်",
@@ -2775,61 +2777,98 @@
       return out;
     }
 
+    function formatApprovedDateTime(ms) {
+      if (!ms || isNaN(ms)) return "";
+      try {
+        return new Date(ms).toLocaleString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        });
+      } catch {
+        return new Date(ms).toLocaleString();
+      }
+    }
+
     async function saveDocWithChunks(colName, docId, baseData, htmlContent, rawHtmlContent = "", mergeDoc = false) {
       const htmlStr = htmlContent || "";
       const rawStr = rawHtmlContent || "";
+      const rawSame = !rawStr || rawStr === htmlStr;
       const needHtmlChunk = htmlStr.length > CHUNK_SIZE;
-      const needRawChunk = rawStr && rawStr !== htmlStr && rawStr.length > CHUNK_SIZE;
+      const needRawChunk = !rawSame && rawStr.length > CHUNK_SIZE;
       const writeOpts = mergeDoc ? { merge: true } : undefined;
+      const keepChunkIds = new Set();
 
       if (!needHtmlChunk && !needRawChunk) {
-        const payload = { ...baseData, htmlContent: htmlStr, isChunked: false };
-        if (rawStr) payload.rawHtmlContent = rawStr;
+        const payload = {
+          ...baseData,
+          htmlContent: htmlStr,
+          rawHtmlContent: rawSame ? "" : rawStr,
+          rawSameAsHtml: rawSame,
+          isChunked: false
+        };
         await setDoc(doc(db, colName, docId), payload, writeOpts);
-        return;
-      }
+      } else {
+        const payload = {
+          ...baseData,
+          htmlContent: "",
+          rawHtmlContent: (!rawSame && !needRawChunk) ? rawStr : "",
+          rawSameAsHtml: rawSame,
+          isChunked: true
+        };
+        await setDoc(doc(db, colName, docId), payload, writeOpts);
 
-      const payload = {
-        ...baseData,
-        htmlContent: "",
-        isChunked: true
-      };
-      if (rawStr === htmlStr) {
-        payload.rawSameAsHtml = true;
-      } else if (rawStr && !needRawChunk) {
-        payload.rawHtmlContent = rawStr;
-      }
-
-      await setDoc(doc(db, colName, docId), payload, writeOpts);
-
-      const writes = [];
-      splitIntoChunks(htmlStr).forEach((chunkData, idx) => {
-        writes.push(setDoc(doc(db, colName, docId, "chunks", `html_${idx}`), {
-          part: "html",
-          index: idx,
-          data: chunkData
-        }));
-      });
-
-      if (needRawChunk) {
-        splitIntoChunks(rawStr).forEach((chunkData, idx) => {
-          writes.push(setDoc(doc(db, colName, docId, "chunks", `raw_${idx}`), {
-            part: "raw",
+        const writes = [];
+        splitIntoChunks(htmlStr).forEach((chunkData, idx) => {
+          const cid = `html_${idx}`;
+          keepChunkIds.add(cid);
+          writes.push(setDoc(doc(db, colName, docId, "chunks", cid), {
+            part: "html",
             index: idx,
             data: chunkData
           }));
         });
+
+        if (needRawChunk) {
+          splitIntoChunks(rawStr).forEach((chunkData, idx) => {
+            const cid = `raw_${idx}`;
+            keepChunkIds.add(cid);
+            writes.push(setDoc(doc(db, colName, docId, "chunks", cid), {
+              part: "raw",
+              index: idx,
+              data: chunkData
+            }));
+          });
+        }
+
+        await Promise.all(writes);
       }
 
-      await Promise.all(writes);
+      // Remove any stale chunk documents from earlier saves so old edits never concatenate back
+      try {
+        const existingChunks = await getDocs(collection(db, colName, docId, "chunks"));
+        const deletes = [];
+        existingChunks.forEach((c) => {
+          if (!keepChunkIds.has(c.id)) {
+            deletes.push(deleteDoc(doc(db, colName, docId, "chunks", c.id)));
+          }
+        });
+        if (deletes.length > 0) await Promise.all(deletes);
+      } catch (cleanupErr) {
+        console.warn("Chunk cleanup skipped:", cleanupErr);
+      }
     }
 
     async function resolveDocHtml(colName, docId, data) {
       if (!data.isChunked) {
-        return {
-          htmlContent: data.htmlContent || "",
-          rawHtmlContent: data.rawHtmlContent || data.htmlContent || ""
-        };
+        const htmlContent = data.htmlContent || "";
+        const rawHtmlContent = data.rawSameAsHtml
+          ? htmlContent
+          : (data.rawHtmlContent || htmlContent);
+        return { htmlContent, rawHtmlContent };
       }
       const chunkSnap = await getDocs(collection(db, colName, docId, "chunks"));
       const htmlParts = [];
@@ -2842,9 +2881,11 @@
       htmlParts.sort((a, b) => (a.index || 0) - (b.index || 0));
       rawParts.sort((a, b) => (a.index || 0) - (b.index || 0));
       const htmlContent = htmlParts.map((p) => p.data || "").join("");
-      const rawHtmlContent = rawParts.length > 0
-        ? rawParts.map((p) => p.data || "").join("")
-        : (data.rawHtmlContent || htmlContent);
+      const rawHtmlContent = data.rawSameAsHtml
+        ? htmlContent
+        : (rawParts.length > 0
+            ? rawParts.map((p) => p.data || "").join("")
+            : (data.rawHtmlContent || htmlContent));
       return { htmlContent, rawHtmlContent };
     }
 
@@ -3285,16 +3326,69 @@
       return "";
     }
 
+    function captureEditedHtmlPair() {
+      // Run getSelfEditedHTML() FIRST so template JS syncs any internal state/DOM
+      const finalHtml = extractEditedHtmlFromFrame();
+      let rawEditedHtml = "";
+      try {
+        const liveDoc = uploadEditorFrame.contentDocument;
+        if (liveDoc && liveDoc.documentElement) {
+          const clonedRoot = liveDoc.documentElement.cloneNode(true);
+
+          // Sync live input, textarea, and select values into HTML attributes on the clone
+          const liveFields = liveDoc.querySelectorAll("input, textarea, select");
+          const clonedFields = clonedRoot.querySelectorAll("input, textarea, select");
+          liveFields.forEach((liveEl, idx) => {
+            const cloneEl = clonedFields[idx];
+            if (!cloneEl) return;
+            const tag = liveEl.tagName.toLowerCase();
+            if (tag === "textarea") {
+              cloneEl.textContent = liveEl.value;
+            } else if (tag === "select") {
+              Array.from(cloneEl.options || []).forEach((opt, oIdx) => {
+                const isSel = liveEl.options[oIdx] ? liveEl.options[oIdx].selected : false;
+                if (isSel) opt.setAttribute("selected", "selected");
+                else opt.removeAttribute("selected");
+              });
+            } else {
+              const type = (liveEl.type || "").toLowerCase();
+              if (type === "checkbox" || type === "radio") {
+                if (liveEl.checked) cloneEl.setAttribute("checked", "checked");
+                else cloneEl.removeAttribute("checked");
+              } else if (type !== "file") {
+                cloneEl.setAttribute("value", liveEl.value);
+              }
+            }
+          });
+
+          // Sync live contenteditable / .editable-text elements explicitly
+          const liveEditable = liveDoc.querySelectorAll("[contenteditable], .editable-text");
+          const clonedEditable = clonedRoot.querySelectorAll("[contenteditable], .editable-text");
+          liveEditable.forEach((liveEl, idx) => {
+            const cloneEl = clonedEditable[idx];
+            if (!cloneEl) return;
+            cloneEl.innerHTML = liveEl.innerHTML;
+          });
+
+          rawEditedHtml = "<!DOCTYPE html>\n" + clonedRoot.outerHTML;
+        }
+      } catch (err) {
+        console.warn("Raw HTML sync failed:", err);
+        rawEditedHtml = "";
+      }
+      return {
+        finalHtml: finalHtml || rawEditedHtml,
+        rawEditedHtml: rawEditedHtml || finalHtml
+      };
+    }
+
     // Save Draft
     btnSaveDraft.addEventListener("click", async () => {
       if (!currentUser || !editingSourceTemplate) return;
       btnSaveDraft.disabled = true;
       btnSaveDraft.textContent = "Saving...";
       try {
-        const rawEditedHtml = (uploadEditorFrame.contentDocument && uploadEditorFrame.contentDocument.documentElement)
-          ? ("<!DOCTYPE html>\n" + uploadEditorFrame.contentDocument.documentElement.outerHTML)
-          : "";
-        const finalHtml = extractEditedHtmlFromFrame();
+        const { finalHtml, rawEditedHtml } = captureEditedHtmlPair();
         const titleVal = document.getElementById("card-link-title").value.trim() || editingSourceTemplate.title;
         const ownerEmail = getActiveOwnerEmail();
         const draftDocId = activeDraftId || `${editingSourceTemplate.id}_${Date.now()}`;
@@ -3337,10 +3431,7 @@
     // Editor Primary Action
     btnApplyEditedHtml.addEventListener("click", async () => {
       try {
-        const rawEditedHtml = (uploadEditorFrame.contentDocument && uploadEditorFrame.contentDocument.documentElement)
-          ? ("<!DOCTYPE html>\n" + uploadEditorFrame.contentDocument.documentElement.outerHTML)
-          : "";
-        const finalHtml = extractEditedHtmlFromFrame();
+        const { finalHtml, rawEditedHtml } = captureEditedHtmlPair();
 
         if (editorModeContext === "upload") {
           editedUploadedHtml = finalHtml;
@@ -5091,13 +5182,17 @@
           const data = docSnap.data();
           const slug = data.slug || docSnap.id;
           const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
+          const approvedMs = data.approvedAt && data.approvedAt.toMillis
+            ? data.approvedAt.toMillis()
+            : createdMs;
           links.push({
             id: docSnap.id,
             slug,
             publicUrl: buildPublicUrl(slug),
             ownerEmail: data.ownerEmail || OWNER_EMAIL,
             title: data.title || "Untitled",
-            createdMs
+            createdMs,
+            approvedMs
           });
         });
         links.sort((a, b) => b.createdMs - a.createdMs);
@@ -5382,9 +5477,13 @@
       generatedLinks.forEach((item) => {
         const el = document.createElement("div");
         el.className = "answer-item";
+        const approvedDateStr = formatApprovedDateTime(item.approvedMs || item.createdMs);
         el.innerHTML = `
           <div class="answer-top">
-            <span class="answer-title">${escapeHtml(item.title)}</span>
+            <div style="min-width:0;">
+              <span class="answer-title">${escapeHtml(item.title)}</span>
+              ${approvedDateStr ? `<div style="font-size:0.74rem; color:var(--success); font-weight:700; margin-top:2px;">✅ ${escapeHtml(t("approvedAtLabel"))}: ${escapeHtml(approvedDateStr)}</div>` : ""}
+            </div>
             <span class="answer-time">${escapeHtml(item.ownerEmail)}</span>
           </div>
           <div class="generated-link-row">
@@ -5498,6 +5597,7 @@
               <span class="answer-title">${escapeHtml(req.title || "Card Request")}</span>
               <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">User: ${escapeHtml(req.requesterEmail || req.ownerEmail || "")}</div>
               ${req.paidAmount ? `<div style="font-size:0.76rem; color:var(--success); font-weight:700; margin-top:2px;">Paid: ${escapeHtml(req.paidAmount)}</div>` : ""}
+              ${status === "approved" && req.approvedAt && req.approvedAt.toMillis ? `<div style="font-size:0.74rem; color:var(--success); font-weight:700; margin-top:2px;">✅ ${escapeHtml(t("approvedAtLabel"))}: ${escapeHtml(formatApprovedDateTime(req.approvedAt.toMillis()))}</div>` : ""}
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
               <span class="status-pill ${statusClass}">${statusLabel}</span>
@@ -5672,6 +5772,7 @@
               title: g.title,
               publicUrl: g.publicUrl,
               status: "approved",
+              approvedMs: g.approvedMs || g.createdMs || 0,
               createdAt: null
             }));
           const seenIds = new Set(items.map((x) => x.id));
@@ -5709,7 +5810,10 @@
         const slug = req.slug || req.id;
         const url = req.publicUrl || buildPublicUrl(slug);
         const approvedTs = req.approvedAt || req.updatedAt || req.createdAt;
-        const approvedMs = approvedTs && approvedTs.toMillis ? approvedTs.toMillis() : 0;
+        const approvedMs = approvedTs && approvedTs.toMillis
+          ? approvedTs.toMillis()
+          : (req.approvedMs || 0);
+        const approvedDateStr = status === "approved" ? formatApprovedDateTime(approvedMs) : "";
         const remainingMs = approvedMs ? (THREE_DAYS_MS - (Date.now() - approvedMs)) : 0;
         const canEditLink = status === "approved" && (isOwnerUser || remainingMs > 0);
         const remDays = Math.max(0, Math.floor(remainingMs / 86400000));
@@ -5721,7 +5825,10 @@
         el.className = "answer-item";
         el.innerHTML = `
           <div class="answer-top">
-            <span class="answer-title">${escapeHtml(req.title || "My Card")}</span>
+            <div style="min-width:0;">
+              <span class="answer-title">${escapeHtml(req.title || "My Card")}</span>
+              ${approvedDateStr ? `<div style="font-size:0.74rem; color:var(--success); font-weight:700; margin-top:2px;">✅ ${escapeHtml(t("approvedAtLabel"))}: ${escapeHtml(approvedDateStr)}</div>` : ""}
+            </div>
             <span class="status-pill ${statusClass}">${statusText}</span>
           </div>
           ${status === "approved" ? `
