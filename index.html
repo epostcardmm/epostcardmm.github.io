@@ -1086,22 +1086,79 @@
       background: var(--surface-soft);
       box-shadow: var(--neu-in);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      border: 1.5px solid transparent;
+      border-left-width: 6px;
+    }
+    .pay-method-item.pay-kpay {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      border-color: #0284c7;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.16);
+    }
+    .pay-method-item.pay-kpay .pay-method-info strong {
+      color: #0369a1;
+    }
+    .pay-method-item.pay-kpay .pay-method-info span {
+      color: #0c4a6e;
+    }
+    .pay-method-item.pay-kpay .btn-copy-pay {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+    }
+    .pay-method-item.pay-wave {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+      border-color: #ca8a04;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.2);
+    }
+    .pay-method-item.pay-wave .pay-method-info strong {
+      color: #854d0e;
+    }
+    .pay-method-item.pay-wave .pay-method-info span {
+      color: #422006;
+    }
+    .pay-method-item.pay-wave .btn-copy-pay {
+      background: #eab308;
+      color: #422006;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(202, 138, 4, 0.28);
+    }
+    .pay-method-item.pay-aya {
+      background: linear-gradient(135deg, #fde8e8 0%, #f5c2c7 100%);
+      border-color: #7f1d1d;
+      box-shadow: 0 4px 12px rgba(127, 29, 29, 0.18);
+    }
+    .pay-method-item.pay-aya .pay-method-info strong {
+      color: #7f1d1d;
+    }
+    .pay-method-item.pay-aya .pay-method-info span {
+      color: #450a0a;
+    }
+    .pay-method-item.pay-aya .btn-copy-pay {
+      background: #7f1d1d;
+      color: #fff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(127, 29, 29, 0.28);
     }
     .pay-method-info strong {
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 800;
       color: var(--accent);
       display: block;
+      margin-bottom: 2px;
     }
     .pay-method-info span {
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       color: var(--text-main);
-      font-weight: 600;
+      font-weight: 700;
     }
+    #receipt-notice-modal { z-index: 96; }
     .slip-preview-img {
       width: 100%;
       max-height: 200px;
@@ -2215,6 +2272,23 @@
     </div>
   </div>
 
+  <!-- Payment Receipt Notice Modal (shown when clicking Choose File) -->
+  <div id="receipt-notice-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:400px; text-align:center;">
+      <div class="modal-head" style="justify-content:center;">
+        <h3 style="color:var(--danger);">သတိပေးချက်</h3>
+      </div>
+      <div style="background:rgba(239,68,68,0.08); border:1.5px solid rgba(220,38,38,0.35); border-radius:14px; padding:14px 16px; margin-bottom:18px; color:#991b1b; font-size:0.92rem; font-weight:700; line-height:1.7;">
+        ငွေလွှဲပြေစာသာထည့်ရန်<br>
+        ငွေလွှဲပြေစာနှင့်မသက်ဆိုင်သော ပုံများထည့်ပါက Link ရမည်မဟုတ်ပါ
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" id="receipt-notice-cancel" class="btn-neu">မလုပ်တော့ပါ</button>
+        <button type="button" id="receipt-notice-ok" class="btn-primary">နားလည်ပါပြီ၊ ပုံရွေးမည်</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
@@ -2787,9 +2861,32 @@
           parsedDoc.querySelectorAll(".editable-text").forEach((el) => {
             el.setAttribute("contenteditable", "true");
           });
+          // Ensure all pages (page1, page2, etc.) are restored when continuing from a saved draft
+          parsedDoc.querySelectorAll('[id^="page"], .page').forEach((p) => {
+            if (p.style && p.style.display === "none") {
+              p.style.display = "";
+            }
+          });
           return "<!DOCTYPE html>\n" + parsedDoc.documentElement.outerHTML;
         }
-        return htmlStr;
+        // Fallback for older drafts saved without data-self-editable or with inline display:none on page2
+        let touched = false;
+        if (parsedDoc.documentElement.hasAttribute("data-published")) {
+          parsedDoc.documentElement.removeAttribute("data-published");
+          touched = true;
+        }
+        if (parsedDoc.body && parsedDoc.body.classList.contains("published-mode")) {
+          parsedDoc.body.classList.remove("published-mode");
+          parsedDoc.body.classList.add("edit-mode");
+          touched = true;
+        }
+        parsedDoc.querySelectorAll("#page1, #page2, #page3, #page4, #page5").forEach((p) => {
+          if (p.style && p.style.display === "none") {
+            p.style.display = "";
+            touched = true;
+          }
+        });
+        return touched ? ("<!DOCTYPE html>\n" + parsedDoc.documentElement.outerHTML) : htmlStr;
       } catch {
         return htmlStr;
       }
@@ -3194,6 +3291,9 @@
       btnSaveDraft.disabled = true;
       btnSaveDraft.textContent = "Saving...";
       try {
+        const rawEditedHtml = (uploadEditorFrame.contentDocument && uploadEditorFrame.contentDocument.documentElement)
+          ? ("<!DOCTYPE html>\n" + uploadEditorFrame.contentDocument.documentElement.outerHTML)
+          : "";
         const finalHtml = extractEditedHtmlFromFrame();
         const titleVal = document.getElementById("card-link-title").value.trim() || editingSourceTemplate.title;
         const ownerEmail = getActiveOwnerEmail();
@@ -3208,7 +3308,7 @@
           discount: editingSourceTemplate.discount || 0,
           desc: editingSourceTemplate.desc || "",
           updatedAt: serverTimestamp()
-        }, finalHtml);
+        }, finalHtml, rawEditedHtml || finalHtml);
 
         activeDraftId = draftDocId;
         showToast("Saved to My Draft!", "success");
@@ -3368,14 +3468,14 @@
 
       const listEl = document.getElementById("pay-methods-list");
       const methods = [
-        { label: "KBZPay (Kpay)", name: paymentInfo.kpayName, phone: paymentInfo.kpayPhone },
-        { label: "WavePay", name: paymentInfo.waveName, phone: paymentInfo.wavePhone },
-        { label: "AYA Pay", name: paymentInfo.ayaName, phone: paymentInfo.ayaPhone }
+        { label: "KBZPay (Kpay)", name: paymentInfo.kpayName, phone: paymentInfo.kpayPhone, cls: "pay-kpay" },
+        { label: "WavePay", name: paymentInfo.waveName, phone: paymentInfo.wavePhone, cls: "pay-wave" },
+        { label: "AYA Pay", name: paymentInfo.ayaName, phone: paymentInfo.ayaPhone, cls: "pay-aya" }
       ];
       listEl.innerHTML = "";
       methods.forEach((m) => {
         const item = document.createElement("div");
-        item.className = "pay-method-item";
+        item.className = `pay-method-item ${m.cls}`;
         item.innerHTML = `
           <div class="pay-method-info">
             <strong>${escapeHtml(m.label)}</strong>
@@ -3391,6 +3491,33 @@
       compressedPaymentSlipDataUrl = "";
       paySlipPreview.classList.add("hidden");
       paymentModal.classList.add("open");
+    }
+
+    let allowPaySlipPicker = false;
+    const receiptNoticeModal = document.getElementById("receipt-notice-modal");
+    const receiptNoticeOk = document.getElementById("receipt-notice-ok");
+    const receiptNoticeCancel = document.getElementById("receipt-notice-cancel");
+
+    paySlipFileInput.addEventListener("click", (e) => {
+      if (allowPaySlipPicker) {
+        allowPaySlipPicker = false;
+        return;
+      }
+      e.preventDefault();
+      if (receiptNoticeModal) receiptNoticeModal.classList.add("open");
+    });
+
+    if (receiptNoticeOk) {
+      receiptNoticeOk.addEventListener("click", () => {
+        if (receiptNoticeModal) receiptNoticeModal.classList.remove("open");
+        allowPaySlipPicker = true;
+        paySlipFileInput.click();
+      });
+    }
+    if (receiptNoticeCancel) {
+      receiptNoticeCancel.addEventListener("click", () => {
+        if (receiptNoticeModal) receiptNoticeModal.classList.remove("open");
+      });
     }
 
     paySlipFileInput.addEventListener("change", async (e) => {
@@ -4828,6 +4955,17 @@
             updatedAt: serverTimestamp()
           });
           await deleteDoc(doc(db, "templates", targetSlug)).catch(() => {});
+          const rejectTargetEmail = (req.requesterEmail || req.ownerEmail || "").trim().toLowerCase();
+          if (rejectTargetEmail) {
+            await addDoc(collection(db, "notifications"), {
+              targetEmail: rejectTargetEmail,
+              title: "Link တောင်းဆိုမှု ပယ်ချခံရပါသည်",
+              message: `"${req.title || targetSlug}" အတွက် တင်ထားသော ငွေလွှဲပြေစာကို အတည်မပြုနိုင်ပါသဖြင့် Reject လုပ်လိုက်ပါသည်။ ငွေလွှဲပြေစာမှန်ကန်ကြောင်း စစ်ဆေးပြီး ပြန်လည်တင်ပေးပါ (သို့မဟုတ်) Admin ကို ဆက်သွယ်ပေးပါ။`,
+              requireAccept: true,
+              readBy: [],
+              createdAt: serverTimestamp()
+            }).catch(() => {});
+          }
           showToast(`Rejected "${req.title || targetSlug}".`, "info");
         }
         await Promise.all([loadAllLinkRequests(), loadTemplates()]);
@@ -5467,6 +5605,17 @@
                 updatedAt: serverTimestamp()
               });
               await deleteDoc(doc(db, "templates", slug)).catch(() => {});
+              const rejectTargetEmail = (req.requesterEmail || req.ownerEmail || "").trim().toLowerCase();
+              if (rejectTargetEmail) {
+                await addDoc(collection(db, "notifications"), {
+                  targetEmail: rejectTargetEmail,
+                  title: "Link တောင်းဆိုမှု ပယ်ချခံရပါသည်",
+                  message: `"${req.title || slug}" အတွက် တင်ထားသော ငွေလွှဲပြေစာကို အတည်မပြုနိုင်ပါသဖြင့် Reject လုပ်လိုက်ပါသည်။ ငွေလွှဲပြေစာမှန်ကန်ကြောင်း စစ်ဆေးပြီး ပြန်လည်တင်ပေးပါ (သို့မဟုတ်) Admin ကို ဆက်သွယ်ပေးပါ။`,
+                  requireAccept: true,
+                  readBy: [],
+                  createdAt: serverTimestamp()
+                }).catch(() => {});
+              }
               showToast("Request rejected.", "info");
               await Promise.all([loadAllLinkRequests(), loadTemplates()]);
             } catch (err) {
@@ -5694,9 +5843,8 @@
         `;
         el.querySelector(".btn-continue-draft").addEventListener("click", async () => {
           myDraftsModal.classList.remove("open");
-          const draftHtml = draft.isChunked
-            ? (await resolveDocHtml("user_drafts", draft.id, draft)).htmlContent
-            : (draft.htmlContent || "");
+          const resolvedDraft = await resolveDocHtml("user_drafts", draft.id, draft);
+          const draftHtml = resolvedDraft.rawHtmlContent || resolvedDraft.htmlContent || "";
           openUploadEditor(draftHtml, "card", {
             id: draft.templateId || draft.id,
             templateId: draft.templateId || draft.id,
@@ -5705,7 +5853,8 @@
             price: draft.price || "",
             discount: draft.discount || 0,
             desc: draft.desc || "",
-            rawHtmlContent: draftHtml
+            rawHtmlContent: draftHtml,
+            htmlContent: resolvedDraft.htmlContent || draftHtml
           }, draft.id);
         });
         el.querySelector(".btn-del-draft").addEventListener("click", async () => {
