@@ -3515,7 +3515,8 @@
           modalGeneratedLinkInput.value = publicUrl;
           linkResultModal.classList.add("open");
           await copyText(publicUrl, "Link generated & copied!");
-          await loadTemplates();
+          await loadGeneratedLinksForOwner();
+          await Promise.all([loadTemplates(), loadMyLinkRequests()]);
         } else {
           const pricing = computeDiscountedPrice(editingSourceTemplate.price, editingSourceTemplate.discount);
           pendingUserSubmission = {
@@ -5763,9 +5764,42 @@
           if (!isOwnerUser) throw reqErr;
         }
 
-        if (isOwnerUser) {
-          const ownerLinks = generatedLinks
-            .filter((g) => (g.ownerEmail || "").toLowerCase() === myEmail)
+        if (isActualOwner) {
+          let sourceLinks = generatedLinks;
+          // Always fetch directly from Firestore if generatedLinks isn't loaded yet
+          if (!Array.isArray(sourceLinks) || sourceLinks.length === 0) {
+            try {
+              const qPub = query(collection(db, "templates"), where("isPublishedLink", "==", true));
+              const pubSnap = await getDocs(qPub);
+              const fetched = [];
+              pubSnap.forEach((docSnap) => {
+                const data = docSnap.data();
+                const slug = data.slug || docSnap.id;
+                const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
+                const approvedMs = data.approvedAt && data.approvedAt.toMillis ? data.approvedAt.toMillis() : createdMs;
+                fetched.push({
+                  id: docSnap.id,
+                  slug,
+                  publicUrl: buildPublicUrl(slug),
+                  ownerEmail: data.ownerEmail || OWNER_EMAIL,
+                  title: data.title || "Untitled",
+                  createdMs,
+                  approvedMs
+                });
+              });
+              fetched.sort((a, b) => (b.approvedMs || b.createdMs) - (a.approvedMs || a.createdMs));
+              sourceLinks = fetched;
+              if (isOwnerUser) {
+                generatedLinks = fetched;
+                renderGeneratedLinksList();
+              }
+            } catch (pubErr) {
+              console.error("Owner My Link fetch error:", pubErr);
+            }
+          }
+
+          const ownerLinks = (sourceLinks || [])
+            .filter((g) => (g.ownerEmail || "").trim().toLowerCase() === myEmail)
             .map((g) => ({
               id: g.id,
               slug: g.slug,
@@ -5782,8 +5816,8 @@
         }
 
         items.sort((a, b) => {
-          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          const ta = (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0) || a.approvedMs || 0;
+          const tb = (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) || b.approvedMs || 0;
           return tb - ta;
         });
 
