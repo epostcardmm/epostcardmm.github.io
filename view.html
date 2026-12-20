@@ -8,7 +8,7 @@
   <meta property="og:site_name" content="EPOSTCARDMM" />
   <meta property="og:title" content="EPOSTCARDMM — Digital E-Card" />
   <meta property="og:description" content="သင့်အတွက် အထူးပြင်ဆင်ထားသော E-Card လေးကို ဖွင့်ကြည့်လိုက်ပါ။" />
-  <meta property="og:url" content="https://epost.cards/" />
+  <meta property="og:url" content="https://epostcardmm.com/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -106,6 +106,39 @@
       font-size: 0.9rem;
       line-height: 1.55;
     }
+    #tiktok-continue-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn-continue-browser {
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: pulseBtn 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .tiktok-hint {
+      font-size: 0.76rem;
+      color: #64748b;
+      line-height: 1.5;
+      max-width: 300px;
+    }
   </style>
 </head>
 <body>
@@ -126,6 +159,14 @@
       <h2 style="font-size:1.25rem; font-weight:800;">Card Unavailable</h2>
       <p class="muted" id="error-msg">This link is either waiting for Owner approval or does not exist.</p>
       <a class="btn-home" href="/">Back to Store</a>
+
+      <div id="tiktok-continue-wrap">
+        <button type="button" class="btn-continue-browser" id="btn-continue-browser">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Continue to Browser
+        </button>
+        <p class="tiktok-hint">TikTok အတွင်းဘရောက်ဇာမှာ ဖွင့်လို့မရပါ။ အပေါ်ညာဘက်က “…” ကိုနှိပ်ပြီး “Open in Browser” ကို ရွေးပါ။</p>
+      </div>
     </div>
   </div>
 
@@ -136,7 +177,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, getDocs, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Primary (New) Firebase project — matches index.html
     const primaryFirebaseConfig = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
       authDomain: "epostcards-f6ee2.firebaseapp.com",
@@ -146,7 +186,6 @@
       appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
     };
 
-    // Legacy (Old) Firebase project — keeps all previously generated links working
     const legacyFirebaseConfig = {
       apiKey: "AIzaSyABLyugUYZYqMD_oKzIfOb96I_1XCAxcac",
       authDomain: "epostcard-order.firebaseapp.com",
@@ -167,6 +206,49 @@
     const errorScreen = document.getElementById("error-screen");
     const errorMsg = document.getElementById("error-msg");
     const cardFrame = document.getElementById("card-frame");
+    const tiktokWrap = document.getElementById("tiktok-continue-wrap");
+    const btnContinue = document.getElementById("btn-continue-browser");
+
+    const UA = navigator.userAgent || "";
+    const isTikTokWebView = /TikTok|musical_ly|BytedanceWebview|ByteLocale/i.test(UA);
+    const isAndroid = /Android/i.test(UA);
+    const isIOS = /iPhone|iPad|iPod/i.test(UA);
+
+    function showTikTokContinue() {
+      if (!isTikTokWebView) return;
+      if (tiktokWrap) tiktokWrap.style.display = "flex";
+    }
+
+    let tiktokTimer = null;
+    if (isTikTokWebView) {
+      tiktokTimer = setTimeout(() => {
+        if (loadingScreen.style.display !== "none") {
+          loadingScreen.style.display = "none";
+          errorScreen.style.display = "flex";
+          errorMsg.textContent = "TikTok အတွင်းဘရောက်ဇာမှာ ဖွင့်လို့မရပါ။ ဘရောက်ဇာပြင်ပမှာ ဖွင့်ကြည့်ပါ။";
+          showTikTokContinue();
+        }
+      }, 4000);
+    }
+
+    if (btnContinue) {
+      btnContinue.addEventListener("click", () => {
+        const url = window.location.href;
+        if (isAndroid) {
+          const intentUrl = "intent://" + url.replace(/^https?:\/\//, "") +
+            "#Intent;scheme=https;package=com.android.chrome;end";
+          window.location.href = intentUrl;
+          setTimeout(() => { window.open(url, "_blank"); }, 800);
+        } else if (isIOS) {
+          const opened = window.open(url, "_blank");
+          if (!opened) {
+            alert("အပေါ်ညာဘက်က “…” ကိုနှိပ်ပြီး “Open in Browser” ကို ရွေးပါ။");
+          }
+        } else {
+          window.open(url, "_blank");
+        }
+      });
+    }
 
     function extractSlugFromPath() {
       const params = new URLSearchParams(window.location.search);
@@ -209,6 +291,7 @@
       if (!slug) {
         loadingScreen.style.display = "none";
         errorScreen.style.display = "flex";
+        showTikTokContinue();
         return;
       }
 
@@ -217,6 +300,7 @@
         if (!result) {
           loadingScreen.style.display = "none";
           errorScreen.style.display = "flex";
+          showTikTokContinue();
           return;
         }
 
@@ -243,10 +327,12 @@
         cardFrame.srcdoc = fullHtml;
         loadingScreen.style.display = "none";
         cardFrame.style.display = "block";
+        if (tiktokTimer) clearTimeout(tiktokTimer);
       } catch (err) {
         loadingScreen.style.display = "none";
         errorMsg.textContent = "Error: " + err.message;
         errorScreen.style.display = "flex";
+        showTikTokContinue();
       }
     }
 
