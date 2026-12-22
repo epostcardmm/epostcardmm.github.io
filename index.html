@@ -1668,6 +1668,13 @@
                 <label for="brand-owner-tiktok">TikTok Link</label>
                 <input type="text" id="brand-owner-tiktok" placeholder="https://www.tiktok.com/@username" />
               </div>
+              <div class="field full-span">
+                <label for="brand-link-domain">Generated Link Domain (Link ထွက်မည့် Domain)</label>
+                <select id="brand-link-domain">
+                  <option value="https://epost.cards">https://epost.cards (epost.cards)</option>
+                  <option value="https://epostcardmm.github.io">https://epostcardmm.github.io (epostcardmm.github.io)</option>
+                </select>
+              </div>
             </div>
             <div class="upload-actions-row">
               <button type="submit" id="btn-save-branding" class="btn-primary">Save Site Info</button>
@@ -2308,7 +2315,11 @@
     };
 
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
-    const PUBLIC_BASE_URL = "https://epost.cards";
+    const ALLOWED_LINK_DOMAINS = [
+      "https://epost.cards",
+      "https://epostcardmm.github.io"
+    ];
+    let publicBaseUrl = "https://epost.cards";
     const GOOGLE_CLIENT_ID = "433574571676-otbn1n080oaigunv0l5lkjfr6a2heof1.apps.googleusercontent.com";
 
     const app = initializeApp(firebaseConfig);
@@ -2734,8 +2745,31 @@
       return out;
     }
 
+    function normalizeLinkDomain(val) {
+      const cleaned = String(val || "").trim().replace(/\/+$/, "");
+      return ALLOWED_LINK_DOMAINS.includes(cleaned) ? cleaned : ALLOWED_LINK_DOMAINS[0];
+    }
+
     function buildPublicUrl(slug) {
-      return `${PUBLIC_BASE_URL}/${encodeURIComponent(slug)}/`;
+      return `${publicBaseUrl}/${encodeURIComponent(slug)}/`;
+    }
+
+    function applyLinkDomain(domainVal) {
+      publicBaseUrl = normalizeLinkDomain(domainVal);
+      const domainSelect = document.getElementById("brand-link-domain");
+      if (domainSelect) domainSelect.value = publicBaseUrl;
+      if (Array.isArray(generatedLinks) && generatedLinks.length > 0) {
+        generatedLinks.forEach((g) => {
+          g.publicUrl = buildPublicUrl(g.slug || g.id);
+        });
+        renderGeneratedLinksList();
+      }
+      if (Array.isArray(allLinkRequests) && allLinkRequests.length > 0) {
+        renderApprovalsList();
+      }
+      if (Array.isArray(myLinkRequests) && myLinkRequests.length > 0) {
+        renderMyLinksList();
+      }
     }
 
     function formatPriceKs(val) {
@@ -4444,7 +4478,7 @@
         userReqs.forEach((req) => {
           const status = req.status || "pending";
           const statusClass = status === "approved" ? "status-approved" : (status === "rejected" ? "status-rejected" : "status-pending");
-          const url = req.publicUrl || buildPublicUrl(req.slug || req.id);
+          const url = buildPublicUrl(req.slug || req.id);
           const item = document.createElement("div");
           item.className = "answer-item";
           item.innerHTML = `
@@ -4754,6 +4788,7 @@
         if (snap.exists()) {
           const d = snap.data();
           applyBrandingToUI(d.siteName, d.siteLogo);
+          applyLinkDomain(d.linkDomain || ALLOWED_LINK_DOMAINS[0]);
           currentPrivacyPolicy = d.privacyPolicy || DEFAULT_PRIVACY_POLICY;
           currentPrivacyVersion = d.privacyUpdatedAt && d.privacyUpdatedAt.toMillis ? d.privacyUpdatedAt.toMillis() : 0;
           ownerSocialLinks = {
@@ -4773,6 +4808,7 @@
           }
         } else {
           applyBrandingToUI("EPOSTCARDMM", "");
+          applyLinkDomain(ALLOWED_LINK_DOMAINS[0]);
           currentPrivacyPolicy = DEFAULT_PRIVACY_POLICY;
           if (isOwner) {
             document.getElementById("brand-name-input").value = "EPOSTCARDMM";
@@ -4833,6 +4869,21 @@
       applyBrandingToUI(document.getElementById("brand-name-input").value || currentSiteName, "");
     });
 
+    document.getElementById("brand-link-domain").addEventListener("change", async (e) => {
+      if (!isOwnerUser) return;
+      const nextDomain = normalizeLinkDomain(e.target.value);
+      applyLinkDomain(nextDomain);
+      try {
+        await setDoc(doc(db, "settings", "branding"), {
+          linkDomain: nextDomain,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast(`Link domain switched to ${nextDomain.replace("https://", "")}!`, "success");
+      } catch (err) {
+        showToast("Domain Save Error: " + err.message, "error");
+      }
+    });
+
     document.getElementById("branding-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isOwnerUser) return;
@@ -4840,6 +4891,7 @@
       const nameVal = document.getElementById("brand-name-input").value.trim() || "EPOSTCARDMM";
       const urlInput = document.getElementById("brand-logo-url").value.trim();
       const logoToSave = urlInput ? urlInput : currentSiteLogo;
+      const nextLinkDomain = normalizeLinkDomain(document.getElementById("brand-link-domain").value);
       const nextSocials = {
         telegram: document.getElementById("brand-owner-telegram").value.trim(),
         channel: document.getElementById("brand-owner-channel").value.trim(),
@@ -4855,6 +4907,7 @@
         await setDoc(doc(db, "settings", "branding"), {
           siteName: nameVal,
           siteLogo: logoToSave,
+          linkDomain: nextLinkDomain,
           ownerTelegram: nextSocials.telegram,
           ownerChannel: nextSocials.channel,
           ownerBot: nextSocials.bot,
@@ -4863,6 +4916,7 @@
         }, { merge: true });
         ownerSocialLinks = nextSocials;
         applyBrandingToUI(nameVal, logoToSave);
+        applyLinkDomain(nextLinkDomain);
         showToast("Site & Owner Info saved!", "success");
       } catch (err) {
         showToast("Save Error: " + err.message, "error");
@@ -5020,7 +5074,7 @@
           const reqResolved = await resolveDocHtml("link_requests", targetSlug, req);
           const reqHtml = reqResolved.htmlContent || "";
           const reqRawHtml = reqResolved.rawHtmlContent || reqHtml;
-          const publicUrl = req.publicUrl || buildPublicUrl(targetSlug);
+          const publicUrl = buildPublicUrl(targetSlug);
           await saveDocWithChunks("templates", targetSlug, {
             title: req.title || "EPOSTCARDMM",
             category: req.category || "Other",
@@ -5314,7 +5368,8 @@
       }
     }
 
-    // Start loading catalog immediately without waiting for Auth
+    // Start loading catalog & site settings immediately without waiting for Auth
+    loadBranding(false);
     loadTemplates(true);
 
     // Like & Comments
@@ -5613,7 +5668,7 @@
           ` : ""}
           ${status === "approved" ? `
             <div class="generated-link-row">
-              <input type="text" value="${escapeAttr(req.publicUrl || buildPublicUrl(req.slug || req.id))}" readonly />
+              <input type="text" value="${escapeAttr(buildPublicUrl(req.slug || req.id))}" readonly />
               <button type="button" class="btn-neu btn-copy-req">Copy</button>
             </div>
           ` : ""}
@@ -5656,7 +5711,7 @@
         });
 
         const copyBtn = el.querySelector(".btn-copy-req");
-        if (copyBtn) copyBtn.addEventListener("click", () => copyText(req.publicUrl || buildPublicUrl(req.slug || req.id)));
+        if (copyBtn) copyBtn.addEventListener("click", () => copyText(buildPublicUrl(req.slug || req.id)));
 
         const appBtn = el.querySelector(".btn-approve-req");
         if (appBtn) {
@@ -5664,7 +5719,7 @@
             appBtn.disabled = true;
             try {
               const slug = req.slug || req.id;
-              const publicUrl = req.publicUrl || buildPublicUrl(slug);
+              const publicUrl = buildPublicUrl(slug);
               const reqResolved = await resolveDocHtml("link_requests", req.id, req);
               const reqHtml = reqResolved.htmlContent || "";
               const reqRawHtml = reqResolved.rawHtmlContent || reqHtml;
@@ -5842,7 +5897,7 @@
         const statusClass = status === "approved" ? "status-approved" : (status === "rejected" ? "status-rejected" : "status-pending");
         const statusText = status === "approved" ? "Approved" : (status === "rejected" ? "Rejected" : "Pending Approval");
         const slug = req.slug || req.id;
-        const url = req.publicUrl || buildPublicUrl(slug);
+        const url = buildPublicUrl(slug);
         const approvedTs = req.approvedAt || req.updatedAt || req.createdAt;
         const approvedMs = approvedTs && approvedTs.toMillis
           ? approvedTs.toMillis()
