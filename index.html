@@ -2303,7 +2303,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
@@ -4192,6 +4192,10 @@
       }
       if (!isOwnerUser) {
         setOwnerPanelOpen(false);
+        maybeShowUnreadNotificationPopup();
+      } else if (activePopupNoti) {
+        notiPopupModal.classList.remove("open");
+        activePopupNoti = null;
       }
       renderTemplateGrid(true);
       updateProfileBadgeCount();
@@ -4258,9 +4262,9 @@
         user ? loadCrushAnswers() : Promise.resolve(),
         user ? loadMyLinkRequests() : Promise.resolve(),
         user ? loadMyDrafts() : Promise.resolve(),
-        user ? loadNotifications(false) : Promise.resolve(),
         isOwnerUser ? loadAllLinkRequests() : Promise.resolve()
       ]);
+      startNotificationsListener();
       if (user) {
         await syncUserInfoAndPrivacy(user);
       }
@@ -4329,20 +4333,21 @@
     }
 
     async function dismissActiveNotiPopup() {
-      if (activePopupNoti && currentUser && currentUser.email) {
-        const myEmail = currentUser.email.trim().toLowerCase();
-        addSeenIds("epostcard_seen_notis", myEmail, [activePopupNoti.id]);
-        await updateDoc(doc(db, "notifications", activePopupNoti.id), {
-          readBy: arrayUnion(myEmail)
-        }).catch(() => {});
-        activePopupNoti.readBy = [...(activePopupNoti.readBy || []), myEmail];
-        updateProfileBadgeCount();
+      const myEmail = currentUser && currentUser.email ? currentUser.email.trim().toLowerCase() : "";
+      const seenKey = myEmail || "guest";
+      if (activePopupNoti) {
+        addSeenIds("epostcard_seen_notis", seenKey, [activePopupNoti.id]);
+        if (myEmail) {
+          await updateDoc(doc(db, "notifications", activePopupNoti.id), {
+            readBy: arrayUnion(myEmail)
+          }).catch(() => {});
+          activePopupNoti.readBy = [...(activePopupNoti.readBy || []), myEmail];
+          updateProfileBadgeCount();
+        }
       }
       notiPopupModal.classList.remove("open");
       activePopupNoti = null;
-      const myEmail = currentUser && currentUser.email ? currentUser.email.toLowerCase() : "";
-      const nextUnread = myNotifications.find((n) => !Array.isArray(n.readBy) || !n.readBy.includes(myEmail));
-      if (nextUnread) showNotificationPopup(nextUnread);
+      maybeShowUnreadNotificationPopup();
     }
 
     btnNotiPopupAccept.addEventListener("click", dismissActiveNotiPopup);
@@ -4694,6 +4699,76 @@
     const notificationsModal = document.getElementById("notifications-modal");
     const notificationsListEl = document.getElementById("notifications-list");
     document.getElementById("close-noti-x").addEventListener("click", () => notificationsModal.classList.remove("open"));
+    let unsubscribeNotifications = null;
+
+    function findNextUnreadNotification() {
+      const myEmail = currentUser && currentUser.email ? currentUser.email.trim().toLowerCase() : "";
+      const seenKey = myEmail || "guest";
+      const seenNotis = getSeenSet("epostcard_seen_notis", seenKey);
+      return myNotifications.find((n) =>
+        (!myEmail || !Array.isArray(n.readBy) || !n.readBy.includes(myEmail)) && !seenNotis.has(n.id)
+      ) || null;
+    }
+
+    function maybeShowUnreadNotificationPopup() {
+      if (isOwnerUser || activePopupNoti) return;
+      const unread = findNextUnreadNotification();
+      if (unread) showNotificationPopup(unread);
+    }
+
+    function stopNotificationsListener() {
+      if (typeof unsubscribeNotifications === "function") {
+        unsubscribeNotifications();
+        unsubscribeNotifications = null;
+      }
+    }
+
+    function startNotificationsListener() {
+      stopNotificationsListener();
+      const myEmail = currentUser && currentUser.email ? currentUser.email.trim().toLowerCase() : "";
+      unsubscribeNotifications = onSnapshot(
+        collection(db, "notifications"),
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            const target = (data.targetEmail || "all").toLowerCase();
+            if (target === "all" || (myEmail && target === myEmail)) {
+              list.push({ id: d.id, ...data });
+            }
+          });
+          list.sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : Date.now();
+            const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : Date.now();
+            return tb - ta;
+          });
+
+          myNotifications = list;
+          renderNotificationsList();
+          updateProfileBadgeCount();
+
+          if (notificationsModal.classList.contains("open") && myEmail) {
+            addSeenIds("epostcard_seen_notis", myEmail, list.map((n) => n.id));
+            list.forEach((n) => {
+              if (!Array.isArray(n.readBy) || !n.readBy.includes(myEmail)) {
+                n.readBy = [...(n.readBy || []), myEmail];
+                updateDoc(doc(db, "notifications", n.id), {
+                  readBy: arrayUnion(myEmail)
+                }).catch(() => {});
+              }
+            });
+            updateProfileBadgeCount();
+          } else {
+            maybeShowUnreadNotificationPopup();
+          }
+        },
+        (err) => {
+          if (myEmail) {
+            notificationsListEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
+          }
+        }
+      );
+    }
 
     async function loadNotifications(markRead = false) {
       if (!currentUser || !currentUser.email) return;
@@ -4709,8 +4784,8 @@
           }
         });
         list.sort((a, b) => {
-          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : Date.now();
+          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : Date.now();
           return tb - ta;
         });
 
@@ -4729,10 +4804,8 @@
 
         renderNotificationsList();
         updateProfileBadgeCount();
-        if (!markRead && !isOwnerUser) {
-          const seenNotis = getSeenSet("epostcard_seen_notis", myEmail);
-          const unread = list.find((n) => (!Array.isArray(n.readBy) || !n.readBy.includes(myEmail)) && !seenNotis.has(n.id));
-          if (unread) showNotificationPopup(unread);
+        if (!markRead) {
+          maybeShowUnreadNotificationPopup();
         }
       } catch (err) {
         notificationsListEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
