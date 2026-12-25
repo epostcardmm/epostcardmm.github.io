@@ -26,7 +26,7 @@
       height: 100%;
       border: none;
       display: none;
-      background: #e6f0fa;
+      background: #fff;
     }
     .state-screen {
       width: 100%;
@@ -158,10 +158,7 @@
       <span class="status-tag">Pending Approval or Not Found</span>
       <h2 style="font-size:1.25rem; font-weight:800;">Card Unavailable</h2>
       <p class="muted" id="error-msg">This link is either waiting for Owner approval or does not exist.</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
-        <button type="button" class="btn-home" id="btn-retry-load" style="border:none; cursor:pointer;">Retry</button>
-        <a class="btn-home" href="/" style="background:#e6f0fa; color:#0f172a; box-shadow: 4px 4px 10px rgba(163, 189, 218, 0.58), -4px -4px 10px rgba(255, 255, 255, 0.92);">Back to Store</a>
-      </div>
+      <a class="btn-home" href="/">Back to Store</a>
 
       <div id="tiktok-continue-wrap">
         <button type="button" class="btn-continue-browser" id="btn-continue-browser">
@@ -173,12 +170,12 @@
     </div>
   </div>
 
-  <iframe id="card-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-popups allow-modals allow-popups-to-escape-sandbox"></iframe>
+  <iframe id="card-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"></iframe>
 
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, getDocs, collection, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const primaryFirebaseConfig = {
       apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
@@ -231,7 +228,7 @@
           errorMsg.textContent = "TikTok အတွင်းဘရောက်ဇာမှာ ဖွင့်လို့မရပါ။ ဘရောက်ဇာပြင်ပမှာ ဖွင့်ကြည့်ပါ။";
           showTikTokContinue();
         }
-      }, 6000);
+      }, 4000);
     }
 
     if (btnContinue) {
@@ -288,76 +285,6 @@
 
     let loadedCardMeta = null;
     let activeDb = primaryDb;
-    let activeBlobUrl = "";
-
-    const btnRetryLoad = document.getElementById("btn-retry-load");
-    if (btnRetryLoad) {
-      btnRetryLoad.addEventListener("click", () => {
-        errorScreen.style.display = "none";
-        loadingScreen.style.display = "flex";
-        loadCard();
-      });
-    }
-
-    async function fetchHtmlChunks(dbInstance, slug, expectedCount = 0) {
-      const chunksRef = collection(dbInstance, "templates", slug, "chunks");
-      const tryOnce = async () => {
-        let parts = [];
-        try {
-          const qSnap = await getDocs(query(chunksRef, where("part", "==", "html")));
-          qSnap.forEach((c) => parts.push(c.data()));
-        } catch (qErr) {
-          console.warn("Filtered chunk query fallback:", qErr);
-        }
-        // Fallback for legacy chunked cards that don't have a 'part' field
-        if (parts.length === 0) {
-          const allSnap = await getDocs(chunksRef);
-          allSnap.forEach((c) => {
-            const cd = c.data();
-            if (!cd.part || cd.part === "html") parts.push(cd);
-          });
-        }
-        parts.sort((a, b) => (a.index || 0) - (b.index || 0));
-        return parts;
-      };
-
-      let parts = await tryOnce();
-      if (parts.length === 0 || (expectedCount > 0 && parts.length < expectedCount)) {
-        await new Promise((r) => setTimeout(r, 900));
-        parts = await tryOnce();
-      }
-      return parts.map((p) => p.data || "").join("");
-    }
-
-    function mountCardHtml(fullHtml) {
-      let revealed = false;
-      const revealFrame = () => {
-        if (revealed) return;
-        revealed = true;
-        loadingScreen.style.display = "none";
-        cardFrame.style.display = "block";
-        if (tiktokTimer) clearTimeout(tiktokTimer);
-      };
-
-      cardFrame.addEventListener("load", revealFrame, { once: true });
-      // Safety fallback in case load fires late on slow external fonts/assets
-      setTimeout(revealFrame, 2500);
-
-      if (activeBlobUrl) {
-        try { URL.revokeObjectURL(activeBlobUrl); } catch {}
-        activeBlobUrl = "";
-      }
-
-      try {
-        const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-        activeBlobUrl = URL.createObjectURL(blob);
-        cardFrame.removeAttribute("srcdoc");
-        cardFrame.src = activeBlobUrl;
-      } catch (blobErr) {
-        console.warn("Blob mount fallback to srcdoc:", blobErr);
-        cardFrame.srcdoc = fullHtml;
-      }
-    }
 
     async function loadCard() {
       const slug = extractSlugFromPath();
@@ -387,22 +314,20 @@
 
         document.title = loadedCardMeta.title;
         let fullHtml = data.htmlContent || "";
-        if (data.isChunked || !fullHtml.trim()) {
-          const chunkedHtml = await fetchHtmlChunks(activeDb, slug, Number(data.chunkCount) || 0);
-          if (chunkedHtml.trim()) {
-            fullHtml = chunkedHtml;
-          }
+        if (data.isChunked) {
+          const chunkSnap = await getDocs(collection(activeDb, "templates", slug, "chunks"));
+          const parts = [];
+          chunkSnap.forEach((c) => {
+            const cd = c.data();
+            if (!cd.part || cd.part === "html") parts.push(cd);
+          });
+          parts.sort((a, b) => (a.index || 0) - (b.index || 0));
+          fullHtml = parts.map((p) => p.data || "").join("");
         }
-
-        if (!fullHtml || fullHtml.trim().length < 20) {
-          loadingScreen.style.display = "none";
-          errorMsg.textContent = "ကတ်ဒေတာ ဆွဲယူမရပါ (သို့မဟုတ်) အင်တာနက်လိုင်း နှေးနေပါသည်။ Retry ကိုနှိပ်ပြီး ပြန်စမ်းကြည့်ပါ။";
-          errorScreen.style.display = "flex";
-          showTikTokContinue();
-          return;
-        }
-
-        mountCardHtml(fullHtml);
+        cardFrame.srcdoc = fullHtml;
+        loadingScreen.style.display = "none";
+        cardFrame.style.display = "block";
+        if (tiktokTimer) clearTimeout(tiktokTimer);
       } catch (err) {
         loadingScreen.style.display = "none";
         errorMsg.textContent = "Error: " + err.message;
