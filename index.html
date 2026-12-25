@@ -2324,7 +2324,14 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch {
+      db = getFirestore(app);
+    }
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
@@ -2820,19 +2827,9 @@
       }
     }
 
-    async function writeInBatches(tasks, batchSize = 4) {
-      for (let i = 0; i < tasks.length; i += batchSize) {
-        const slice = tasks.slice(i, i + batchSize);
-        await Promise.all(slice.map((fn) => fn()));
-      }
-    }
-
     async function saveDocWithChunks(colName, docId, baseData, htmlContent, rawHtmlContent = "", mergeDoc = false) {
-      const htmlStr = String(htmlContent || "");
-      if (htmlStr.trim().length < 50) {
-        throw new Error("HTML content is empty or still loading. Please wait a moment and try again.");
-      }
-      const rawStr = String(rawHtmlContent || "");
+      const htmlStr = htmlContent || "";
+      const rawStr = rawHtmlContent || "";
       const rawSame = !rawStr || rawStr === htmlStr;
       const needHtmlChunk = htmlStr.length > CHUNK_SIZE;
       const needRawChunk = !rawSame && rawStr.length > CHUNK_SIZE;
@@ -2845,48 +2842,43 @@
           htmlContent: htmlStr,
           rawHtmlContent: rawSame ? "" : rawStr,
           rawSameAsHtml: rawSame,
-          isChunked: false,
-          chunkCount: 0
+          isChunked: false
         };
         await setDoc(doc(db, colName, docId), payload, writeOpts);
       } else {
-        const htmlChunks = splitIntoChunks(htmlStr);
-        const rawChunks = needRawChunk ? splitIntoChunks(rawStr) : [];
-        const writeTasks = [];
+        const payload = {
+          ...baseData,
+          htmlContent: "",
+          rawHtmlContent: (!rawSame && !needRawChunk) ? rawStr : "",
+          rawSameAsHtml: rawSame,
+          isChunked: true
+        };
+        await setDoc(doc(db, colName, docId), payload, writeOpts);
 
-        htmlChunks.forEach((chunkData, idx) => {
+        const writes = [];
+        splitIntoChunks(htmlStr).forEach((chunkData, idx) => {
           const cid = `html_${idx}`;
           keepChunkIds.add(cid);
-          writeTasks.push(() => setDoc(doc(db, colName, docId, "chunks", cid), {
+          writes.push(setDoc(doc(db, colName, docId, "chunks", cid), {
             part: "html",
             index: idx,
             data: chunkData
           }));
         });
 
-        rawChunks.forEach((chunkData, idx) => {
-          const cid = `raw_${idx}`;
-          keepChunkIds.add(cid);
-          writeTasks.push(() => setDoc(doc(db, colName, docId, "chunks", cid), {
-            part: "raw",
-            index: idx,
-            data: chunkData
-          }));
-        });
+        if (needRawChunk) {
+          splitIntoChunks(rawStr).forEach((chunkData, idx) => {
+            const cid = `raw_${idx}`;
+            keepChunkIds.add(cid);
+            writes.push(setDoc(doc(db, colName, docId, "chunks", cid), {
+              part: "raw",
+              index: idx,
+              data: chunkData
+            }));
+          });
+        }
 
-        // Write all chunks in small batches FIRST so the link is never published half-written
-        await writeInBatches(writeTasks, 4);
-
-        const payload = {
-          ...baseData,
-          htmlContent: "",
-          rawHtmlContent: (!rawSame && !needRawChunk) ? rawStr : "",
-          rawSameAsHtml: rawSame,
-          isChunked: true,
-          chunkCount: htmlChunks.length,
-          rawChunkCount: rawChunks.length
-        };
-        await setDoc(doc(db, colName, docId), payload, writeOpts);
+        await Promise.all(writes);
       }
 
       // Remove any stale chunk documents from earlier saves so old edits never concatenate back
@@ -2895,10 +2887,10 @@
         const deletes = [];
         existingChunks.forEach((c) => {
           if (!keepChunkIds.has(c.id)) {
-            deletes.push(() => deleteDoc(doc(db, colName, docId, "chunks", c.id)));
+            deletes.push(deleteDoc(doc(db, colName, docId, "chunks", c.id)));
           }
         });
-        if (deletes.length > 0) await writeInBatches(deletes, 6);
+        if (deletes.length > 0) await Promise.all(deletes);
       } catch (cleanupErr) {
         console.warn("Chunk cleanup skipped:", cleanupErr);
       }
@@ -2931,40 +2923,12 @@
       return { htmlContent, rawHtmlContent };
     }
 
-    function revertPublishLockInScriptText(code) {
-      if (!code) return code;
-      return code
-        .replace(/\b(const|let|var)\s+(IS_PUBLISHED|isPublished|PUBLISHED|isPublishedMode|PUBLISHED_MODE)\s*=\s*true\b/g, "$1 $2 = false")
-        .replace(/\b(window\.__IS_PUBLISHED__|window\.IS_PUBLISHED)\s*=\s*true\b/g, "$1 = false");
-    }
-
     function prepareHtmlForInlineEditor(htmlStr) {
       try {
         const parser = new DOMParser();
         const parsedDoc = parser.parseFromString(htmlStr, "text/html");
-        let touched = false;
-
-        if (parsedDoc.documentElement.hasAttribute("data-published")) {
-          parsedDoc.documentElement.removeAttribute("data-published");
-          touched = true;
-        }
-        if (parsedDoc.body && parsedDoc.body.classList.contains("published-mode")) {
-          parsedDoc.body.classList.remove("published-mode");
-          parsedDoc.body.classList.add("edit-mode");
-          touched = true;
-        }
-
-        // Ensure inline scripts are unlocked for editing when reopening saved drafts/published links
-        parsedDoc.querySelectorAll("script:not([src])").forEach((sc) => {
-          const orig = sc.textContent || "";
-          const unlocked = revertPublishLockInScriptText(orig);
-          if (unlocked !== orig) {
-            sc.textContent = unlocked;
-            touched = true;
-          }
-        });
-
         if (parsedDoc.documentElement.dataset && parsedDoc.documentElement.dataset.selfEditable === "true") {
+          parsedDoc.documentElement.removeAttribute("data-published");
           if (parsedDoc.body) {
             parsedDoc.body.classList.remove("published-mode");
             parsedDoc.body.classList.add("edit-mode");
@@ -2980,7 +2944,17 @@
           });
           return "<!DOCTYPE html>\n" + parsedDoc.documentElement.outerHTML;
         }
-
+        // Fallback for older drafts saved without data-self-editable or with inline display:none on page2
+        let touched = false;
+        if (parsedDoc.documentElement.hasAttribute("data-published")) {
+          parsedDoc.documentElement.removeAttribute("data-published");
+          touched = true;
+        }
+        if (parsedDoc.body && parsedDoc.body.classList.contains("published-mode")) {
+          parsedDoc.body.classList.remove("published-mode");
+          parsedDoc.body.classList.add("edit-mode");
+          touched = true;
+        }
         parsedDoc.querySelectorAll("#page1, #page2, #page3, #page4, #page5").forEach((p) => {
           if (p.style && p.style.display === "none") {
             p.style.display = "";
@@ -3323,7 +3297,6 @@
       editingSourceTemplate = tpl;
       activeDraftId = draftId;
 
-      isEditorFrameReady = false;
       uploadEditorFrame.srcdoc = "";
       uploadEditorModal.classList.add("open");
 
@@ -3370,22 +3343,9 @@
       openUploadEditor(editedUploadedHtml || rawUploadedHtml, "upload");
     });
 
-    let isEditorFrameReady = false;
-    uploadEditorFrame.addEventListener("load", () => {
-      try {
-        const d = uploadEditorFrame.contentDocument;
-        if (d && d.body && d.body.innerHTML.trim().length > 20) {
-          isEditorFrameReady = true;
-        }
-      } catch {
-        isEditorFrameReady = true;
-      }
-    });
-
     document.getElementById("btn-close-upload-editor").addEventListener("click", () => {
       uploadEditorModal.classList.remove("open");
       uploadEditorFrame.srcdoc = "";
-      isEditorFrameReady = false;
       verifiedSlipForCurrentEdit = "";
     });
 
@@ -3400,169 +3360,59 @@
       return "";
     }
 
-    function isBakedStateScript(scriptEl) {
-      const id = (scriptEl.id || "").toLowerCase();
-      if (/baked|saved[-_]?state|card[-_]?state|card[-_]?data|template[-_]?state|epostcard[-_]?state/.test(id)) {
-        return true;
-      }
-      const txt = scriptEl.textContent || "";
-      return /__(BAKED_STATE|SAVED_STATE|CARD_DATA|CARD_STATE|BAKED_DATA|INITIAL_STATE)__/.test(txt);
-    }
-
-    function syncBakedStateFromFinalToRaw(clonedRoot, finalHtml) {
-      if (!finalHtml) return;
-      try {
-        const parser = new DOMParser();
-        const finalDoc = parser.parseFromString(finalHtml, "text/html");
-        const finalInlineScripts = Array.from(finalDoc.querySelectorAll("script:not([src])"));
-        const rawInlineScripts = Array.from(clonedRoot.querySelectorAll("script:not([src])"));
-        const rawHead = clonedRoot.querySelector("head") || clonedRoot;
-
-        // 1) Copy or update any dedicated baked-state <script> tags (e.g. window.__BAKED_STATE__)
-        finalInlineScripts.forEach((fScript) => {
-          if (!isBakedStateScript(fScript)) return;
-          const unlockedCode = revertPublishLockInScriptText(fScript.textContent || "");
-          let matchedRaw = null;
-          if (fScript.id) {
-            matchedRaw = clonedRoot.querySelector(`script#${CSS.escape(fScript.id)}`);
-          }
-          if (!matchedRaw) {
-            matchedRaw = rawInlineScripts.find((rScript) => isBakedStateScript(rScript));
-          }
-          if (matchedRaw) {
-            matchedRaw.textContent = unlockedCode;
-          } else {
-            const newScript = clonedRoot.ownerDocument.createElement("script");
-            if (fScript.id) newScript.id = fScript.id;
-            newScript.textContent = unlockedCode;
-            rawHead.appendChild(newScript);
-          }
-        });
-
-        // 2) For templates that bake state directly inside their main inline <script> (without a separate #baked-state tag),
-        //    copy the updated script code into rawDoc while reverting IS_PUBLISHED lock flags back to false.
-        const rawNonBaked = Array.from(clonedRoot.querySelectorAll("script:not([src])")).filter((s) => !isBakedStateScript(s));
-        const finalNonBaked = finalInlineScripts.filter((s) => !isBakedStateScript(s));
-        if (rawNonBaked.length === finalNonBaked.length) {
-          for (let i = 0; i < rawNonBaked.length; i++) {
-            const rText = rawNonBaked[i].textContent || "";
-            const fText = finalNonBaked[i].textContent || "";
-            if (fText && fText !== rText) {
-              rawNonBaked[i].textContent = revertPublishLockInScriptText(fText);
-            }
-          }
-        } else if (finalNonBaked.length > 0 && rawNonBaked.length > 0) {
-          // Fallback: match the largest main script block if script count differs
-          const largestFinal = finalNonBaked.reduce((a, b) => ((b.textContent || "").length > (a.textContent || "").length ? b : a));
-          const largestRaw = rawNonBaked.reduce((a, b) => ((b.textContent || "").length > (a.textContent || "").length ? b : a));
-          const fText = largestFinal.textContent || "";
-          const rText = largestRaw.textContent || "";
-          if (fText && fText !== rText && fText.length > 200) {
-            largestRaw.textContent = revertPublishLockInScriptText(fText);
-          }
-        }
-      } catch (err) {
-        console.warn("syncBakedStateFromFinalToRaw skipped:", err);
-      }
-    }
-
     function captureEditedHtmlPair() {
-      const liveDoc = uploadEditorFrame.contentDocument;
-      if (!isEditorFrameReady && (!liveDoc || !liveDoc.body || liveDoc.body.innerHTML.trim().length < 20)) {
-        throw new Error("Editor is still loading. Please wait a second and try again.");
-      }
-
       // Run getSelfEditedHTML() FIRST so template JS syncs any internal state/DOM
-      const win = uploadEditorFrame.contentWindow;
       const finalHtml = extractEditedHtmlFromFrame();
       let rawEditedHtml = "";
+      try {
+        const liveDoc = uploadEditorFrame.contentDocument;
+        if (liveDoc && liveDoc.documentElement) {
+          const clonedRoot = liveDoc.documentElement.cloneNode(true);
 
-      if (win && typeof win.getSelfDraftHTML === "function") {
-        try {
-          rawEditedHtml = win.getSelfDraftHTML() || "";
-        } catch (err) {
-          console.warn("getSelfDraftHTML failed:", err);
-        }
-      }
-
-      if (!rawEditedHtml) {
-        try {
-          if (liveDoc && liveDoc.documentElement) {
-            const clonedRoot = liveDoc.documentElement.cloneNode(true);
-
-            // Sync live input, textarea, and select values into HTML attributes on the clone
-            const liveFields = liveDoc.querySelectorAll("input, textarea, select");
-            const clonedFields = clonedRoot.querySelectorAll("input, textarea, select");
-            liveFields.forEach((liveEl, idx) => {
-              const cloneEl = clonedFields[idx];
-              if (!cloneEl) return;
-              const tag = liveEl.tagName.toLowerCase();
-              if (tag === "textarea") {
-                cloneEl.textContent = liveEl.value;
-              } else if (tag === "select") {
-                Array.from(cloneEl.options || []).forEach((opt, oIdx) => {
-                  const isSel = liveEl.options[oIdx] ? liveEl.options[oIdx].selected : false;
-                  if (isSel) opt.setAttribute("selected", "selected");
-                  else opt.removeAttribute("selected");
-                });
-              } else {
-                const type = (liveEl.type || "").toLowerCase();
-                if (type === "checkbox" || type === "radio") {
-                  if (liveEl.checked) cloneEl.setAttribute("checked", "checked");
-                  else cloneEl.removeAttribute("checked");
-                } else if (type !== "file") {
-                  cloneEl.setAttribute("value", liveEl.value);
-                }
+          // Sync live input, textarea, and select values into HTML attributes on the clone
+          const liveFields = liveDoc.querySelectorAll("input, textarea, select");
+          const clonedFields = clonedRoot.querySelectorAll("input, textarea, select");
+          liveFields.forEach((liveEl, idx) => {
+            const cloneEl = clonedFields[idx];
+            if (!cloneEl) return;
+            const tag = liveEl.tagName.toLowerCase();
+            if (tag === "textarea") {
+              cloneEl.textContent = liveEl.value;
+            } else if (tag === "select") {
+              Array.from(cloneEl.options || []).forEach((opt, oIdx) => {
+                const isSel = liveEl.options[oIdx] ? liveEl.options[oIdx].selected : false;
+                if (isSel) opt.setAttribute("selected", "selected");
+                else opt.removeAttribute("selected");
+              });
+            } else {
+              const type = (liveEl.type || "").toLowerCase();
+              if (type === "checkbox" || type === "radio") {
+                if (liveEl.checked) cloneEl.setAttribute("checked", "checked");
+                else cloneEl.removeAttribute("checked");
+              } else if (type !== "file") {
+                cloneEl.setAttribute("value", liveEl.value);
               }
-            });
-
-            // Sync live contenteditable / .editable-text elements explicitly
-            const liveEditable = liveDoc.querySelectorAll("[contenteditable], .editable-text");
-            const clonedEditable = clonedRoot.querySelectorAll("[contenteditable], .editable-text");
-            liveEditable.forEach((liveEl, idx) => {
-              const cloneEl = clonedEditable[idx];
-              if (!cloneEl) return;
-              cloneEl.innerHTML = liveEl.innerHTML;
-            });
-
-            // Sync non-blob <img> and <audio>/<source> src attributes
-            const liveMedia = liveDoc.querySelectorAll("img, audio, source");
-            const clonedMedia = clonedRoot.querySelectorAll("img, audio, source");
-            liveMedia.forEach((liveEl, idx) => {
-              const cloneEl = clonedMedia[idx];
-              if (!cloneEl) return;
-              const srcAttr = liveEl.getAttribute("src") || "";
-              if (srcAttr && !srcAttr.startsWith("blob:")) {
-                cloneEl.setAttribute("src", srcAttr);
-              }
-            });
-
-            // Merge baked JS state (window.__BAKED_STATE__, updated script configs, etc.) from finalHtml into raw clone
-            syncBakedStateFromFinalToRaw(clonedRoot, finalHtml);
-
-            // Ensure rawEditedHtml stays editable (never publish-locked)
-            clonedRoot.removeAttribute("data-published");
-            const clonedBody = clonedRoot.querySelector("body");
-            if (clonedBody) {
-              clonedBody.classList.remove("published-mode");
             }
+          });
 
-            rawEditedHtml = "<!DOCTYPE html>\n" + clonedRoot.outerHTML;
-          }
-        } catch (err) {
-          console.warn("Raw HTML sync failed:", err);
-          rawEditedHtml = "";
+          // Sync live contenteditable / .editable-text elements explicitly
+          const liveEditable = liveDoc.querySelectorAll("[contenteditable], .editable-text");
+          const clonedEditable = clonedRoot.querySelectorAll("[contenteditable], .editable-text");
+          liveEditable.forEach((liveEl, idx) => {
+            const cloneEl = clonedEditable[idx];
+            if (!cloneEl) return;
+            cloneEl.innerHTML = liveEl.innerHTML;
+          });
+
+          rawEditedHtml = "<!DOCTYPE html>\n" + clonedRoot.outerHTML;
         }
-      }
-
-      const safeFinal = finalHtml || rawEditedHtml;
-      const safeRaw = rawEditedHtml || finalHtml;
-      if (!safeFinal || safeFinal.trim().length < 50) {
-        throw new Error("Could not capture card HTML. Please wait for the editor to finish loading.");
+      } catch (err) {
+        console.warn("Raw HTML sync failed:", err);
+        rawEditedHtml = "";
       }
       return {
-        finalHtml: safeFinal,
-        rawEditedHtml: safeRaw
+        finalHtml: finalHtml || rawEditedHtml,
+        rawEditedHtml: rawEditedHtml || finalHtml
       };
     }
 
