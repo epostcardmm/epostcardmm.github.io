@@ -288,7 +288,6 @@
 
     let loadedCardMeta = null;
     let activeDb = primaryDb;
-    let activeBlobUrl = "";
 
     const btnRetryLoad = document.getElementById("btn-retry-load");
     if (btnRetryLoad) {
@@ -329,10 +328,42 @@
       return parts.map((p) => p.data || "").join("");
     }
 
+    function writeDirectlyToFrame(fullHtml) {
+      try {
+        cardFrame.removeAttribute("srcdoc");
+        cardFrame.removeAttribute("src");
+        const docObj = cardFrame.contentDocument || (cardFrame.contentWindow && cardFrame.contentWindow.document);
+        if (docObj) {
+          docObj.open();
+          docObj.write(fullHtml);
+          docObj.close();
+          return true;
+        }
+      } catch (err) {
+        console.warn("Direct document.write fallback failed:", err);
+      }
+      return false;
+    }
+
     function mountCardHtml(fullHtml) {
       let revealed = false;
+      let triedDirectWrite = false;
+
       const revealFrame = () => {
         if (revealed) return;
+        // Verify the iframe actually rendered content; if srcdoc rendered blank (e.g. huge HTML on mobile WebView), retry with document.write
+        try {
+          const docObj = cardFrame.contentDocument;
+          const bodyHtml = docObj && docObj.body ? docObj.body.innerHTML.trim() : "";
+          if (!bodyHtml && !triedDirectWrite) {
+            triedDirectWrite = true;
+            if (writeDirectlyToFrame(fullHtml)) {
+              setTimeout(revealFrame, 250);
+              return;
+            }
+          }
+        } catch {}
+
         revealed = true;
         loadingScreen.style.display = "none";
         cardFrame.style.display = "block";
@@ -341,21 +372,16 @@
 
       cardFrame.addEventListener("load", revealFrame, { once: true });
       // Safety fallback in case load fires late on slow external fonts/assets
-      setTimeout(revealFrame, 2500);
-
-      if (activeBlobUrl) {
-        try { URL.revokeObjectURL(activeBlobUrl); } catch {}
-        activeBlobUrl = "";
-      }
+      setTimeout(revealFrame, 2200);
 
       try {
-        const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-        activeBlobUrl = URL.createObjectURL(blob);
-        cardFrame.removeAttribute("srcdoc");
-        cardFrame.src = activeBlobUrl;
-      } catch (blobErr) {
-        console.warn("Blob mount fallback to srcdoc:", blobErr);
+        cardFrame.removeAttribute("src");
         cardFrame.srcdoc = fullHtml;
+      } catch (srcdocErr) {
+        console.warn("srcdoc failed, using direct document.write:", srcdocErr);
+        triedDirectWrite = true;
+        writeDirectlyToFrame(fullHtml);
+        setTimeout(revealFrame, 250);
       }
     }
 
