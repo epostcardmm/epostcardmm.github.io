@@ -1415,6 +1415,140 @@
       to { opacity: 1; transform: translateX(0); }
     }
 
+    .card-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #dbeafe;
+    }
+    .card-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 28px 12px 38px;
+      text-align: center;
+      background: linear-gradient(145deg, #e0f2fe 0%, #eff6ff 55%, #dbeafe 100%);
+      color: #0369a1;
+    }
+    .card-thumb-placeholder-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-thumb-placeholder-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #0284c7;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .thumb-upload-preview {
+      width: 72px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 6px;
+      border: 1px solid rgba(163, 189, 218, 0.55);
+      background: #fff;
+    }
+    /* Single Template Detail Page */
+    .detail-page-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-card {
+      background: var(--surface);
+      box-shadow: var(--neu-out);
+      border: var(--border-soft);
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .detail-preview-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 520px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: var(--neu-in);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .detail-preview-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .detail-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .detail-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .detail-price-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .detail-price-main {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .detail-price-old {
+      font-size: 0.84rem;
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .detail-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .detail-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
+    }
+    .detail-actions > button {
+      width: 100%;
+      min-height: 44px;
+      font-size: 0.9rem;
+      border-radius: 14px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1489,8 +1623,17 @@
                 <input type="number" id="tpl-discount" min="0" max="99" placeholder="e.g. 10 (optional)" />
               </div>
               <div class="field full-span">
-                <label for="tpl-file">HTML File (.html)</label>
-                <input type="file" id="tpl-file" accept=".html" required />
+                <label for="tpl-preview-link">Preview / Demo Link (Web Link or Image Link — Optional)</label>
+                <input type="url" id="tpl-preview-link" placeholder="https://... (Demo Web Link သို့မဟုတ် ပုံ Link)" />
+              </div>
+              <div class="field full-span">
+                <label for="tpl-thumb-file">Cover Photo Upload (Optional — ပုံတင်လိုပါက)</label>
+                <input type="file" id="tpl-thumb-file" accept="image/*" />
+                <img id="tpl-thumb-preview" class="thumb-upload-preview hidden" alt="Cover Preview" />
+              </div>
+              <div class="field full-span">
+                <label for="tpl-file">Main HTML File (.html — Editable အတွက် မဖြစ်မနေထည့်ပါ)</label>
+                <input type="file" id="tpl-file" accept=".html" />
               </div>
               <div class="field full-span">
                 <label for="tpl-desc">Description</label>
@@ -1733,6 +1876,61 @@
             <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
           </div>
           <p class="wave-sub">Loading Please Wait...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single Template Detail Page (Opened when clicking a card on Home) -->
+    <section id="template-detail-section" class="hidden">
+      <div class="detail-page-wrap">
+        <div class="detail-topbar">
+          <button type="button" id="btn-detail-back" class="btn-neu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span id="detail-back-label">နောက်သို့</span>
+          </button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="detail-cat-badge" class="status-pill status-ok"></span>
+            <button type="button" id="btn-detail-share" class="btn-neu btn-icon" title="Copy Template Link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="detail-card-box" class="detail-card">
+          <div class="detail-preview-stage">
+            <div id="detail-preview-loader" class="modal-preview-loader">
+              <div class="wave-brand" aria-label="EPOSTCARDMM">
+                <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+              </div>
+              <p class="wave-sub">Loading Please Wait...</p>
+            </div>
+            <iframe id="detail-preview-frame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+          </div>
+
+          <div class="detail-meta">
+            <h2 id="detail-title" class="detail-title"></h2>
+            <div class="detail-price-row">
+              <span id="detail-price-main" class="detail-price-main"></span>
+              <span id="detail-price-old" class="detail-price-old hidden"></span>
+              <span id="detail-discount-badge" class="preview-discount-pill hidden"></span>
+            </div>
+            <p id="detail-desc" class="detail-desc"></p>
+          </div>
+
+          <div class="social-row">
+            <button type="button" id="detail-btn-like" class="btn-social">
+              <span id="detail-like-icon">🤍</span> <span id="detail-like-count">0</span>
+            </button>
+            <button type="button" id="detail-btn-comment" class="btn-social">
+              <span>💬</span> <span id="detail-cmt-count">0</span>
+            </button>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" id="detail-btn-fullscreen" class="btn-neu">Full Preview</button>
+            <button type="button" id="detail-btn-order" class="btn-primary">Admin ဆီကဝယ်မယ်</button>
+            <button type="button" id="detail-btn-edit" class="btn-visual-edit">ကိုယ်တိုင်ပြင်ပြီး Link ထုတ်မယ်</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2105,7 +2303,19 @@
           <textarea id="edit-tpl-desc" rows="2"></textarea>
         </div>
         <div class="field">
-          <label for="edit-tpl-file">Replace HTML File (Optional)</label>
+          <label for="edit-tpl-preview-link">Preview / Demo Link (Web Link or Image Link — Optional)</label>
+          <input type="url" id="edit-tpl-preview-link" placeholder="https://... (Demo Web Link သို့မဟုတ် ပုံ Link)" />
+        </div>
+        <div class="field">
+          <label for="edit-tpl-thumb-file">Cover Photo Upload (Optional)</label>
+          <input type="file" id="edit-tpl-thumb-file" accept="image/*" />
+          <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+            <img id="edit-tpl-thumb-preview" class="thumb-upload-preview hidden" alt="Cover Preview" style="margin-top:0;" />
+            <button type="button" id="btn-clear-edit-thumb" class="btn-neu hidden" style="padding:6px 10px; font-size:0.75rem;">Clear Photo</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-tpl-file">Replace Main HTML File (Optional)</label>
           <input type="file" id="edit-tpl-file" accept=".html" />
         </div>
         <div class="field">
@@ -2405,6 +2615,17 @@
     // Upload & Inline Edit State
     let rawUploadedHtml = "";
     let editedUploadedHtml = "";
+    let uploadedThumbDataUrl = "";
+    let editThumbDataUrl = "";
+    let editThumbCleared = false;
+    let activeDetailTemplate = null;
+
+    function isImageLink(url) {
+      const s = String(url || "").trim();
+      if (!s) return false;
+      if (s.startsWith("data:image/")) return true;
+      return /\.(png|jpe?g|webp|gif|avif|svg)(\?.*)?$/i.test(s);
+    }
     let editorModeContext = "upload";
     let editingSourceTemplate = null;
     let activeDraftId = null;
@@ -2711,6 +2932,9 @@
     const ownerPanelActiveTitle = document.getElementById("owner-panel-active-title");
     const catalogSection = document.getElementById("catalog-section");
     const catalogHeading = document.getElementById("catalog-heading");
+    const templateDetailSection = document.getElementById("template-detail-section");
+    const detailPreviewFrame = document.getElementById("detail-preview-frame");
+    const detailPreviewLoader = document.getElementById("detail-preview-loader");
     const profileSection = document.getElementById("profile-section");
     const udynTemplateBtn = document.getElementById("udyn-template");
     const udynPopularBtn = document.getElementById("udyn-popular");
@@ -2968,6 +3192,53 @@
       return { htmlContent, rawHtmlContent };
     }
 
+    const tplHtmlInFlight = new Map();
+
+    async function ensureTemplateHtmlLoaded(tpl, needRaw = false) {
+      if (!tpl) return "";
+      if (needRaw && tpl.rawLoaded && tpl.rawHtmlContent) return tpl.rawHtmlContent;
+      if (!needRaw && tpl.htmlLoaded && tpl.htmlContent) return tpl.htmlContent;
+
+      const flightKey = `${tpl.id}_${needRaw ? "raw" : "html"}`;
+      if (tplHtmlInFlight.has(flightKey)) return tplHtmlInFlight.get(flightKey);
+
+      const cacheKey = `tpl_${needRaw ? "raw" : "html"}_${tpl.id}_${tpl.updatedMs || tpl.createdMs || 0}`;
+      const task = (async () => {
+        const cachedStr = await idbGetCache(cacheKey);
+        if (cachedStr && typeof cachedStr === "string" && cachedStr.trim().length > 20) {
+          if (needRaw) {
+            tpl.rawHtmlContent = cachedStr;
+            tpl.rawLoaded = true;
+            if (!tpl.htmlContent) { tpl.htmlContent = cachedStr; tpl.htmlLoaded = true; }
+          } else {
+            tpl.htmlContent = cachedStr;
+            tpl.htmlLoaded = true;
+          }
+          return cachedStr;
+        }
+
+        const resolved = await resolveDocHtml("templates", tpl.id, tpl);
+        if (resolved.htmlContent) {
+          tpl.htmlContent = resolved.htmlContent;
+          tpl.htmlLoaded = true;
+          idbSetCache(`tpl_html_${tpl.id}_${tpl.updatedMs || tpl.createdMs || 0}`, resolved.htmlContent);
+        }
+        if (resolved.rawHtmlContent || resolved.htmlContent) {
+          tpl.rawHtmlContent = resolved.rawHtmlContent || resolved.htmlContent;
+          tpl.rawLoaded = true;
+          idbSetCache(`tpl_raw_${tpl.id}_${tpl.updatedMs || tpl.createdMs || 0}`, tpl.rawHtmlContent);
+        }
+        return needRaw ? tpl.rawHtmlContent : tpl.htmlContent;
+      })();
+
+      tplHtmlInFlight.set(flightKey, task);
+      try {
+        return await task;
+      } finally {
+        tplHtmlInFlight.delete(flightKey);
+      }
+    }
+
     function revertPublishLockInScriptText(code) {
       if (!code) return code;
       return code
@@ -3189,6 +3460,7 @@
 
       if (isOwnerUser) setOwnerPanelOpen(false);
 
+      closeTemplateDetail(false);
       if (mode === "profile") {
         catalogSection.classList.add("hidden");
         profileSection.classList.remove("hidden");
@@ -3341,7 +3613,73 @@
       openUploadEditor(rawUploadedHtml, "upload");
     });
 
-    function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
+    const tplThumbInput = document.getElementById("tpl-thumb-file");
+    const tplThumbPreview = document.getElementById("tpl-thumb-preview");
+    if (tplThumbInput) {
+      tplThumbInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+          uploadedThumbDataUrl = "";
+          if (tplThumbPreview) tplThumbPreview.classList.add("hidden");
+          return;
+        }
+        try {
+          uploadedThumbDataUrl = await compressImageFile(file, 480, 0.76);
+          if (tplThumbPreview) {
+            tplThumbPreview.src = uploadedThumbDataUrl;
+            tplThumbPreview.classList.remove("hidden");
+          }
+        } catch {
+          showToast("Cover photo ဖတ်မရပါ။", "error");
+        }
+      });
+    }
+
+    const editThumbInput = document.getElementById("edit-tpl-thumb-file");
+    const editThumbPreview = document.getElementById("edit-tpl-thumb-preview");
+    const btnClearEditThumb = document.getElementById("btn-clear-edit-thumb");
+    if (editThumbInput) {
+      editThumbInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          editThumbDataUrl = await compressImageFile(file, 480, 0.76);
+          editThumbCleared = false;
+          if (editThumbPreview) {
+            editThumbPreview.src = editThumbDataUrl;
+            editThumbPreview.classList.remove("hidden");
+          }
+          if (btnClearEditThumb) btnClearEditThumb.classList.remove("hidden");
+        } catch {
+          showToast("Cover photo ဖတ်မရပါ။", "error");
+        }
+      });
+    }
+    if (btnClearEditThumb) {
+      btnClearEditThumb.addEventListener("click", () => {
+        editThumbDataUrl = "";
+        editThumbCleared = true;
+        if (editThumbInput) editThumbInput.value = "";
+        if (editThumbPreview) editThumbPreview.classList.add("hidden");
+        btnClearEditThumb.classList.add("hidden");
+      });
+    }
+
+    async function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
+      if (mode === "card" && tpl && (!htmlStr || !tpl.rawLoaded)) {
+        if (!currentUser) {
+          pendingActionAfterLogin = { type: "edit", tpl };
+          handleLogin();
+          return;
+        }
+        showToast(currentLang === "mm" ? "Editor ဖွင့်နေပါသည်..." : "Loading editor...", "info");
+        try {
+          htmlStr = await ensureTemplateHtmlLoaded(tpl, true);
+        } catch (err) {
+          showToast("Load Error: " + err.message, "error");
+          return;
+        }
+      }
       if (!htmlStr) return;
       if (mode === "card" && !currentUser) {
         pendingActionAfterLogin = { type: "edit", tpl };
@@ -4221,6 +4559,7 @@
     function setOwnerPanelOpen(open, tabId = null) {
       ownerPanelWrap.classList.toggle("open", open);
       if (open) {
+        closeTemplateDetail(false);
         catalogSection.classList.add("hidden");
         profileSection.classList.add("hidden");
         if (tabId) switchOwnerTab(tabId);
@@ -5477,19 +5816,21 @@
       const discount = Math.max(0, Math.min(99, parseInt(document.getElementById("tpl-discount").value || "0", 10) || 0));
       const desc = document.getElementById("tpl-desc").value.trim();
       const allowEdit = document.getElementById("tpl-allow-edit").checked;
+      const previewLink = (document.getElementById("tpl-preview-link").value || "").trim();
       const ownerEmail = getActiveOwnerEmail();
       const file = tplFileInput.files[0];
+      const hasHtmlFile = Boolean(file || editedUploadedHtml || rawUploadedHtml);
 
-      if (!file && !editedUploadedHtml && !rawUploadedHtml) return;
+      if (!hasHtmlFile && (allowEdit || !previewLink)) {
+        showToast(allowEdit ? "Editable template အတွက် HTML file ထည့်ပေးပါ။" : "HTML file သို့မဟုတ် Preview Link ထည့်ပေးပါ။", "error");
+        return;
+      }
 
       const btnUpload = document.getElementById("btn-upload");
       btnUpload.disabled = true;
       btnUpload.textContent = "Uploading...";
 
       try {
-        const sourceRaw = rawUploadedHtml || (await file.text());
-        const htmlContent = editedUploadedHtml || cleanUploadedHtml(sourceRaw);
-
         let slug = generateShortSlug(7);
         const existingSnap = await getDoc(doc(db, "templates", slug));
         if (existingSnap.exists()) slug = `${slug}-${generateShortSlug(3)}`;
@@ -5497,25 +5838,44 @@
         const publicUrl = buildPublicUrl(slug);
         const minOrder = allTemplates.reduce((min, t) => Math.min(min, typeof t.sortOrder === "number" ? t.sortOrder : 0), 0) - 1;
 
-        await saveDocWithChunks("templates", slug, {
+        const baseMeta = {
           title,
           category,
           price,
           discount,
           desc,
           allowEdit,
+          previewLink,
+          thumbnail: uploadedThumbDataUrl || "",
           slug,
           publicUrl,
           ownerEmail,
           isPublishedLink: false,
           sortOrder: minOrder,
           createdAt: serverTimestamp()
-        }, htmlContent, sourceRaw);
+        };
+
+        if (hasHtmlFile) {
+          const sourceRaw = rawUploadedHtml || (await file.text());
+          const htmlContent = editedUploadedHtml || cleanUploadedHtml(sourceRaw);
+          await saveDocWithChunks("templates", slug, baseMeta, htmlContent, sourceRaw);
+        } else {
+          await retryAsync(() => setDoc(doc(db, "templates", slug), {
+            ...baseMeta,
+            htmlContent: "",
+            rawHtmlContent: "",
+            rawSameAsHtml: true,
+            isChunked: false,
+            chunkCount: 0
+          }), 3, 700);
+        }
 
         e.target.reset();
         document.getElementById("tpl-allow-edit").checked = true;
         rawUploadedHtml = "";
         editedUploadedHtml = "";
+        uploadedThumbDataUrl = "";
+        if (tplThumbPreview) tplThumbPreview.classList.add("hidden");
         btnOpenFileEditor.classList.add("hidden");
         editedStatusPill.classList.add("hidden");
         document.getElementById("tpl-category-custom-wrap").classList.add("hidden");
@@ -5654,39 +6014,43 @@
           return sa - sb;
         });
 
-        const resolvedItems = [];
-        const BATCH_SIZE = 2;
-        for (let i = 0; i < docItems.length; i += BATCH_SIZE) {
-          const batch = docItems.slice(i, i + BATCH_SIZE);
-          const batchResults = await Promise.all(batch.map(async ({ id, data }) => {
-            const slug = data.slug || id;
-            const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
-            const resolved = await resolveDocHtml("templates", id, data);
-            return {
-              id,
-              slug,
-              publicUrl: buildPublicUrl(slug),
-              ownerEmail: data.ownerEmail || OWNER_EMAIL,
-              title: data.title || "Untitled",
-              category: data.category || "Other",
-              price: data.price || "",
-              discount: Number(data.discount) || 0,
-              desc: data.desc || "",
-              allowEdit: data.allowEdit !== false,
-              htmlContent: resolved.htmlContent,
-              rawHtmlContent: resolved.rawHtmlContent,
-              isPublishedLink: false,
-              sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
-              createdMs
-            };
-          }));
-          resolvedItems.push(...batchResults);
-          if (allTemplates.length === 0 || i + BATCH_SIZE >= docItems.length) {
-            allTemplates = [...resolvedItems];
-            renderCategoryBar();
-            renderTemplateGrid();
-          }
-        }
+        const prevMap = new Map(allTemplates.map((t) => [t.id, t]));
+        const resolvedItems = docItems.map(({ id, data }) => {
+          const slug = data.slug || id;
+          const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
+          const updatedMs = data.updatedAt && data.updatedAt.toMillis ? data.updatedAt.toMillis() : createdMs;
+          const prev = prevMap.get(id);
+          const isChunked = !!data.isChunked;
+          const inlineHtml = !isChunked ? (data.htmlContent || "") : (prev && prev.updatedMs === updatedMs ? prev.htmlContent || "" : "");
+          const inlineRaw = !isChunked
+            ? (data.rawSameAsHtml ? inlineHtml : (data.rawHtmlContent || inlineHtml))
+            : (prev && prev.updatedMs === updatedMs ? prev.rawHtmlContent || "" : "");
+          return {
+            id,
+            slug,
+            publicUrl: buildPublicUrl(slug),
+            ownerEmail: data.ownerEmail || OWNER_EMAIL,
+            title: data.title || "Untitled",
+            category: data.category || "Other",
+            price: data.price || "",
+            discount: Number(data.discount) || 0,
+            desc: data.desc || "",
+            allowEdit: data.allowEdit !== false,
+            previewLink: data.previewLink || data.demoUrl || "",
+            thumbnail: data.thumbnail || "",
+            isChunked,
+            chunkCount: Number(data.chunkCount) || 0,
+            rawSameAsHtml: !!data.rawSameAsHtml,
+            htmlContent: inlineHtml,
+            rawHtmlContent: inlineRaw,
+            htmlLoaded: !isChunked || Boolean(inlineHtml),
+            rawLoaded: !isChunked || Boolean(inlineRaw),
+            isPublishedLink: false,
+            sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
+            createdMs,
+            updatedMs
+          };
+        });
 
         resolvedItems.sort((a, b) => {
           if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
@@ -5697,11 +6061,12 @@
         renderCategoryBar();
         renderTemplateGrid(true);
         idbSetCache("store_templates_v1", {
-          templates: allTemplates,
+          templates: allTemplates.map((t) => t.isChunked ? { ...t, htmlContent: "", rawHtmlContent: "", htmlLoaded: false, rawLoaded: false } : t),
           stats: templateStatsMap,
           feedback: feedbackMap
         });
         if (isOwnerUser) loadGeneratedLinksForOwner();
+        maybeOpenTemplateFromUrl();
       } catch (err) {
         if (allTemplates.length === 0) {
           templateListEl.innerHTML = `
@@ -6049,6 +6414,7 @@
           const reqHtml = req.isChunked
             ? (await resolveDocHtml("link_requests", req.id, req)).htmlContent
             : (req.htmlContent || "");
+          clearPreviewFrame();
           previewFrame.srcdoc = reqHtml;
           document.getElementById("preview-title").textContent = req.title || "Preview";
           previewEditLinkBtn.classList.add("hidden");
@@ -6440,21 +6806,37 @@
       const descText = tpl.desc || "Interactive HTML Template";
       const showSeeMore = descText.length > 52;
 
+      const pLink = tpl.previewLink || "";
+      const linkIsImg = isImageLink(pLink);
+      const linkIsWeb = Boolean(pLink && !linkIsImg);
+      const coverImgSrc = linkIsImg ? pLink : (tpl.thumbnail || "");
+
       const card = document.createElement("div");
       card.className = "card " + (tpl.allowEdit !== false ? "card-editable" : "card-order-only");
+      card.style.cursor = "pointer";
       card.innerHTML = `
-        <div class="card-preview-wrap" title="Click to preview">
-          <div class="card-preview-loader">
-            <div class="wave-brand" aria-label="EPOSTCARDMM">
-              <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
-            </div>
-            <p class="wave-sub">Loading Please Wait...</p>
-          </div>
-          <iframe sandbox="allow-scripts"></iframe>
+        <div class="card-preview-wrap" title="Click to open template">
+          ${linkIsWeb
+            ? `<div class="card-preview-loader">
+                ${coverImgSrc
+                  ? `<img class="card-thumb-img" src="${escapeAttr(coverImgSrc)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" style="position:absolute; inset:0;" />`
+                  : `<div class="wave-brand" aria-label="EPOSTCARDMM">
+                      <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+                    </div>
+                    <p class="wave-sub">Loading Preview...</p>`}
+              </div>
+              <iframe class="card-demo-iframe" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>`
+            : (coverImgSrc
+                ? `<img class="card-thumb-img" src="${escapeAttr(coverImgSrc)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" />`
+                : `<div class="card-thumb-placeholder">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                    <div class="card-thumb-placeholder-title">${escapeHtml(tpl.title)}</div>
+                    <span class="card-thumb-placeholder-sub">${escapeHtml(currentLang === "mm" ? "ဖွင့်ကြည့်ရန် နှိပ်ပါ" : "Tap to Open")}</span>
+                  </div>`)}
           <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
           ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
           <div class="preview-overlay">
-            <span class="preview-pill">Preview</span>
+            <span class="preview-pill">${escapeHtml(currentLang === "mm" ? "ဖွင့်ကြည့်ရန်" : "Open")}</span>
           </div>
           <div class="preview-price-bar">
             <span class="preview-price-pill">
@@ -6469,7 +6851,6 @@
             <h4>${escapeHtml(tpl.title)}</h4>
             <div class="desc-wrap" style="margin-top:4px;">
               <p class="desc">${escapeHtml(descText)}</p>
-              ${showSeeMore ? `<button type="button" class="btn-see-more">${escapeHtml(t("seeMore"))}</button>` : ""}
             </div>
           </div>
           <div class="social-row">
@@ -6480,18 +6861,8 @@
               <span>💬</span> <span class="cmt-count">${fb.commentCount}</span>
             </button>
           </div>
-          <div class="card-actions">
-            <div class="card-main-actions">
-              <button type="button" class="btn-neu btn-preview">${escapeHtml(t("preview"))}</button>
-              <button type="button" class="btn-primary btn-order-act">${escapeHtml(t("orderToAdmin"))}</button>
-              ${tpl.allowEdit !== false ? `
-                <button type="button" class="btn-neu btn-visual-edit" title="${isOwnerUser ? "Edit & Generate Link" : "Edit & Pay for Link"}">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                  ${escapeHtml(t("editAndGetLink"))}
-                </button>
-              ` : ""}
-            </div>
-            ${isOwnerUser ? `
+          ${isOwnerUser ? `
+            <div class="card-actions">
               <div class="card-owner-actions">
                 <button type="button" class="btn-neu btn-icon btn-move-up" title="Move Up" ${globalIndex <= 0 ? "disabled" : ""}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
@@ -6506,65 +6877,59 @@
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
               </div>
-            ` : ""}
-          </div>
+            </div>
+          ` : ""}
         </div>
       `;
 
-      const cardIframe = card.querySelector("iframe");
+      // Lazy-mount lightweight Demo Web Link iframe only when scrolled into view (zero Firestore chunk downloads!)
+      const demoIframe = card.querySelector(".card-demo-iframe");
       const cardLoader = card.querySelector(".card-preview-loader");
-      const mountCardIframe = () => {
-        if (cardIframe.dataset.mounted) return;
-        cardIframe.dataset.mounted = "1";
-        const hideLoader = () => {
-          if (!cardLoader) return;
-          requestAnimationFrame(() => {
-            setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
-          });
+      if (demoIframe && linkIsWeb) {
+        const mountDemo = () => {
+          if (demoIframe.dataset.mounted) return;
+          demoIframe.dataset.mounted = "1";
+          const hideLoader = () => {
+            if (!cardLoader) return;
+            requestAnimationFrame(() => setTimeout(() => cardLoader.classList.add("hidden-loader"), 180));
+          };
+          demoIframe.addEventListener("load", hideLoader, { once: true });
+          setTimeout(hideLoader, 3500);
+          demoIframe.src = pLink;
         };
-        cardIframe.addEventListener("load", hideLoader, { once: true });
-        cardIframe.srcdoc = tpl.htmlContent;
-      };
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((entries, obs) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            obs.disconnect();
-            mountCardIframe();
-          }
-        }, { rootMargin: "220px" });
-        io.observe(card);
-      } else {
-        mountCardIframe();
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver((entries, obs) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              obs.disconnect();
+              mountDemo();
+            }
+          }, { rootMargin: "180px" });
+          io.observe(card);
+        } else {
+          mountDemo();
+        }
       }
 
-      card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
-      card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
-      card.querySelector(".btn-order-act").addEventListener("click", () => initiateOrder(tpl));
-      const visualEditBtn = card.querySelector(".btn-visual-edit");
-      if (visualEditBtn) visualEditBtn.addEventListener("click", () => openUploadEditor(tpl.rawHtmlContent, "card", tpl));
-      card.querySelector(".btn-like").addEventListener("click", () => toggleLike(tpl.id));
-      card.querySelector(".btn-comment").addEventListener("click", () => openCommentsModal(tpl));
-
-      const seeMoreBtn = card.querySelector(".btn-see-more");
-      if (seeMoreBtn) {
-        const descEl = card.querySelector(".desc");
-        seeMoreBtn.addEventListener("click", () => {
-          const expanded = descEl.classList.toggle("expanded");
-          seeMoreBtn.textContent = expanded ? t("seeLess") : t("seeMore");
-        });
-      }
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        openTemplateDetail(tpl, true);
+      });
+      card.querySelector(".btn-like").addEventListener("click", (e) => { e.stopPropagation(); toggleLike(tpl.id); });
+      card.querySelector(".btn-comment").addEventListener("click", (e) => { e.stopPropagation(); openCommentsModal(tpl); });
 
       if (isOwnerUser) {
-        card.querySelector(".btn-move-up").addEventListener("click", () => {
+        card.querySelector(".btn-move-up").addEventListener("click", (e) => {
+          e.stopPropagation();
           const idx = allTemplates.findIndex((t) => t.id === tpl.id);
           moveTemplateOrder(idx, -1);
         });
-        card.querySelector(".btn-move-down").addEventListener("click", () => {
+        card.querySelector(".btn-move-down").addEventListener("click", (e) => {
+          e.stopPropagation();
           const idx = allTemplates.findIndex((t) => t.id === tpl.id);
           moveTemplateOrder(idx, 1);
         });
-        card.querySelector(".btn-edit").addEventListener("click", () => openEditModal(tpl));
-        card.querySelector(".btn-delete").addEventListener("click", async () => {
+        card.querySelector(".btn-edit").addEventListener("click", (e) => { e.stopPropagation(); openEditModal(tpl); });
+        card.querySelector(".btn-delete").addEventListener("click", async (e) => { e.stopPropagation();
           const ok = await askConfirm(`Delete template "${tpl.title}"?`);
           if (ok) {
             try {
@@ -6658,6 +7023,7 @@
       if (emptyMsgEl) {
         emptyMsgEl.classList.toggle("hidden", filtered.length > 0);
       }
+      if (activeDetailTemplate) syncDetailSocialUI(activeDetailTemplate);
     }
 
     // Edit Existing Template Metadata Modal
@@ -6670,7 +7036,21 @@
       document.getElementById("edit-tpl-discount").value = tpl.discount || 0;
       document.getElementById("edit-tpl-desc").value = tpl.desc || "";
       document.getElementById("edit-tpl-allow-edit").checked = tpl.allowEdit !== false;
+      document.getElementById("edit-tpl-preview-link").value = tpl.previewLink || "";
       document.getElementById("edit-tpl-file").value = "";
+      if (editThumbInput) editThumbInput.value = "";
+      editThumbDataUrl = tpl.thumbnail || "";
+      editThumbCleared = false;
+      if (editThumbPreview && btnClearEditThumb) {
+        if (editThumbDataUrl) {
+          editThumbPreview.src = editThumbDataUrl;
+          editThumbPreview.classList.remove("hidden");
+          btnClearEditThumb.classList.remove("hidden");
+        } else {
+          editThumbPreview.classList.add("hidden");
+          btnClearEditThumb.classList.add("hidden");
+        }
+      }
 
       const sel = document.getElementById("edit-tpl-category-select");
       const customWrap = document.getElementById("edit-tpl-category-custom-wrap");
@@ -6707,6 +7087,7 @@
       const discount = Math.max(0, Math.min(99, parseInt(document.getElementById("edit-tpl-discount").value || "0", 10) || 0));
       const desc = document.getElementById("edit-tpl-desc").value.trim();
       const allowEdit = document.getElementById("edit-tpl-allow-edit").checked;
+      const previewLink = (document.getElementById("edit-tpl-preview-link").value || "").trim();
       const file = document.getElementById("edit-tpl-file").files[0];
 
       if (file && file.size > 15 * 1024 * 1024) {
@@ -6727,6 +7108,8 @@
           ownerEmail: getActiveOwnerEmail(),
           desc,
           allowEdit,
+          previewLink,
+          thumbnail: editThumbCleared ? "" : (editThumbDataUrl || ""),
           updatedAt: serverTimestamp()
         };
         if (file) {
@@ -6748,46 +7131,241 @@
       }
     });
 
+    // Single Template Detail Page Logic
+    function clearDetailPreviewFrame() {
+      if (!detailPreviewFrame) return;
+      detailPreviewFrame.removeAttribute("srcdoc");
+      detailPreviewFrame.removeAttribute("src");
+    }
+
+    if (detailPreviewFrame) {
+      detailPreviewFrame.addEventListener("load", () => {
+        if (detailPreviewLoader && (detailPreviewFrame.getAttribute("srcdoc") || detailPreviewFrame.getAttribute("src"))) {
+          detailPreviewLoader.classList.add("hidden-loader");
+        }
+      });
+    }
+
+    function syncDetailSocialUI(tpl) {
+      if (!tpl) return;
+      const fb = feedbackMap[tpl.id] || { likes: [], commentCount: 0 };
+      const myEmail = currentUser && currentUser.email ? currentUser.email.toLowerCase() : "";
+      const isLiked = !!(myEmail && fb.likes.includes(myEmail));
+      const likeBtn = document.getElementById("detail-btn-like");
+      if (likeBtn) likeBtn.classList.toggle("liked", isLiked);
+      const iconEl = document.getElementById("detail-like-icon");
+      const cntEl = document.getElementById("detail-like-count");
+      const cmtEl = document.getElementById("detail-cmt-count");
+      if (iconEl) iconEl.textContent = isLiked ? "❤️" : "🤍";
+      if (cntEl) cntEl.textContent = String(fb.likes.length);
+      if (cmtEl) cmtEl.textContent = String(fb.commentCount);
+    }
+
+    async function openTemplateDetail(tpl, pushHistory = true) {
+      if (!tpl) return;
+      activeDetailTemplate = tpl;
+      selectedTemplate = tpl;
+
+      if (isOwnerUser) ownerPanelWrap.classList.remove("open");
+      catalogSection.classList.add("hidden");
+      profileSection.classList.add("hidden");
+      templateDetailSection.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (pushHistory) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("tpl", tpl.slug || tpl.id);
+        window.history.pushState({ tplId: tpl.id }, "", url.toString());
+      }
+
+      const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
+      document.getElementById("detail-back-label").textContent = currentLang === "mm" ? "နောက်သို့" : "Back";
+      document.getElementById("detail-cat-badge").textContent = tpl.category || "Other";
+      document.getElementById("detail-title").textContent = tpl.title || "Untitled";
+      document.getElementById("detail-price-main").textContent = pricing.finalPrice || "";
+      const oldEl = document.getElementById("detail-price-old");
+      const discEl = document.getElementById("detail-discount-badge");
+      if (pricing.oldPrice) {
+        oldEl.textContent = pricing.oldPrice;
+        oldEl.classList.remove("hidden");
+      } else {
+        oldEl.classList.add("hidden");
+      }
+      if (pricing.discountPct > 0) {
+        discEl.textContent = `${pricing.discountPct}% OFF`;
+        discEl.classList.remove("hidden");
+      } else {
+        discEl.classList.add("hidden");
+      }
+      document.getElementById("detail-desc").textContent = tpl.desc || "Interactive HTML Template";
+
+      const fullBtn = document.getElementById("detail-btn-fullscreen");
+      const orderBtn = document.getElementById("detail-btn-order");
+      const editBtn = document.getElementById("detail-btn-edit");
+      if (fullBtn) fullBtn.textContent = currentLang === "mm" ? "အပြည့်ကြည့်ရန် (Preview)" : "Full Screen Preview";
+      if (orderBtn) orderBtn.textContent = t("orderToAdmin");
+      if (editBtn) {
+        editBtn.textContent = t("editAndGetLink");
+        editBtn.classList.toggle("hidden", tpl.allowEdit === false);
+      }
+
+      syncDetailSocialUI(tpl);
+
+      // Load ONLY this single template's preview (Demo Link if web URL, otherwise fetch only this single HTML!)
+      clearDetailPreviewFrame();
+      if (detailPreviewLoader) detailPreviewLoader.classList.remove("hidden-loader");
+
+      const pLink = tpl.previewLink || "";
+      const linkIsWeb = Boolean(pLink && !isImageLink(pLink));
+      if (linkIsWeb) {
+        detailPreviewFrame.src = pLink;
+        setTimeout(() => {
+          if (detailPreviewLoader) detailPreviewLoader.classList.add("hidden-loader");
+        }, 2800);
+      } else {
+        let htmlToRender = tpl.htmlContent || "";
+        if (!htmlToRender) {
+          try {
+            htmlToRender = await ensureTemplateHtmlLoaded(tpl, false);
+          } catch (err) {
+            if (detailPreviewLoader) detailPreviewLoader.classList.add("hidden-loader");
+            showToast("Preview Load Error: " + err.message, "error");
+            return;
+          }
+        }
+        if (activeDetailTemplate && activeDetailTemplate.id === tpl.id && htmlToRender) {
+          detailPreviewFrame.srcdoc = htmlToRender;
+        } else if (detailPreviewLoader) {
+          detailPreviewLoader.classList.add("hidden-loader");
+        }
+      }
+    }
+
+    function closeTemplateDetail(updateHistory = true) {
+      if (!activeDetailTemplate && templateDetailSection.classList.contains("hidden")) return;
+      activeDetailTemplate = null;
+      clearDetailPreviewFrame();
+      templateDetailSection.classList.add("hidden");
+      if (userViewMode !== "profile") {
+        catalogSection.classList.remove("hidden");
+      }
+      if (updateHistory) {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("tpl")) {
+          url.searchParams.delete("tpl");
+          window.history.pushState({}, "", url.toString());
+        }
+      }
+    }
+
+    function maybeOpenTemplateFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const tplParam = (params.get("tpl") || "").trim();
+      if (!tplParam || activeDetailTemplate) return;
+      const found = allTemplates.find((t) => t.slug === tplParam || t.id === tplParam);
+      if (found) openTemplateDetail(found, false);
+    }
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      const tplParam = (params.get("tpl") || "").trim();
+      if (!tplParam) {
+        closeTemplateDetail(false);
+      } else {
+        const found = allTemplates.find((t) => t.slug === tplParam || t.id === tplParam);
+        if (found) openTemplateDetail(found, false);
+      }
+    });
+
+    document.getElementById("btn-detail-back").addEventListener("click", () => closeTemplateDetail(true));
+    document.getElementById("btn-detail-share").addEventListener("click", () => {
+      if (!activeDetailTemplate) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?tpl=${encodeURIComponent(activeDetailTemplate.slug || activeDetailTemplate.id)}`;
+      copyText(shareUrl, currentLang === "mm" ? "Template Link ကူးယူပြီးပါပြီ!" : "Template link copied!");
+    });
+    document.getElementById("detail-btn-like").addEventListener("click", () => {
+      if (activeDetailTemplate) toggleLike(activeDetailTemplate.id);
+    });
+    document.getElementById("detail-btn-comment").addEventListener("click", () => {
+      if (activeDetailTemplate) openCommentsModal(activeDetailTemplate);
+    });
+    document.getElementById("detail-btn-fullscreen").addEventListener("click", () => {
+      if (activeDetailTemplate) openPreview(activeDetailTemplate);
+    });
+    document.getElementById("detail-btn-order").addEventListener("click", () => {
+      if (activeDetailTemplate) initiateOrder(activeDetailTemplate);
+    });
+    document.getElementById("detail-btn-edit").addEventListener("click", () => {
+      if (activeDetailTemplate) openUploadEditor(activeDetailTemplate.rawHtmlContent, "card", activeDetailTemplate);
+    });
+
     // Full Screen Preview Modal
     const previewModal = document.getElementById("preview-modal");
     const previewFrame = document.getElementById("preview-frame");
     const previewEditLinkBtn = document.getElementById("preview-edit-link-btn");
     const previewOrderBtn = document.getElementById("preview-order-btn");
 
+    function clearPreviewFrame() {
+      previewFrame.removeAttribute("srcdoc");
+      previewFrame.removeAttribute("src");
+    }
+
     const previewModalLoader = document.getElementById("preview-modal-loader");
     previewFrame.addEventListener("load", () => {
-      if (previewModalLoader && previewFrame.srcdoc) {
+      if (previewModalLoader && (previewFrame.getAttribute("srcdoc") || previewFrame.getAttribute("src"))) {
         previewModalLoader.classList.add("hidden-loader");
       }
     });
 
-    function openPreview(tpl) {
+    async function openPreview(tpl) {
       selectedTemplate = tpl;
       document.getElementById("preview-title").textContent = tpl.title;
       if (previewModalLoader) {
         previewModalLoader.classList.remove("hidden-loader");
       }
-      previewFrame.srcdoc = tpl.htmlContent;
+      clearPreviewFrame();
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
       previewOrderBtn.classList.remove("hidden");
       previewModal.classList.add("open");
+
+      const pLink = tpl.previewLink || "";
+      if (pLink && !isImageLink(pLink)) {
+        previewFrame.src = pLink;
+        setTimeout(() => {
+          if (previewModalLoader) previewModalLoader.classList.add("hidden-loader");
+        }, 2500);
+        return;
+      }
+
+      let htmlToRender = tpl.htmlContent || "";
+      if (!htmlToRender) {
+        try {
+          htmlToRender = await ensureTemplateHtmlLoaded(tpl, false);
+        } catch (err) {
+          showToast("Preview Load Error: " + err.message, "error");
+          return;
+        }
+      }
+      if (selectedTemplate && selectedTemplate.id === tpl.id && htmlToRender) {
+        previewFrame.srcdoc = htmlToRender;
+      }
     }
 
     previewEditLinkBtn.addEventListener("click", () => {
       if (!selectedTemplate) return;
       previewModal.classList.remove("open");
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
       openUploadEditor(selectedTemplate.rawHtmlContent, "card", selectedTemplate);
     });
 
     document.getElementById("close-preview").addEventListener("click", () => {
       previewModal.classList.remove("open");
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
     });
 
     previewOrderBtn.addEventListener("click", () => {
       previewModal.classList.remove("open");
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
       if (selectedTemplate) initiateOrder(selectedTemplate);
     });
 
