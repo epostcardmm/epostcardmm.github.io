@@ -1026,35 +1026,72 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 40;
-      background: rgba(230, 240, 250, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), var(--neu-out);
-      border: var(--border-soft);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 999px;
-      padding: 7px 10px;
+      padding: 6px;
       display: flex;
       align-items: center;
       gap: 6px;
-      max-width: calc(100vw - 24px);
+      max-width: calc(100vw - 20px);
     }
     .dyn-btn {
-      background: var(--surface);
+      height: 42px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.06);
       color: var(--text-main);
-      box-shadow: var(--neu-out-sm);
-      border: var(--border-soft);
+      box-shadow: none;
+      border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 0 15px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1;
       white-space: nowrap;
       flex-shrink: 0;
       position: relative;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
     }
-    .dyn-btn.active {
-      background: var(--accent-grad);
+    .dyn-btn:active { transform: scale(0.96); }
+    #udyn-template {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: rgba(37, 99, 235, 0.18);
+    }
+    #udyn-template.active {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
       color: #fff;
-      box-shadow: 3px 3px 10px rgba(37, 99, 235, 0.28);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+    }
+    #udyn-popular {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: rgba(249, 115, 22, 0.22);
+    }
+    #udyn-popular.active {
+      background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.32);
+    }
+    #udyn-profile {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: rgba(124, 58, 237, 0.2);
+    }
+    #udyn-profile.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.32);
     }
     .noti-dot-badge {
       background: var(--danger);
@@ -1630,32 +1667,28 @@
       max-width: 780px;
     }
     .detail-topbar {
-      position: sticky;
-      top: 74px;
-      z-index: 28;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 18px;
-      background: rgba(230, 240, 250, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-      border: var(--border-soft);
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
     .detail-top-info {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      text-align: right;
+      align-items: center;
+      text-align: center;
       min-width: 0;
-      flex: 1;
-      gap: 2px;
+      width: 100%;
+      gap: 4px;
     }
     .detail-top-info .detail-title {
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       font-weight: 800;
       line-height: 1.25;
       max-width: 100%;
@@ -1664,7 +1697,7 @@
       white-space: nowrap;
     }
     .detail-top-info .detail-price-row {
-      justify-content: flex-end;
+      justify-content: center;
       gap: 6px;
     }
     .detail-card {
@@ -1774,10 +1807,13 @@
       padding: 5px;
     }
     .device-switch-btn {
+      height: 36px;
+      box-sizing: border-box;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 7px 16px;
+      padding: 0 15px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
@@ -1825,49 +1861,155 @@
       line-height: 1.55;
       white-space: pre-wrap;
     }
-    /* Detail Bottom Floating Bar (Single Buy Button) & Editor Bottom Floating Bar */
-    #detail-dynamic-bar {
-      padding: 7px 9px;
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-    #detail-dynamic-bar .dyn-btn-buy {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-width: 170px;
-      padding: 10px 26px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #2563eb, #8b5cf6);
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
-    }
+    /* Unified Modern Bottom Floating Dock (Detail Page, Full Screen Preview & Edit Page) */
+    #detail-dynamic-bar,
     .editor-bottom-bar {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 80;
-      background: rgba(230, 240, 250, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22), var(--neu-out);
-      border: var(--border-soft);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 999px;
-      padding: 7px 10px;
+      padding: 6px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      max-width: calc(100vw - 24px);
+      gap: 6px;
+      flex-wrap: nowrap;
+      max-width: calc(100vw - 20px);
     }
-    .editor-bottom-bar button {
+    #detail-dynamic-bar { z-index: 72; }
+    .editor-bottom-bar { z-index: 80; }
+    .dock-btn-back {
+      height: 42px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 16px;
       border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.83rem;
+      font-weight: 800;
+      line-height: 1;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: none;
       white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.14s ease;
+    }
+    .dock-btn-back:hover { background: #cbd5e1; }
+    .dock-btn-back:active { transform: scale(0.96); }
+    #detail-dynamic-bar .dyn-btn-buy {
+      height: 42px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 152px;
+      padding: 0 24px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34);
+      white-space: nowrap;
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+    #detail-dynamic-bar .dyn-btn-buy:active { transform: scale(0.96); }
+    .editor-bottom-bar .dock-btn-draft {
+      height: 42px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      box-shadow: none;
+      white-space: nowrap;
+      transition: transform 0.14s ease;
+    }
+    .editor-bottom-bar .dock-btn-draft:active { transform: scale(0.96); }
+    .editor-bottom-bar .dock-btn-gen {
+      height: 42px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.34);
+      white-space: nowrap;
+      transition: transform 0.14s ease;
+    }
+    .editor-bottom-bar .dock-btn-gen:active { transform: scale(0.96); }
+    .detail-buy-popover {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 265px;
+      max-width: calc(100vw - 24px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 22px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: buyPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes buyPopIn {
+      from { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .detail-buy-popover button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 15px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .detail-buy-opt-admin {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+    .detail-buy-opt-edit {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
     }
     .hidden { display: none !important; }
   </style>
@@ -2204,10 +2346,6 @@
     <section id="template-detail-section" class="hidden">
       <div id="detail-page-wrap" class="detail-page-wrap">
         <div class="detail-topbar">
-          <button type="button" id="btn-detail-back" class="btn-neu" style="flex-shrink:0;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
-            <span id="detail-back-label">နောက်သို့</span>
-          </button>
           <div class="detail-top-info">
             <h2 id="detail-title" class="detail-title"></h2>
             <div class="detail-price-row">
@@ -2335,11 +2473,6 @@
 
   <!-- Bottom Floating Dynamic Bar (Template, Popular, My Profile - Visible for ALL) -->
   <div id="user-dynamic-bar" class="floating-dynamic-bar">
-    <div id="template-filter-popover" class="template-filter-popover hidden">
-      <button type="button" class="cat-pill active" data-editfilter="all">All <span class="cat-count" id="ef-count-all">(0)</span></button>
-      <button type="button" class="cat-pill" data-editfilter="order_only">Order Only <span class="cat-count" id="ef-count-order">(0)</span></button>
-      <button type="button" class="cat-pill" data-editfilter="editable">Editable <span class="cat-count" id="ef-count-edit">(0)</span></button>
-    </div>
     <button type="button" id="udyn-template" class="dyn-btn active">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Template</span>
@@ -2355,8 +2488,22 @@
     </button>
   </div>
 
-  <!-- Detail Page Bottom Floating Bar (Single Buy Button) -->
+  <!-- Detail Page Bottom Floating Bar (Single Buy Button + 2-Option Popover) -->
   <div id="detail-dynamic-bar" class="floating-dynamic-bar hidden">
+    <div id="detail-buy-popover" class="detail-buy-popover hidden">
+      <button type="button" id="detail-opt-admin-order" class="detail-buy-opt-admin">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span id="detail-opt-admin-label">Admin ဆီကတိုက်ရိုက်ဝယ်မယ်</span>
+      </button>
+      <button type="button" id="detail-opt-self-edit" class="detail-buy-opt-edit">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span id="detail-opt-edit-label">ကိုယ်တိုင်ပြင်ပြီး Link ဝယ်မယ်</span>
+      </button>
+    </div>
+    <button type="button" id="btn-detail-back" class="dock-btn-back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span id="detail-back-label">Back</span>
+    </button>
     <button type="button" id="detail-bar-buy" class="dyn-btn dyn-btn-buy">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
       <span id="detail-bar-buy-label">ဝယ်မယ်</span>
@@ -2403,16 +2550,14 @@
   <!-- True Full-Page Live HTML Editor (100% Full Screen, No Overlay) -->
   <div id="upload-editor-modal">
     <div class="preview-box">
-      <div class="fullpage-float-left">
-        <button type="button" id="btn-close-upload-editor" class="btn-neu">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      <strong id="upload-editor-title" class="hidden">Edit HTML</strong>
+      <div class="editor-bottom-bar">
+        <button type="button" id="btn-close-upload-editor" class="dock-btn-back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           <span id="editor-back-label">Back</span>
         </button>
-        <strong id="upload-editor-title" class="hidden">Edit HTML</strong>
-      </div>
-      <div class="editor-bottom-bar">
-        <button type="button" id="btn-save-draft" class="btn-neu hidden">Save Draft</button>
-        <button type="button" id="btn-apply-edited-html" class="btn-primary">Generate Link</button>
+        <button type="button" id="btn-save-draft" class="dock-btn-draft hidden">Save Draft</button>
+        <button type="button" id="btn-apply-edited-html" class="dock-btn-gen">Generate Link</button>
       </div>
       <div id="card-editor-meta-bar" class="editor-meta-bar hidden">
         <input type="text" id="card-link-title" placeholder="Card Title (e.g. Alex & Mia)" />
@@ -2535,14 +2680,14 @@
   <!-- True Full-Screen Live Preview (100% Edge-to-Edge, No Overlay) -->
   <div id="preview-modal">
     <div class="preview-box">
-      <div class="fullpage-float-left">
+      <div class="fullpage-float-left hidden">
         <button type="button" id="close-preview" class="btn-neu">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
           <span>Back</span>
         </button>
         <strong id="preview-title" class="hidden">Live Preview</strong>
       </div>
-      <div class="fullpage-float-right">
+      <div class="fullpage-float-right hidden">
         <button type="button" id="preview-order-btn" class="btn-primary">Order</button>
         <button type="button" id="preview-edit-link-btn" class="btn-neu">Edit</button>
       </div>
@@ -3237,7 +3382,7 @@
       setProfileBtnText("pf-btn-logout", t("logOut"));
 
       setTxt("#btn-save-draft", t("saveDraft"));
-      setTxt("#btn-close-upload-editor", t("close"));
+      setTxt("#editor-back-label", "Back");
       setTxt("#link-result-modal .modal-head h3", t("linkReady"));
       setTxt("#link-result-modal .modal-box > p", t("linkReadySub"));
       setTxt("#btn-modal-copy-link", t("copyLink"));
@@ -3258,7 +3403,7 @@
       setTxt("#confirm-ok", t("deleteBtn"));
       setTxt("#preview-edit-link-btn", currentLang === "mm" ? "ပြင်ပြီး လင့်ခ်ထုတ်ရန်" : "Edit & Get Link");
       setTxt("#preview-order-btn", currentLang === "mm" ? "အခုမှာယူရန်" : "Order Now");
-      setTxt("#close-preview", t("close"));
+      // Back button stays unified in bottom dock
 
       if (isActualOwner) {
         const toggleLabel = document.getElementById("toggle-owner-mode-label");
@@ -3852,21 +3997,14 @@
     }
     applyLanguage(currentLang, true);
 
-    udynTemplateBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (userViewMode === "template") {
-        tplFilterPopover.classList.toggle("hidden");
-      } else {
-        setUserViewMode("template");
-        tplFilterPopover.classList.remove("hidden");
-      }
+    udynTemplateBtn.addEventListener("click", () => {
+      activeEditFilter = "all";
+      setUserViewMode("template");
     });
     udynPopularBtn.addEventListener("click", () => {
-      tplFilterPopover.classList.add("hidden");
       setUserViewMode("popular");
     });
     udynProfileBtn.addEventListener("click", () => {
-      tplFilterPopover.classList.add("hidden");
       setUserViewMode("profile");
     });
 
@@ -7625,7 +7763,7 @@
       }
 
       const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
-      document.getElementById("detail-back-label").textContent = currentLang === "mm" ? "နောက်သို့" : "Back";
+      document.getElementById("detail-back-label").textContent = "Back";
       document.getElementById("detail-title").textContent = tpl.title || "Untitled";
       document.getElementById("detail-price-main").textContent = pricing.finalPrice || "";
       const oldEl = document.getElementById("detail-price-old");
@@ -7677,6 +7815,7 @@
       activeDetailTemplate = null;
       clearDetailPreviewFrame();
       templateDetailSection.classList.add("hidden");
+      closeDetailBuyPopover();
       if (detailDynamicBarEl) detailDynamicBarEl.classList.add("hidden");
       if (userDynamicBarEl) userDynamicBarEl.classList.remove("hidden");
       if (userViewMode !== "profile") {
@@ -7710,13 +7849,61 @@
       }
     });
 
-    document.getElementById("btn-detail-back").addEventListener("click", () => closeTemplateDetail(true));
-    document.getElementById("detail-bar-buy").addEventListener("click", () => {
-      if (!activeDetailTemplate) return;
-      if (activeDetailTemplate.allowEdit === false) {
+    document.getElementById("btn-detail-back").addEventListener("click", () => {
+      closeDetailBuyPopover();
+      if (previewModal && previewModal.classList.contains("open")) {
+        previewModal.classList.remove("open");
+        clearPreviewFrame();
+        return;
+      }
+      closeTemplateDetail(true);
+    });
+    const detailBuyPopover = document.getElementById("detail-buy-popover");
+    const detailOptAdminOrder = document.getElementById("detail-opt-admin-order");
+    const detailOptSelfEdit = document.getElementById("detail-opt-self-edit");
+
+    function closeDetailBuyPopover() {
+      if (detailBuyPopover) detailBuyPopover.classList.add("hidden");
+    }
+
+    document.getElementById("detail-bar-buy").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeDetailTemplate || !detailBuyPopover) return;
+      if (detailOptSelfEdit) {
+        detailOptSelfEdit.classList.toggle("hidden", activeDetailTemplate.allowEdit === false);
+      }
+      const adminLbl = document.getElementById("detail-opt-admin-label");
+      const editLbl = document.getElementById("detail-opt-edit-label");
+      if (adminLbl) adminLbl.textContent = currentLang === "mm" ? "Admin ဆီကတိုက်ရိုက်ဝယ်မယ်" : "Buy Directly from Admin";
+      if (editLbl) editLbl.textContent = currentLang === "mm" ? "ကိုယ်တိုင်ပြင်ပြီး Link ဝယ်မယ်" : "Self-Edit & Buy Link";
+      detailBuyPopover.classList.toggle("hidden");
+    });
+
+    if (detailOptAdminOrder) {
+      detailOptAdminOrder.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDetailBuyPopover();
+        if (!activeDetailTemplate) return;
+        previewModal.classList.remove("open");
+        clearPreviewFrame();
         initiateOrder(activeDetailTemplate);
-      } else {
+      });
+    }
+
+    if (detailOptSelfEdit) {
+      detailOptSelfEdit.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDetailBuyPopover();
+        if (!activeDetailTemplate) return;
+        previewModal.classList.remove("open");
+        clearPreviewFrame();
         openUploadEditor(activeDetailTemplate.rawHtmlContent, "card", activeDetailTemplate);
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (detailBuyPopover && !detailBuyPopover.classList.contains("hidden") && !e.target.closest("#detail-dynamic-bar")) {
+        closeDetailBuyPopover();
       }
     });
 
