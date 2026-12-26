@@ -1670,13 +1670,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 16px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 2px 6px 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      border: none;
     }
     .detail-top-info {
       display: flex;
@@ -1685,12 +1683,13 @@
       text-align: center;
       min-width: 0;
       width: 100%;
-      gap: 4px;
+      gap: 7px;
     }
     .detail-top-info .detail-title {
-      font-size: 1.05rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      line-height: 1.25;
+      line-height: 1.3;
+      color: var(--text-main);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1698,8 +1697,187 @@
     }
     .detail-top-info .detail-price-row {
       justify-content: center;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
     }
+    .detail-top-info .detail-price-main {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    /* Popular Top-N Admin Control Bar */
+    .popular-top-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(255, 247, 237, 0.9);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.08);
+    }
+    .popular-top-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #c2410c;
+      margin-right: 4px;
+    }
+    .pop-top-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: #fff;
+      color: #9a3412;
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      box-shadow: none;
+    }
+    .pop-top-pill.active {
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
+    }
+    .pop-top-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+    }
+    .pop-top-custom-wrap input {
+      width: 62px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      text-align: center;
+    }
+    /* Payment Modal Big Price Highlight Banner */
+    .payment-price-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 55%, #f5f3ff 100%);
+      border: 1.5px solid rgba(37, 99, 235, 0.26);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+    }
+    .payment-price-caption {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .payment-price-value {
+      font-size: 1.72rem;
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .payment-price-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    /* Modern Redesigned Admin Order Modal */
+    #order-modal .modal-box {
+      max-width: 440px;
+      border-radius: 26px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+    }
+    .order-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .order-tg-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #29b6f6, #0288d1);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(2, 136, 209, 0.28);
+      flex-shrink: 0;
+    }
+    .order-summary-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+      border: 1.5px solid rgba(14, 165, 233, 0.25);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .order-summary-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .order-summary-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .order-summary-meta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .order-summary-price {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-tg-send {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #29b6f6, #0288d1);
+      color: #fff;
+      border: none;
+      box-shadow: 0 8px 18px rgba(2, 136, 209, 0.3);
+    }
+    .btn-tg-send:hover { filter: brightness(1.05); }
     .detail-card {
       background: transparent;
       box-shadow: none;
@@ -2330,6 +2508,18 @@
           </div>
         </div>
         <div id="category-bar" class="category-bar"></div>
+        <div id="popular-top-control" class="popular-top-bar hidden">
+          <span class="popular-top-label">🔥 Popular Top:</span>
+          <button type="button" class="pop-top-pill" data-top="3">Top 3</button>
+          <button type="button" class="pop-top-pill" data-top="5">Top 5</button>
+          <button type="button" class="pop-top-pill" data-top="6">Top 6</button>
+          <button type="button" class="pop-top-pill" data-top="10">Top 10</button>
+          <button type="button" class="pop-top-pill active" data-top="0">All</button>
+          <div class="pop-top-custom-wrap">
+            <input type="number" id="pop-top-custom-input" min="1" max="100" placeholder="Top N" />
+            <button type="button" id="btn-save-pop-top" class="pop-top-pill active">Set</button>
+          </div>
+        </div>
       </div>
 
       <div id="template-list" class="grid">
@@ -2602,7 +2792,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <p id="payment-amount-label" style="font-size:0.9rem; font-weight:800; color:var(--accent); margin-bottom:12px;"></p>
+      <div id="payment-amount-label" class="payment-price-banner"></div>
 
       <div id="pay-methods-list" class="pay-methods-list"></div>
 
@@ -2739,24 +2929,37 @@
     </div>
   </div>
 
-  <!-- Order Confirmation Modal -->
+  <!-- Modern Order Confirmation Modal -->
   <div id="order-modal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="modal-head">
-        <h3>Order via Telegram</h3>
+      <div class="modal-head" style="margin-bottom:14px;">
+        <div class="order-head-left">
+          <div class="order-tg-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </div>
+          <div>
+            <h3 style="margin:0; font-size:1.05rem;">Order via Telegram</h3>
+            <p id="order-modal-sub" style="margin:2px 0 0; font-size:0.74rem; color:var(--text-muted); font-weight:600;">Admin ဆီသို့ တိုက်ရိုက်မှာယူမယ်</p>
+          </div>
+        </div>
         <button type="button" id="close-order-x" class="btn-neu btn-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <p id="order-tpl-name" style="color:var(--accent); font-weight:700; margin-bottom:14px; font-size:0.9rem;"></p>
+
+      <div id="order-tpl-name" class="order-summary-card"></div>
+
       <form id="order-form">
         <div class="field">
           <label for="order-note">Names / Date / Custom Notes</label>
-          <textarea id="order-note" rows="3" placeholder="Enter names, date, or custom details (optional — ready message is pre-filled)..."></textarea>
+          <textarea id="order-note" rows="3" style="border-radius:14px;" placeholder="Enter names, date, or custom details (optional — ready message is pre-filled)..."></textarea>
         </div>
         <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
-          <button type="button" id="close-order" class="btn-neu">Cancel</button>
-          <button type="submit" class="btn-primary">Message Owner on Telegram</button>
+          <button type="button" id="close-order" class="btn-neu" style="border-radius:14px;">Cancel</button>
+          <button type="submit" class="btn-tg-send">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="order-submit-label">Message Owner on Telegram</span>
+          </button>
         </div>
       </form>
     </div>
@@ -3104,6 +3307,7 @@
     let currentSiteName = "EPOSTCARDMM";
     const DEFAULT_PRIVACY_POLICY = "1. Account & Gmail: We collect your Gmail address and display name only to manage your templates, drafts, link requests, and card replies.\n2. Payment Receipts: Uploaded payment screenshots are used strictly to verify your link request and are visible only to the Owner.\n3. User Content: You are responsible for the text, images, and audio you upload or share via generated links.";
     let currentPrivacyPolicy = DEFAULT_PRIVACY_POLICY;
+    let popularTopLimit = 0;
     let currentPrivacyVersion = 0;
     let ownerSocialLinks = { telegram: "", channel: "", bot: "", tiktok: "" };
     let activePopupNoti = null;
@@ -4701,9 +4905,14 @@
       if (submitPayBtn) {
         submitPayBtn.textContent = mode === "pre_edit" ? t("continueToEdit") : t("submitApproval");
       }
-      document.getElementById("payment-amount-label").textContent = pricing.discountPct > 0
-        ? `Amount to Pay: ${pricing.finalPrice} (${pricing.discountPct}% OFF from ${pricing.oldPrice})`
-        : `Amount to Pay: ${pricing.finalPrice || "Contact Owner"}`;
+      const payLabelEl = document.getElementById("payment-amount-label");
+      const captionTxt = currentLang === "mm" ? "ပေးချေရမည့်ပမာဏ" : "Amount to Pay";
+      const priceText = pricing.finalPrice || (currentLang === "mm" ? "ပိုင်ရှင်နှင့် ဆက်သွယ်ပါ" : "Contact Owner");
+      payLabelEl.innerHTML = `
+        <div class="payment-price-caption">${escapeHtml(captionTxt)}</div>
+        <div class="payment-price-value">${escapeHtml(priceText)}</div>
+        ${pricing.discountPct > 0 ? `<div class="payment-price-sub"><span style="text-decoration:line-through;">${escapeHtml(pricing.oldPrice)}</span><span class="preview-discount-pill">${pricing.discountPct}% OFF</span></div>` : ""}
+      `;
 
       const listEl = document.getElementById("pay-methods-list");
       const methods = [
@@ -5983,6 +6192,9 @@
           applyBrandingToUI(d.siteName, d.siteLogo);
           applyLinkDomain(d.linkDomain || ALLOWED_LINK_DOMAINS[0]);
           currentPrivacyPolicy = d.privacyPolicy || DEFAULT_PRIVACY_POLICY;
+          popularTopLimit = Number(d.popularTopLimit) > 0 ? Math.floor(Number(d.popularTopLimit)) : 0;
+          if (typeof syncPopularTopUI === "function") syncPopularTopUI();
+          if (userViewMode === "popular" && allTemplates.length > 0) renderTemplateGrid();
           currentPrivacyVersion = d.privacyUpdatedAt && d.privacyUpdatedAt.toMillis ? d.privacyUpdatedAt.toMillis() : 0;
           ownerSocialLinks = {
             telegram: d.ownerTelegram || "",
@@ -7520,6 +7732,11 @@
         return matchCat && matchEdit && matchSearch;
       });
 
+      const popTopBarEl = document.getElementById("popular-top-control");
+      if (popTopBarEl) {
+        popTopBarEl.classList.toggle("hidden", !(userViewMode === "popular" && isOwnerUser));
+      }
+
       if (userViewMode === "popular") {
         filtered = [...filtered].sort((a, b) => {
           const ca = templateStatsMap[a.id] || 0;
@@ -7527,6 +7744,9 @@
           if (cb !== ca) return cb - ca;
           return a.sortOrder - b.sortOrder;
         });
+        if (popularTopLimit > 0) {
+          filtered = filtered.slice(0, popularTopLimit);
+        }
       }
 
       const orderMap = new Map();
@@ -7561,6 +7781,53 @@
         emptyMsgEl.classList.toggle("hidden", filtered.length > 0);
       }
       if (activeDetailTemplate) syncDetailSocialUI(activeDetailTemplate);
+    }
+
+    function syncPopularTopUI() {
+      const bar = document.getElementById("popular-top-control");
+      if (!bar) return;
+      bar.querySelectorAll(".pop-top-pill[data-top]").forEach((btn) => {
+        const val = Number(btn.dataset.top) || 0;
+        btn.classList.toggle("active", val === popularTopLimit);
+      });
+      const customInp = document.getElementById("pop-top-custom-input");
+      if (customInp) customInp.value = popularTopLimit > 0 ? String(popularTopLimit) : "";
+    }
+
+    async function savePopularTopLimit(limitVal) {
+      const cleanVal = Number(limitVal) > 0 ? Math.min(100, Math.floor(Number(limitVal))) : 0;
+      popularTopLimit = cleanVal;
+      syncPopularTopUI();
+      renderTemplateGrid();
+      if (!isOwnerUser) return;
+      try {
+        await setDoc(doc(db, "settings", "branding"), {
+          popularTopLimit: cleanVal,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast(
+          cleanVal > 0
+            ? (currentLang === "mm" ? `Popular မှာ Top ${cleanVal} ခုပြအောင် သိမ်းပြီးပါပြီ!` : `Popular set to Top ${cleanVal}!`)
+            : (currentLang === "mm" ? "Popular မှာ အားလုံးပြအောင် သိမ်းပြီးပါပြီ!" : "Popular set to show All!"),
+          "success"
+        );
+      } catch (err) {
+        showToast("Save Error: " + err.message, "error");
+      }
+    }
+
+    document.querySelectorAll("#popular-top-control .pop-top-pill[data-top]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        savePopularTopLimit(Number(btn.dataset.top) || 0);
+      });
+    });
+    const btnSavePopTop = document.getElementById("btn-save-pop-top");
+    if (btnSavePopTop) {
+      btnSavePopTop.addEventListener("click", () => {
+        const inp = document.getElementById("pop-top-custom-input");
+        const val = inp ? Number(inp.value) : 0;
+        savePopularTopLimit(val > 0 ? val : 0);
+      });
     }
 
     // Edit Existing Template Metadata Modal
@@ -8006,9 +8273,20 @@
 
     function openOrderModal(tpl) {
       selectedTemplate = tpl;
-      const fullPrice = formatPriceKs(tpl.price) || (currentLang === "mm" ? "ပိုင်ရှင်နှင့် ဆက်သွယ်ပါ" : "Contact Owner");
+      const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
+      const fullPrice = pricing.finalPrice || formatPriceKs(tpl.price) || (currentLang === "mm" ? "ပိုင်ရှင်နှင့် ဆက်သွယ်ပါ" : "Contact Owner");
       const typeLabel = tpl.allowEdit === false ? t("orderOnly") : t("editable");
-      document.getElementById("order-tpl-name").textContent = `${tpl.title} (${tpl.category} • ${typeLabel}) — ${fullPrice}`;
+      const subEl = document.getElementById("order-modal-sub");
+      if (subEl) subEl.textContent = currentLang === "mm" ? "Admin ဆီသို့ တိုက်ရိုက်မှာယူမယ်" : "Direct order to Admin via Telegram";
+      const submitLbl = document.getElementById("order-submit-label");
+      if (submitLbl) submitLbl.textContent = t("msgOwnerTg");
+      document.getElementById("order-tpl-name").innerHTML = `
+        <div class="order-summary-left">
+          <div class="order-summary-title">${escapeHtml(tpl.title)}</div>
+          <div class="order-summary-meta">${escapeHtml(tpl.category)} • ${escapeHtml(typeLabel)}</div>
+        </div>
+        <span class="order-summary-price">${escapeHtml(fullPrice)}</span>
+      `;
       const noteEl = document.getElementById("order-note");
       if (currentLang === "mm") {
         noteEl.value = tpl.allowEdit === false
