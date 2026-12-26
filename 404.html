@@ -9,10 +9,9 @@
   <meta property="og:title" content="EPOSTCARDMM — Digital E-Card" />
   <meta property="og:description" content="သင့်အတွက် အထူးပြင်ဆင်ထားသော E-Card လေးကို ဖွင့်ကြည့်လိုက်ပါ။" />
   <meta property="og:url" content="https://epostcardmm.com/" />
-  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -148,7 +147,7 @@
     <div class="wave-brand" aria-label="EPOSTCARDMM">
       <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
     </div>
-    <p class="muted" id="loading-msg" style="font-weight:600;">Loading Please Wait...</p>
+    <p class="muted" style="font-weight:600;">Loading Please Wait...</p>
   </div>
 
   <div id="error-screen" class="state-screen" style="display:none;">
@@ -176,22 +175,37 @@
 
   <iframe id="card-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-popups allow-modals allow-popups-to-escape-sandbox"></iframe>
 
-  <script>
-    const DB_SOURCES = [
-      {
-        name: "primary",
-        projectId: "epostcards-f6ee2",
-        apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE"
-      },
-      {
-        name: "legacy",
-        projectId: "epostcard-order",
-        apiKey: "AIzaSyABLyugUYZYqMD_oKzIfOb96I_1XCAxcac"
-      }
-    ];
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, getDocs, collection, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const primaryFirebaseConfig = {
+      apiKey: "AIzaSyDiy3nHnCs75cxvyvS9Edf-CyWWC7nYxgE",
+      authDomain: "epostcards-f6ee2.firebaseapp.com",
+      projectId: "epostcards-f6ee2",
+      storageBucket: "epostcards-f6ee2.firebasestorage.app",
+      messagingSenderId: "433574571676",
+      appId: "1:433574571676:web:3cf6d13d774e3110ee4759"
+    };
+
+    const legacyFirebaseConfig = {
+      apiKey: "AIzaSyABLyugUYZYqMD_oKzIfOb96I_1XCAxcac",
+      authDomain: "epostcard-order.firebaseapp.com",
+      projectId: "epostcard-order",
+      storageBucket: "epostcard-order.firebasestorage.app",
+      messagingSenderId: "1022837822401",
+      appId: "1:1022837822401:web:6a7f40cf77cc9e3fc7d540",
+      measurementId: "G-RBZKELP0ZZ"
+    };
+
+    const primaryApp = initializeApp(primaryFirebaseConfig);
+    const primaryDb = getFirestore(primaryApp);
+
+    const legacyApp = initializeApp(legacyFirebaseConfig, "legacy");
+    const legacyDb = getFirestore(legacyApp);
 
     const loadingScreen = document.getElementById("loading-screen");
-    const loadingMsg = document.getElementById("loading-msg");
     const errorScreen = document.getElementById("error-screen");
     const errorMsg = document.getElementById("error-msg");
     const cardFrame = document.getElementById("card-frame");
@@ -217,7 +231,7 @@
           errorMsg.textContent = "TikTok အတွင်းဘရောက်ဇာမှာ ဖွင့်လို့မရပါ။ ဘရောက်ဇာပြင်ပမှာ ဖွင့်ကြည့်ပါ။";
           showTikTokContinue();
         }
-      }, 6500);
+      }, 6000);
     }
 
     if (btnContinue) {
@@ -239,154 +253,6 @@
       });
     }
 
-    // Lightweight IndexedDB Cache for offline / instant re-open
-    function idbGetCard(key) {
-      return new Promise((resolve) => {
-        try {
-          const req = indexedDB.open("epostcard_view_cache_v1", 1);
-          req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains("cards")) req.result.createObjectStore("cards");
-          };
-          req.onsuccess = () => {
-            const tx = req.result.transaction("cards", "readonly");
-            const g = tx.objectStore("cards").get(key);
-            g.onsuccess = () => resolve(g.result || null);
-            g.onerror = () => resolve(null);
-          };
-          req.onerror = () => resolve(null);
-        } catch { resolve(null); }
-      });
-    }
-
-    function idbSetCard(key, val) {
-      try {
-        const req = indexedDB.open("epostcard_view_cache_v1", 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains("cards")) req.result.createObjectStore("cards");
-        };
-        req.onsuccess = () => {
-          const tx = req.result.transaction("cards", "readwrite");
-          tx.objectStore("cards").put(val, key);
-        };
-      } catch {}
-    }
-
-    function fromFsValue(v) {
-      if (!v || typeof v !== "object") return undefined;
-      if ("stringValue" in v) return v.stringValue;
-      if ("booleanValue" in v) return Boolean(v.booleanValue);
-      if ("integerValue" in v) return Number(v.integerValue);
-      if ("doubleValue" in v) return Number(v.doubleValue);
-      if ("timestampValue" in v) return v.timestampValue;
-      if ("nullValue" in v) return null;
-      if ("arrayValue" in v) return (v.arrayValue.values || []).map(fromFsValue);
-      if ("mapValue" in v) return fromFsFields(v.mapValue.fields || {});
-      return undefined;
-    }
-
-    function fromFsFields(fields) {
-      const out = {};
-      if (!fields) return out;
-      for (const k of Object.keys(fields)) {
-        out[k] = fromFsValue(fields[k]);
-      }
-      return out;
-    }
-
-    async function fetchWithRetry(url, options = {}, retries = 3, timeoutMs = 14000) {
-      let lastErr = null;
-      for (let attempt = 1; attempt <= retries; attempt++) {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-        try {
-          const res = await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
-          if (timer) clearTimeout(timer);
-          if (res.status === 404 || res.status === 403 || res.status === 400) {
-            return res;
-          }
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
-          return res;
-        } catch (err) {
-          if (timer) clearTimeout(timer);
-          lastErr = err;
-          if (attempt < retries) {
-            if (loadingMsg) {
-              loadingMsg.textContent = `အင်တာနက်လိုင်း နှေးနေပါသည်... ပြန်ကြိုးစားနေပါသည် (${attempt}/${retries})`;
-            }
-            await new Promise((r) => setTimeout(r, attempt * 900));
-          }
-        }
-      }
-      throw lastErr || new Error("Network error");
-    }
-
-    async function fetchDocRest(cfg, colPath, docId) {
-      const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/${colPath}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.apiKey)}`;
-      const res = await fetchWithRetry(url, { method: "GET" }, 3, 14000);
-      if (res.status === 404 || res.status === 403) return null;
-      const json = await res.json();
-      if (!json || !json.fields) return null;
-      return fromFsFields(json.fields);
-    }
-
-    async function fetchHtmlChunksRest(cfg, colName, docId) {
-      const base = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
-      const queryUrl = `${base}/${encodeURIComponent(colName)}/${encodeURIComponent(docId)}:runQuery?key=${encodeURIComponent(cfg.apiKey)}`;
-
-      let parts = [];
-      try {
-        const qRes = await fetchWithRetry(queryUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            structuredQuery: {
-              from: [{ collectionId: "chunks" }],
-              where: {
-                fieldFilter: {
-                  field: { fieldPath: "part" },
-                  op: "EQUAL",
-                  value: { stringValue: "html" }
-                }
-              }
-            }
-          })
-        }, 3, 18000);
-        if (qRes.ok) {
-          const rows = await qRes.json();
-          if (Array.isArray(rows)) {
-            rows.forEach((row) => {
-              if (row && row.document && row.document.fields) {
-                parts.push(fromFsFields(row.document.fields));
-              }
-            });
-          }
-        }
-      } catch (err) {
-        console.warn("Filtered chunk REST query fallback:", err);
-      }
-
-      // Fallback for legacy chunked cards without a 'part' field
-      if (parts.length === 0) {
-        let nextPageToken = "";
-        do {
-          const listUrl = `${base}/${encodeURIComponent(colName)}/${encodeURIComponent(docId)}/chunks?pageSize=200${nextPageToken ? "&pageToken=" + encodeURIComponent(nextPageToken) : ""}&key=${encodeURIComponent(cfg.apiKey)}`;
-          const lRes = await fetchWithRetry(listUrl, { method: "GET" }, 3, 18000);
-          if (!lRes.ok) break;
-          const lJson = await lRes.json();
-          (lJson.documents || []).forEach((d) => {
-            const cd = fromFsFields(d.fields || {});
-            if (!cd.part || cd.part === "html") parts.push(cd);
-          });
-          nextPageToken = lJson.nextPageToken || "";
-        } while (nextPageToken);
-      }
-
-      parts.sort((a, b) => (Number(a.index) || 0) - (Number(b.index) || 0));
-      return parts.map((p) => p.data || "").join("");
-    }
-
     function extractSlugFromPath() {
       const params = new URLSearchParams(window.location.search);
       const querySlug = params.get("id") || params.get("slug");
@@ -406,33 +272,60 @@
     }
 
     async function findCardInDatabases(slug) {
-      // Try primary first; only fall back to legacy if primary returns 404/null
-      let lastErr = null;
-      for (const cfg of DB_SOURCES) {
+      const sources = [primaryDb, legacyDb];
+      for (const dbInstance of sources) {
         try {
-          const data = await fetchDocRest(cfg, "templates", slug);
-          if (data) return { cfg, data };
+          const snap = await getDoc(doc(dbInstance, "templates", slug));
+          if (snap.exists()) {
+            return { dbInstance, data: snap.data() };
+          }
         } catch (err) {
-          lastErr = err;
-          console.warn("Firestore REST lookup skipped for", cfg.name, err);
+          console.warn("Firestore lookup skipped for a database:", err);
         }
       }
-      if (lastErr) throw lastErr;
       return null;
     }
 
     let loadedCardMeta = null;
-    let activeDbCfg = DB_SOURCES[0];
-    let cardMounted = false;
+    let activeDb = primaryDb;
 
     const btnRetryLoad = document.getElementById("btn-retry-load");
     if (btnRetryLoad) {
       btnRetryLoad.addEventListener("click", () => {
         errorScreen.style.display = "none";
         loadingScreen.style.display = "flex";
-        if (loadingMsg) loadingMsg.textContent = "Loading Please Wait...";
-        loadCard(true);
+        loadCard();
       });
+    }
+
+    async function fetchHtmlChunks(dbInstance, slug, expectedCount = 0) {
+      const chunksRef = collection(dbInstance, "templates", slug, "chunks");
+      const tryOnce = async () => {
+        let parts = [];
+        try {
+          const qSnap = await getDocs(query(chunksRef, where("part", "==", "html")));
+          qSnap.forEach((c) => parts.push(c.data()));
+        } catch (qErr) {
+          console.warn("Filtered chunk query fallback:", qErr);
+        }
+        // Fallback for legacy chunked cards that don't have a 'part' field
+        if (parts.length === 0) {
+          const allSnap = await getDocs(chunksRef);
+          allSnap.forEach((c) => {
+            const cd = c.data();
+            if (!cd.part || cd.part === "html") parts.push(cd);
+          });
+        }
+        parts.sort((a, b) => (a.index || 0) - (b.index || 0));
+        return parts;
+      };
+
+      let parts = await tryOnce();
+      if (parts.length === 0 || (expectedCount > 0 && parts.length < expectedCount)) {
+        await new Promise((r) => setTimeout(r, 900));
+        parts = await tryOnce();
+      }
+      return parts.map((p) => p.data || "").join("");
     }
 
     function writeDirectlyToFrame(fullHtml) {
@@ -455,10 +348,10 @@
     function mountCardHtml(fullHtml) {
       let revealed = false;
       let triedDirectWrite = false;
-      cardMounted = true;
 
       const revealFrame = () => {
         if (revealed) return;
+        // Verify the iframe actually rendered content; if srcdoc rendered blank (e.g. huge HTML on mobile WebView), retry with document.write
         try {
           const docObj = cardFrame.contentDocument;
           const bodyHtml = docObj && docObj.body ? docObj.body.innerHTML.trim() : "";
@@ -473,12 +366,12 @@
 
         revealed = true;
         loadingScreen.style.display = "none";
-        errorScreen.style.display = "none";
         cardFrame.style.display = "block";
         if (tiktokTimer) clearTimeout(tiktokTimer);
       };
 
       cardFrame.addEventListener("load", revealFrame, { once: true });
+      // Safety fallback in case load fires late on slow external fonts/assets
       setTimeout(revealFrame, 2200);
 
       try {
@@ -492,7 +385,7 @@
       }
     }
 
-    async function loadCard(skipCache = false) {
+    async function loadCard() {
       const slug = extractSlugFromPath();
       if (!slug) {
         loadingScreen.style.display = "none";
@@ -501,94 +394,46 @@
         return;
       }
 
-      // 1. Instant local cache display (works even offline or on 2G!)
-      let cached = null;
-      if (!skipCache) {
-        cached = await idbGetCard(slug);
-        if (cached && cached.html && cached.html.trim().length >= 20) {
-          activeDbCfg = DB_SOURCES.find((d) => d.projectId === cached.projectId) || DB_SOURCES[0];
-          loadedCardMeta = {
-            slug,
-            title: cached.title || "EPOSTCARDMM",
-            ownerEmail: (cached.ownerEmail || "kyikhantkyaw167298@gmail.com").toLowerCase()
-          };
-          document.title = loadedCardMeta.title;
-          mountCardHtml(cached.html);
-        }
-      }
-
-      // 2. Fetch live metadata from Firestore REST API (no 400KB SDK needed!)
       try {
         const result = await findCardInDatabases(slug);
         if (!result) {
-          if (!cardMounted) {
-            loadingScreen.style.display = "none";
-            errorScreen.style.display = "flex";
-            showTikTokContinue();
-          }
+          loadingScreen.style.display = "none";
+          errorScreen.style.display = "flex";
+          showTikTokContinue();
           return;
         }
 
-        activeDbCfg = result.cfg;
+        activeDb = result.dbInstance;
         const data = result.data;
-        const versionStamp = String(data.updatedAt || data.approvedAt || data.createdAt || "");
         loadedCardMeta = {
           slug,
           title: data.title || "EPOSTCARDMM",
           ownerEmail: (data.ownerEmail || "kyikhantkyaw167298@gmail.com").toLowerCase()
         };
+
         document.title = loadedCardMeta.title;
-
-        // Skip re-downloading chunks if cached version is already up to date
-        if (cardMounted && cached && cached.versionStamp && cached.versionStamp === versionStamp) {
-          return;
-        }
-
         let fullHtml = data.htmlContent || "";
         if (data.isChunked || !fullHtml.trim()) {
-          const chunkCol = data.chunksFrom || "templates";
-          const chunkDocId = data.chunksDocId || slug;
-          let chunkedHtml = await fetchHtmlChunksRest(activeDbCfg, chunkCol, chunkDocId);
-          // Fallback to templates/{slug}/chunks if chunksFrom returned empty
-          if (!chunkedHtml.trim() && chunkCol !== "templates") {
-            chunkedHtml = await fetchHtmlChunksRest(activeDbCfg, "templates", slug);
-          }
+          const chunkedHtml = await fetchHtmlChunks(activeDb, slug, Number(data.chunkCount) || 0);
           if (chunkedHtml.trim()) {
             fullHtml = chunkedHtml;
           }
         }
 
         if (!fullHtml || fullHtml.trim().length < 20) {
-          if (!cardMounted) {
-            loadingScreen.style.display = "none";
-            errorMsg.textContent = "ကတ်ဒေတာ ဆွဲယူမရပါ (သို့မဟုတ်) အင်တာနက်လိုင်း နှေးနေပါသည်။ Retry ကိုနှိပ်ပြီး ပြန်စမ်းကြည့်ပါ။";
-            errorScreen.style.display = "flex";
-            showTikTokContinue();
-          }
+          loadingScreen.style.display = "none";
+          errorMsg.textContent = "ကတ်ဒေတာ ဆွဲယူမရပါ (သို့မဟုတ်) အင်တာနက်လိုင်း နှေးနေပါသည်။ Retry ကိုနှိပ်ပြီး ပြန်စမ်းကြည့်ပါ။";
+          errorScreen.style.display = "flex";
+          showTikTokContinue();
           return;
         }
 
-        idbSetCard(slug, {
-          title: loadedCardMeta.title,
-          ownerEmail: loadedCardMeta.ownerEmail,
-          projectId: activeDbCfg.projectId,
-          versionStamp,
-          html: fullHtml,
-          savedAt: Date.now()
-        });
-
-        if (!cardMounted || !cached || cached.versionStamp !== versionStamp) {
-          mountCardHtml(fullHtml);
-        }
+        mountCardHtml(fullHtml);
       } catch (err) {
-        if (!cardMounted) {
-          loadingScreen.style.display = "none";
-          errorMsg.textContent = !navigator.onLine
-            ? "အင်တာနက်လိုင်း ပြတ်နေပါသည်။ လိုင်းပြန်ချိတ်ပြီး Retry ကိုနှိပ်ပါ။"
-            : "အင်တာနက်လိုင်း နှေးနေပါသည်။ Retry ကိုနှိပ်ပြီး ပြန်စမ်းကြည့်ပါ။";
-          errorScreen.style.display = "flex";
-          showTikTokContinue();
-        }
+        loadingScreen.style.display = "none";
+        errorMsg.textContent = "Error: " + err.message;
+        errorScreen.style.display = "flex";
+        showTikTokContinue();
       }
     }
 
@@ -617,21 +462,14 @@
           ? `${msg.answer}\n(Clicks: ${clicksText})`
           : String(msg.answer || "Answered");
 
-        const url = `https://firestore.googleapis.com/v1/projects/${activeDbCfg.projectId}/databases/(default)/documents/crush_answers?key=${encodeURIComponent(activeDbCfg.apiKey)}`;
-        await fetchWithRetry(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fields: {
-              ownerEmail: { stringValue: loadedCardMeta.ownerEmail },
-              cardSlug: { stringValue: loadedCardMeta.slug },
-              cardTitle: { stringValue: String(msg.cardTitle || loadedCardMeta.title) },
-              answer: { stringValue: fullAnswer },
-              senderName: { stringValue: String(msg.senderName || "") },
-              createdAt: { timestampValue: new Date().toISOString() }
-            }
-          })
-        }, 3, 12000);
+        await addDoc(collection(activeDb, "crush_answers"), {
+          ownerEmail: loadedCardMeta.ownerEmail,
+          cardSlug: loadedCardMeta.slug,
+          cardTitle: msg.cardTitle || loadedCardMeta.title,
+          answer: fullAnswer,
+          senderName: msg.senderName || "",
+          createdAt: serverTimestamp()
+        });
       } catch (err) {
         console.error("Failed to save crush answer:", err);
         if (isMulti && stepKey) submittedStepKeys.delete(stepKey);
@@ -639,7 +477,7 @@
       }
     });
 
-    loadCard(false);
+    loadCard();
   </script>
 </body>
 </html>
