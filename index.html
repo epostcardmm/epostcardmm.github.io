@@ -589,23 +589,20 @@
     /* Neumorphic Template Card */
     .card {
       min-width: 0;
-      background: var(--surface);
-      box-shadow: var(--neu-out);
-      border: var(--border-soft);
-      border-radius: var(--radius);
-      padding: 10px;
+      background: transparent;
+      box-shadow: none;
+      border: none;
+      border-radius: 18px;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.25s ease;
     }
-    .card.card-editable {
-      border: 1.5px solid rgba(234, 179, 8, 0.45);
-      background: linear-gradient(180deg, rgba(254, 249, 195, 0.34) 0%, var(--surface) 42%);
+    .card.card-editable .card-preview-wrap {
+      border: 1.5px solid rgba(234, 179, 8, 0.5);
     }
-    .card.card-order-only {
-      border: 1.5px solid rgba(59, 130, 246, 0.32);
-      background: linear-gradient(180deg, rgba(219, 234, 254, 0.4) 0%, var(--surface) 42%);
+    .card.card-order-only .card-preview-wrap {
+      border: 1.5px solid rgba(59, 130, 246, 0.35);
     }
     .btn-visual-edit,
     .btn-edit-my,
@@ -626,7 +623,7 @@
     }
     @media (max-width: 640px) {
       .card {
-        padding: 8px;
+        padding: 0;
         border-radius: 16px;
       }
     }
@@ -634,20 +631,98 @@
     .card-preview-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 4;
-      max-height: 250px;
-      border-radius: 14px;
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      border-radius: 18px;
       overflow: hidden;
-      background: var(--bg);
-      box-shadow: var(--neu-in);
+      background: linear-gradient(155deg, #e0f2fe 0%, #eff6ff 55%, #dbeafe 100%);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.11);
       border: 1px solid rgba(255, 255, 255, 0.85);
       cursor: pointer;
     }
     @media (max-width: 640px) {
       .card-preview-wrap {
-        max-height: 185px;
-        border-radius: 12px;
+        max-height: 315px;
+        border-radius: 16px;
       }
+    }
+    .card-bottom-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      padding: 28px 10px 10px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.56) 62%, rgba(15, 23, 42, 0) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #fff;
+    }
+    .card-overlay-price-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .card-overlay-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0;
+    }
+    .card-overlay-social {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+    .card-overlay-social .btn-social {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: none;
+    }
+    .card-overlay-social .btn-social.liked {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(252, 165, 165, 0.6);
+      color: #fff;
+    }
+    .card-owner-bar-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .card-owner-bar-overlay button {
+      padding: 5px 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .card-owner-bar-overlay .btn-danger {
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+    }
+    @media (max-width: 640px) {
+      .card-bottom-overlay { padding: 22px 8px 8px; gap: 4px; }
+      .card-overlay-title { font-size: 0.82rem; }
+      .card-overlay-social .btn-social { padding: 4px 6px; font-size: 0.7rem; }
     }
     .card-preview-loader, .modal-preview-loader {
       position: absolute;
@@ -3899,7 +3974,7 @@
           return;
         }
         try {
-          uploadedThumbDataUrl = await compressImageFile(file, 480, 0.76);
+          uploadedThumbDataUrl = await compressImageFile(file, 600, 0.78);
           if (tplThumbPreview) {
             tplThumbPreview.src = uploadedThumbDataUrl;
             tplThumbPreview.classList.remove("hidden");
@@ -3918,7 +3993,7 @@
         const file = e.target.files[0];
         if (!file) return;
         try {
-          editThumbDataUrl = await compressImageFile(file, 480, 0.76);
+          editThumbDataUrl = await compressImageFile(file, 600, 0.78);
           editThumbCleared = false;
           if (editThumbPreview) {
             editThumbPreview.src = editThumbDataUrl;
@@ -7149,57 +7224,46 @@
         <div class="card-preview-wrap" title="Click to open template">
           ${coverImgSrc
             ? `<img class="card-thumb-img" src="${escapeAttr(coverImgSrc)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" />`
-            : `<div class="card-thumb-placeholder">
+            : `<div class="card-thumb-placeholder" style="padding-bottom:84px;">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
-                <div class="card-thumb-placeholder-title">${escapeHtml(tpl.title)}</div>
                 <span class="card-thumb-placeholder-sub">${escapeHtml(currentLang === "mm" ? "ဖွင့်ကြည့်ရန် နှိပ်ပါ" : "Tap to Open")}</span>
               </div>`}
           <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
           ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
-          <div class="preview-overlay">
-            <span class="preview-pill">${escapeHtml(currentLang === "mm" ? "ဖွင့်ကြည့်ရန်" : "Open")}</span>
-          </div>
-          <div class="preview-price-bar">
-            <span class="preview-price-pill">
-              ${pricing.oldPrice ? `<span class="preview-price-old">${escapeHtml(pricing.oldPrice)}</span>` : ""}
-              <span>${escapeHtml(pricing.finalPrice)}</span>
-            </span>
-            ${pricing.discountPct > 0 ? `<span class="preview-discount-pill">${pricing.discountPct}% OFF</span>` : ""}
-          </div>
-        </div>
-        <div class="card-body">
-          <div>
-            <h4>${escapeHtml(tpl.title)}</h4>
-            <div class="desc-wrap" style="margin-top:4px;">
-              <p class="desc">${escapeHtml(descText)}</p>
+          <div class="card-bottom-overlay">
+            <div class="card-overlay-price-row">
+              <span class="preview-price-pill">
+                ${pricing.oldPrice ? `<span class="preview-price-old">${escapeHtml(pricing.oldPrice)}</span>` : ""}
+                <span>${escapeHtml(pricing.finalPrice)}</span>
+              </span>
+              ${pricing.discountPct > 0 ? `<span class="preview-discount-pill">${pricing.discountPct}% OFF</span>` : ""}
             </div>
-          </div>
-          <div class="social-row">
-            <button type="button" class="btn-social btn-like ${isLiked ? "liked" : ""}">
-              <span class="like-icon">${isLiked ? "❤️" : "🤍"}</span> <span class="like-count">${fb.likes.length}</span>
-            </button>
-            <button type="button" class="btn-social btn-comment">
-              <span>💬</span> <span class="cmt-count">${fb.commentCount}</span>
-            </button>
-          </div>
-          ${isOwnerUser ? `
-            <div class="card-actions">
-              <div class="card-owner-actions">
+            <h4 class="card-overlay-title">${escapeHtml(tpl.title)}</h4>
+            <div class="card-overlay-social">
+              <button type="button" class="btn-social btn-like ${isLiked ? "liked" : ""}">
+                <span class="like-icon">${isLiked ? "❤️" : "🤍"}</span> <span class="like-count">${fb.likes.length}</span>
+              </button>
+              <button type="button" class="btn-social btn-comment">
+                <span>💬</span> <span class="cmt-count">${fb.commentCount}</span>
+              </button>
+            </div>
+            ${isOwnerUser ? `
+              <div class="card-owner-bar-overlay">
                 <button type="button" class="btn-neu btn-icon btn-move-up" title="Move Up" ${globalIndex <= 0 ? "disabled" : ""}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
                 </button>
                 <button type="button" class="btn-neu btn-icon btn-move-down" title="Move Down" ${globalIndex >= allTemplates.length - 1 ? "disabled" : ""}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <button type="button" class="btn-neu btn-icon btn-edit" title="Edit Template Info">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 </button>
                 <button type="button" class="btn-danger btn-icon btn-delete" title="Delete Template">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
               </div>
-            </div>
-          ` : ""}
+            ` : ""}
+          </div>
         </div>
       `;
 
