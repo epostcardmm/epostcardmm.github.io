@@ -1415,6 +1415,31 @@
       to { opacity: 1; transform: translateX(0); }
     }
 
+    .net-status-banner {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 98;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      max-width: calc(100vw - 24px);
+    }
+    .net-status-banner button {
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      border-radius: 999px;
+      background: #0ea5e9;
+      color: #fff;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1537,6 +1562,9 @@
             </button>
             <button type="button" class="approve-filter-btn" data-status="rejected">
               Rejected <span id="count-rejected">(0)</span>
+            </button>
+            <button type="button" id="btn-refresh-approvals" class="btn-neu btn-icon" title="Refresh Requests" style="margin-left:auto;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
             </button>
           </div>
           <div id="approvals-list" class="answers-list">
@@ -2296,6 +2324,12 @@
     </div>
   </div>
 
+  <!-- Offline / Slow Network Banner -->
+  <div id="net-status-banner" class="net-status-banner hidden">
+    <span id="net-status-text">အင်တာနက်လိုင်း ပြတ်နေပါသည် — Cache ဖြင့် ပြသထားပါသည်</span>
+    <button type="button" id="btn-net-retry">Retry</button>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
@@ -2324,8 +2358,65 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    } catch {
+      db = getFirestore(app);
+    }
     const provider = new GoogleAuthProvider();
+
+    function isNonRetryableError(err) {
+      const code = (err && err.code) ? String(err.code) : "";
+      return code === "permission-denied" || code === "invalid-argument" || code === "not-found" || code === "unauthenticated";
+    }
+
+    async function retryAsync(fn, retries = 3, baseDelayMs = 700) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          return await fn();
+        } catch (err) {
+          lastErr = err;
+          if (isNonRetryableError(err) || attempt >= retries) throw err;
+          await new Promise((r) => setTimeout(r, baseDelayMs * attempt));
+        }
+      }
+      throw lastErr;
+    }
+
+    const netStatusBanner = document.getElementById("net-status-banner");
+    const netStatusText = document.getElementById("net-status-text");
+    const btnNetRetry = document.getElementById("btn-net-retry");
+
+    function updateNetworkBanner(customMsg = "") {
+      if (!netStatusBanner) return;
+      if (!navigator.onLine) {
+        netStatusText.textContent = "အင်တာနက်လိုင်း ပြတ်နေပါသည် — Cache ဖြင့် ပြသထားပါသည်";
+        netStatusBanner.classList.remove("hidden");
+      } else if (customMsg) {
+        netStatusText.textContent = customMsg;
+        netStatusBanner.classList.remove("hidden");
+      } else {
+        netStatusBanner.classList.add("hidden");
+      }
+    }
+
+    window.addEventListener("offline", () => updateNetworkBanner());
+    window.addEventListener("online", () => {
+      updateNetworkBanner("");
+      showToast("အင်တာနက်လိုင်း ပြန်ချိတ်မိပါပြီ", "success");
+      loadTemplates(false);
+      if (isOwnerUser) loadAllLinkRequests();
+    });
+    if (btnNetRetry) {
+      btnNetRetry.addEventListener("click", () => {
+        updateNetworkBanner("");
+        loadTemplates(false);
+        if (isOwnerUser) loadAllLinkRequests();
+      });
+    }
+    updateNetworkBanner();
 
     let currentUser = null;
     let isActualOwner = false;
@@ -2846,9 +2937,11 @@
           rawHtmlContent: rawSame ? "" : rawStr,
           rawSameAsHtml: rawSame,
           isChunked: false,
-          chunkCount: 0
+          chunkCount: 0,
+          chunksFrom: "",
+          chunksDocId: ""
         };
-        await setDoc(doc(db, colName, docId), payload, writeOpts);
+        await retryAsync(() => setDoc(doc(db, colName, docId), payload, writeOpts), 3, 800);
       } else {
         const htmlChunks = splitIntoChunks(htmlStr);
         const rawChunks = needRawChunk ? splitIntoChunks(rawStr) : [];
@@ -2857,25 +2950,25 @@
         htmlChunks.forEach((chunkData, idx) => {
           const cid = `html_${idx}`;
           keepChunkIds.add(cid);
-          writeTasks.push(() => setDoc(doc(db, colName, docId, "chunks", cid), {
+          writeTasks.push(() => retryAsync(() => setDoc(doc(db, colName, docId, "chunks", cid), {
             part: "html",
             index: idx,
             data: chunkData
-          }));
+          }), 3, 700));
         });
 
         rawChunks.forEach((chunkData, idx) => {
           const cid = `raw_${idx}`;
           keepChunkIds.add(cid);
-          writeTasks.push(() => setDoc(doc(db, colName, docId, "chunks", cid), {
+          writeTasks.push(() => retryAsync(() => setDoc(doc(db, colName, docId, "chunks", cid), {
             part: "raw",
             index: idx,
             data: chunkData
-          }));
+          }), 3, 700));
         });
 
         // Write all chunks in small batches FIRST so the link is never published half-written
-        await writeInBatches(writeTasks, 4);
+        await writeInBatches(writeTasks, 3);
 
         const payload = {
           ...baseData,
@@ -2884,9 +2977,11 @@
           rawSameAsHtml: rawSame,
           isChunked: true,
           chunkCount: htmlChunks.length,
-          rawChunkCount: rawChunks.length
+          rawChunkCount: rawChunks.length,
+          chunksFrom: "",
+          chunksDocId: ""
         };
-        await setDoc(doc(db, colName, docId), payload, writeOpts);
+        await retryAsync(() => setDoc(doc(db, colName, docId), payload, writeOpts), 3, 800);
       }
 
       // Remove any stale chunk documents from earlier saves so old edits never concatenate back
@@ -2904,7 +2999,7 @@
       }
     }
 
-    async function resolveDocHtml(colName, docId, data) {
+    async function resolveDocHtml(colName, docId, data, partFilter = "both") {
       if (!data.isChunked) {
         const htmlContent = data.htmlContent || "";
         const rawHtmlContent = data.rawSameAsHtml
@@ -2912,7 +3007,21 @@
           : (data.rawHtmlContent || htmlContent);
         return { htmlContent, rawHtmlContent };
       }
-      const chunkSnap = await getDocs(collection(db, colName, docId, "chunks"));
+      const actualCol = data.chunksFrom || colName;
+      const actualId = data.chunksDocId || docId;
+      const chunksRef = collection(db, actualCol, actualId, "chunks");
+
+      const fetchSnap = async () => {
+        if (partFilter === "html") {
+          try {
+            const qSnap = await getDocs(query(chunksRef, where("part", "==", "html")));
+            if (!qSnap.empty) return qSnap;
+          } catch {}
+        }
+        return getDocs(chunksRef);
+      };
+
+      const chunkSnap = await retryAsync(fetchSnap, 3, 700);
       const htmlParts = [];
       const rawParts = [];
       chunkSnap.forEach((c) => {
@@ -2923,12 +3032,66 @@
       htmlParts.sort((a, b) => (a.index || 0) - (b.index || 0));
       rawParts.sort((a, b) => (a.index || 0) - (b.index || 0));
       const htmlContent = htmlParts.map((p) => p.data || "").join("");
-      const rawHtmlContent = data.rawSameAsHtml
-        ? htmlContent
-        : (rawParts.length > 0
-            ? rawParts.map((p) => p.data || "").join("")
-            : (data.rawHtmlContent || htmlContent));
+      const rawHtmlContent = partFilter === "html"
+        ? (data.rawHtmlContent || "")
+        : (data.rawSameAsHtml
+            ? htmlContent
+            : (rawParts.length > 0
+                ? rawParts.map((p) => p.data || "").join("")
+                : (data.rawHtmlContent || htmlContent)));
       return { htmlContent, rawHtmlContent };
+    }
+
+    const templateLoadInFlight = new Map();
+
+    async function ensureTemplateHtmlLoaded(tpl, needRaw = false) {
+      if (!tpl) return "";
+      if (needRaw && tpl.rawLoaded && tpl.rawHtmlContent) return tpl.rawHtmlContent;
+      if (!needRaw && tpl.htmlLoaded && tpl.htmlContent) return tpl.htmlContent;
+
+      const cacheKey = `tpl_${needRaw ? "raw" : "html"}_${tpl.id}_${tpl.updatedMs || tpl.createdMs || 0}`;
+      const flightKey = `${tpl.id}_${needRaw ? "raw" : "html"}`;
+      if (templateLoadInFlight.has(flightKey)) {
+        return templateLoadInFlight.get(flightKey);
+      }
+
+      const task = (async () => {
+        const cachedStr = await idbGetCache(cacheKey);
+        if (cachedStr && typeof cachedStr === "string" && cachedStr.trim().length > 20) {
+          if (needRaw) {
+            tpl.rawHtmlContent = cachedStr;
+            tpl.rawLoaded = true;
+            if (!tpl.htmlContent) { tpl.htmlContent = cachedStr; tpl.htmlLoaded = true; }
+          } else {
+            tpl.htmlContent = cachedStr;
+            tpl.htmlLoaded = true;
+          }
+          return cachedStr;
+        }
+
+        const resolved = await resolveDocHtml("templates", tpl.id, tpl, needRaw ? "both" : "html");
+        if (resolved.htmlContent) {
+          tpl.htmlContent = resolved.htmlContent;
+          tpl.htmlLoaded = true;
+          idbSetCache(`tpl_html_${tpl.id}_${tpl.updatedMs || tpl.createdMs || 0}`, resolved.htmlContent);
+        }
+        if (needRaw) {
+          tpl.rawHtmlContent = resolved.rawHtmlContent || resolved.htmlContent || "";
+          tpl.rawLoaded = true;
+          if (tpl.rawHtmlContent) {
+            idbSetCache(cacheKey, tpl.rawHtmlContent);
+          }
+          return tpl.rawHtmlContent;
+        }
+        return tpl.htmlContent;
+      })();
+
+      templateLoadInFlight.set(flightKey, task);
+      try {
+        return await task;
+      } finally {
+        templateLoadInFlight.delete(flightKey);
+      }
     }
 
     function revertPublishLockInScriptText(code) {
@@ -3304,7 +3467,21 @@
       openUploadEditor(rawUploadedHtml, "upload");
     });
 
-    function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
+    async function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
+      if (mode === "card" && tpl && (!htmlStr || !tpl.rawLoaded)) {
+        if (!currentUser) {
+          pendingActionAfterLogin = { type: "edit", tpl };
+          handleLogin();
+          return;
+        }
+        showToast(currentLang === "mm" ? "Editor ဖွင့်နေပါသည်..." : "Loading editor...", "info");
+        try {
+          htmlStr = await ensureTemplateHtmlLoaded(tpl, true);
+        } catch (err) {
+          showToast("Load Error: " + err.message, "error");
+          return;
+        }
+      }
       if (!htmlStr) return;
       if (mode === "card" && !currentUser) {
         pendingActionAfterLogin = { type: "edit", tpl };
@@ -4404,8 +4581,15 @@
         if (userViewMode === "profile") setUserViewMode("template");
       }
 
+      const urlParamsNow = new URLSearchParams(window.location.search);
+      const hasImmediateTgAction = isOwnerUser && (urlParamsNow.has("approve") || urlParamsNow.has("reject"));
+      if (hasImmediateTgAction) {
+        await loadBranding(isOwnerUser);
+        await handleTelegramUrlAction();
+      }
+
       await Promise.all([
-        loadBranding(isOwnerUser),
+        hasImmediateTgAction ? Promise.resolve() : loadBranding(isOwnerUser),
         loadTelegramLink(isOwnerUser),
         loadPaymentSettings(isOwnerUser),
         templatesLoadedOnce ? Promise.resolve() : loadTemplates(),
@@ -4420,8 +4604,7 @@
       }
       if (isOwnerUser) {
         loadGeneratedLinksForOwner();
-        await loadRegisteredUsers();
-        await handleTelegramUrlAction();
+        loadRegisteredUsers();
       }
     });
 
@@ -5274,6 +5457,137 @@
       }
     }
 
+    function updateApprovalCountsAndList() {
+      const pendingCount = allLinkRequests.filter((r) => (r.status || "pending") === "pending").length;
+      const approvedCount = allLinkRequests.filter((r) => r.status === "approved").length;
+      const rejectedCount = allLinkRequests.filter((r) => r.status === "rejected").length;
+
+      document.getElementById("count-pending").textContent = `(${pendingCount})`;
+      document.getElementById("count-approved").textContent = `(${approvedCount})`;
+      document.getElementById("count-rejected").textContent = `(${rejectedCount})`;
+      dynPendingBadge.textContent = String(pendingCount);
+      dynPendingBadge.classList.toggle("hidden", pendingCount === 0);
+      renderApprovalsList();
+    }
+
+    async function approveLinkRequestFast(req) {
+      const reqId = req.id || req.slug;
+      const slug = req.slug || reqId;
+      const publicUrl = buildPublicUrl(slug);
+      const ownerEmail = (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase();
+      const prevStatus = req.status || "pending";
+
+      // Optimistic instant UI update
+      req.status = "approved";
+      req.publicUrl = publicUrl;
+      req.approvedMs = Date.now();
+      if (allLinkRequests.some((r) => r.id === reqId)) {
+        updateApprovalCountsAndList();
+      }
+
+      try {
+        const isChunked = !!req.isChunked;
+        const tplPayload = {
+          title: req.title || "EPOSTCARDMM",
+          category: req.category || "Other",
+          price: req.price || "",
+          desc: req.desc || "",
+          slug,
+          publicUrl,
+          ownerEmail,
+          sourceTemplateId: req.sourceTemplateId || "",
+          isPublishedLink: true,
+          isChunked,
+          chunkCount: Number(req.chunkCount) || 0,
+          rawChunkCount: Number(req.rawChunkCount) || 0,
+          htmlContent: isChunked ? "" : (req.htmlContent || ""),
+          rawHtmlContent: isChunked ? "" : (req.rawHtmlContent || ""),
+          rawSameAsHtml: !!req.rawSameAsHtml,
+          chunksFrom: isChunked ? "link_requests" : "",
+          chunksDocId: isChunked ? reqId : "",
+          approvedAt: serverTimestamp(),
+          createdAt: serverTimestamp()
+        };
+
+        // Zero-copy parallel write: ~1KB metadata only, no chunk re-download/re-upload!
+        await Promise.all([
+          retryAsync(() => setDoc(doc(db, "templates", slug), tplPayload), 3, 700),
+          retryAsync(() => updateDoc(doc(db, "link_requests", reqId), {
+            status: "approved",
+            publicUrl,
+            approvedAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }), 3, 700)
+        ]);
+
+        // Update generatedLinks in memory without re-downloading store templates
+        const existingIdx = generatedLinks.findIndex((g) => g.id === slug);
+        const linkItem = {
+          id: slug,
+          slug,
+          publicUrl,
+          ownerEmail,
+          title: req.title || "EPOSTCARDMM",
+          createdMs: Date.now(),
+          approvedMs: Date.now()
+        };
+        if (existingIdx >= 0) generatedLinks[existingIdx] = linkItem;
+        else generatedLinks.unshift(linkItem);
+        renderGeneratedLinksList();
+      } catch (err) {
+        req.status = prevStatus;
+        if (allLinkRequests.some((r) => r.id === reqId)) {
+          updateApprovalCountsAndList();
+        }
+        throw err;
+      }
+    }
+
+    async function rejectLinkRequestFast(req) {
+      const reqId = req.id || req.slug;
+      const slug = req.slug || reqId;
+      const prevStatus = req.status || "pending";
+
+      // Optimistic instant UI update
+      req.status = "rejected";
+      if (allLinkRequests.some((r) => r.id === reqId)) {
+        updateApprovalCountsAndList();
+      }
+
+      try {
+        const rejectTargetEmail = (req.requesterEmail || req.ownerEmail || "").trim().toLowerCase();
+        const tasks = [
+          retryAsync(() => updateDoc(doc(db, "link_requests", reqId), {
+            status: "rejected",
+            updatedAt: serverTimestamp()
+          }), 3, 700),
+          deleteDoc(doc(db, "templates", slug)).catch(() => {})
+        ];
+        if (rejectTargetEmail) {
+          tasks.push(
+            addDoc(collection(db, "notifications"), {
+              targetEmail: rejectTargetEmail,
+              title: "Link တောင်းဆိုမှု ပယ်ချခံရပါသည်",
+              message: `"${req.title || slug}" အတွက် တင်ထားသော ငွေလွှဲပြေစာကို အတည်မပြုနိုင်ပါသဖြင့် Reject လုပ်လိုက်ပါသည်။ ငွေလွှဲပြေစာမှန်ကန်ကြောင်း စစ်ဆေးပြီး ပြန်လည်တင်ပေးပါ (သို့မဟုတ်) Admin ကို ဆက်သွယ်ပေးပါ။`,
+              requireAccept: true,
+              readBy: [],
+              createdAt: serverTimestamp()
+            }).catch(() => {})
+          );
+        }
+        await Promise.all(tasks);
+
+        generatedLinks = generatedLinks.filter((g) => g.id !== slug);
+        renderGeneratedLinksList();
+      } catch (err) {
+        req.status = prevStatus;
+        if (allLinkRequests.some((r) => r.id === reqId)) {
+          updateApprovalCountsAndList();
+        }
+        throw err;
+      }
+    }
+
     async function handleTelegramUrlAction() {
       if (!isOwnerUser) return;
       const params = new URLSearchParams(window.location.search);
@@ -5283,61 +5597,24 @@
 
       const targetSlug = (approveSlug || rejectSlug).trim();
       window.history.replaceState(null, "", window.location.pathname);
+      showToast(approveSlug ? `Approving "${targetSlug}"...` : `Rejecting "${targetSlug}"...`, "info");
 
       try {
         const reqRef = doc(db, "link_requests", targetSlug);
-        const reqSnap = await getDoc(reqRef);
+        const reqSnap = await retryAsync(() => getDoc(reqRef), 3, 700);
         if (!reqSnap.exists()) {
           showToast(`Request "${targetSlug}" not found.`, "error");
           return;
         }
-        const req = reqSnap.data();
+        const req = { id: reqSnap.id, ...reqSnap.data() };
 
         if (approveSlug) {
-          const reqResolved = await resolveDocHtml("link_requests", targetSlug, req);
-          const reqHtml = reqResolved.htmlContent || "";
-          const reqRawHtml = reqResolved.rawHtmlContent || reqHtml;
-          const publicUrl = buildPublicUrl(targetSlug);
-          await saveDocWithChunks("templates", targetSlug, {
-            title: req.title || "EPOSTCARDMM",
-            category: req.category || "Other",
-            price: req.price || "",
-            desc: req.desc || "",
-            slug: targetSlug,
-            publicUrl,
-            ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
-            sourceTemplateId: req.sourceTemplateId || "",
-            isPublishedLink: true,
-            approvedAt: serverTimestamp(),
-            createdAt: serverTimestamp()
-          }, reqHtml, reqRawHtml);
-          await updateDoc(reqRef, {
-            status: "approved",
-            publicUrl,
-            approvedAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
+          await approveLinkRequestFast(req);
           showToast(`Approved "${req.title || targetSlug}"!`, "success");
         } else {
-          await updateDoc(reqRef, {
-            status: "rejected",
-            updatedAt: serverTimestamp()
-          });
-          await deleteDoc(doc(db, "templates", targetSlug)).catch(() => {});
-          const rejectTargetEmail = (req.requesterEmail || req.ownerEmail || "").trim().toLowerCase();
-          if (rejectTargetEmail) {
-            await addDoc(collection(db, "notifications"), {
-              targetEmail: rejectTargetEmail,
-              title: "Link တောင်းဆိုမှု ပယ်ချခံရပါသည်",
-              message: `"${req.title || targetSlug}" အတွက် တင်ထားသော ငွေလွှဲပြေစာကို အတည်မပြုနိုင်ပါသဖြင့် Reject လုပ်လိုက်ပါသည်။ ငွေလွှဲပြေစာမှန်ကန်ကြောင်း စစ်ဆေးပြီး ပြန်လည်တင်ပေးပါ (သို့မဟုတ်) Admin ကို ဆက်သွယ်ပေးပါ။`,
-              requireAccept: true,
-              readBy: [],
-              createdAt: serverTimestamp()
-            }).catch(() => {});
-          }
+          await rejectLinkRequestFast(req);
           showToast(`Rejected "${req.title || targetSlug}".`, "info");
         }
-        await Promise.all([loadAllLinkRequests(), loadTemplates()]);
       } catch (err) {
         showToast("Bot Action Error: " + err.message, "error");
       }
@@ -5531,39 +5808,43 @@
           return sa - sb;
         });
 
-        const resolvedItems = [];
-        const BATCH_SIZE = 2;
-        for (let i = 0; i < docItems.length; i += BATCH_SIZE) {
-          const batch = docItems.slice(i, i + BATCH_SIZE);
-          const batchResults = await Promise.all(batch.map(async ({ id, data }) => {
-            const slug = data.slug || id;
-            const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
-            const resolved = await resolveDocHtml("templates", id, data);
-            return {
-              id,
-              slug,
-              publicUrl: buildPublicUrl(slug),
-              ownerEmail: data.ownerEmail || OWNER_EMAIL,
-              title: data.title || "Untitled",
-              category: data.category || "Other",
-              price: data.price || "",
-              discount: Number(data.discount) || 0,
-              desc: data.desc || "",
-              allowEdit: data.allowEdit !== false,
-              htmlContent: resolved.htmlContent,
-              rawHtmlContent: resolved.rawHtmlContent,
-              isPublishedLink: false,
-              sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
-              createdMs
-            };
-          }));
-          resolvedItems.push(...batchResults);
-          if (allTemplates.length === 0 || i + BATCH_SIZE >= docItems.length) {
-            allTemplates = [...resolvedItems];
-            renderCategoryBar();
-            renderTemplateGrid();
-          }
-        }
+        const prevMap = new Map(allTemplates.map((t) => [t.id, t]));
+        const resolvedItems = docItems.map(({ id, data }) => {
+          const slug = data.slug || id;
+          const createdMs = data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0;
+          const updatedMs = data.updatedAt && data.updatedAt.toMillis ? data.updatedAt.toMillis() : createdMs;
+          const prev = prevMap.get(id);
+          const isChunked = !!data.isChunked;
+          const inlineHtml = !isChunked ? (data.htmlContent || "") : (prev && prev.updatedMs === updatedMs ? prev.htmlContent || "" : "");
+          const inlineRaw = !isChunked
+            ? (data.rawSameAsHtml ? inlineHtml : (data.rawHtmlContent || inlineHtml))
+            : (prev && prev.updatedMs === updatedMs ? prev.rawHtmlContent || "" : "");
+          return {
+            id,
+            slug,
+            publicUrl: buildPublicUrl(slug),
+            ownerEmail: data.ownerEmail || OWNER_EMAIL,
+            title: data.title || "Untitled",
+            category: data.category || "Other",
+            price: data.price || "",
+            discount: Number(data.discount) || 0,
+            desc: data.desc || "",
+            allowEdit: data.allowEdit !== false,
+            isChunked,
+            chunkCount: Number(data.chunkCount) || 0,
+            rawSameAsHtml: !!data.rawSameAsHtml,
+            chunksFrom: data.chunksFrom || "",
+            chunksDocId: data.chunksDocId || "",
+            htmlContent: inlineHtml,
+            rawHtmlContent: inlineRaw,
+            htmlLoaded: !isChunked || Boolean(inlineHtml),
+            rawLoaded: !isChunked || Boolean(inlineRaw),
+            isPublishedLink: false,
+            sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : -createdMs,
+            createdMs,
+            updatedMs
+          };
+        });
 
         resolvedItems.sort((a, b) => {
           if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
@@ -5571,10 +5852,12 @@
         });
         allTemplates = resolvedItems;
         templatesLoadedOnce = true;
+        updateNetworkBanner("");
         renderCategoryBar();
         renderTemplateGrid(true);
+        // Save lightweight metadata cache (excluding huge chunked HTML blobs to keep IDB instant)
         idbSetCache("store_templates_v1", {
-          templates: allTemplates,
+          templates: allTemplates.map((t) => t.isChunked ? { ...t, htmlContent: "", rawHtmlContent: "", htmlLoaded: false, rawLoaded: false } : t),
           stats: templateStatsMap,
           feedback: feedbackMap
         });
@@ -5583,10 +5866,14 @@
         if (allTemplates.length === 0) {
           templateListEl.innerHTML = `
             <div style="grid-column:1/-1; text-align:center; padding:24px;">
-              <p style="color:var(--danger); font-size:0.9rem; margin-bottom:12px;">Error: ${escapeHtml(err.message)}</p>
-              <button type="button" class="btn-primary" onclick="location.reload()">Retry</button>
+              <p style="color:var(--danger); font-size:0.9rem; margin-bottom:12px;">အင်တာနက်လိုင်း နှေးနေပါသည် (သို့မဟုတ်) ချိတ်ဆက်မရပါ။</p>
+              <button type="button" class="btn-primary" id="btn-retry-catalog">Retry</button>
             </div>
           `;
+          const rb = document.getElementById("btn-retry-catalog");
+          if (rb) rb.addEventListener("click", () => loadTemplates(false));
+        } else {
+          updateNetworkBanner("အင်တာနက်လိုင်း နှေးနေပါသည် — Cache ဖြင့် ပြသထားပါသည်");
         }
       }
     }
@@ -5834,20 +6121,20 @@
           return tb - ta;
         });
 
-        const pendingCount = allLinkRequests.filter((r) => (r.status || "pending") === "pending").length;
-        const approvedCount = allLinkRequests.filter((r) => r.status === "approved").length;
-        const rejectedCount = allLinkRequests.filter((r) => r.status === "rejected").length;
-
-        document.getElementById("count-pending").textContent = `(${pendingCount})`;
-        document.getElementById("count-approved").textContent = `(${approvedCount})`;
-        document.getElementById("count-rejected").textContent = `(${rejectedCount})`;
-        dynPendingBadge.textContent = String(pendingCount);
-        dynPendingBadge.classList.toggle("hidden", pendingCount === 0);
-
-        renderApprovalsList();
+        updateApprovalCountsAndList();
       } catch (err) {
         approvalsListEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
       }
+    }
+
+    const btnRefreshApprovals = document.getElementById("btn-refresh-approvals");
+    if (btnRefreshApprovals) {
+      btnRefreshApprovals.addEventListener("click", async () => {
+        btnRefreshApprovals.disabled = true;
+        await loadAllLinkRequests();
+        btnRefreshApprovals.disabled = false;
+        showToast("Refreshed!", "success");
+      });
     }
 
     const slipLightboxModal = document.getElementById("slip-lightbox-modal");
@@ -5876,7 +6163,7 @@
               <span class="answer-title">${escapeHtml(req.title || "Card Request")}</span>
               <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">User: ${escapeHtml(req.requesterEmail || req.ownerEmail || "")}</div>
               ${req.paidAmount ? `<div style="font-size:0.76rem; color:var(--success); font-weight:700; margin-top:2px;">Paid: ${escapeHtml(req.paidAmount)}</div>` : ""}
-              ${status === "approved" && req.approvedAt && req.approvedAt.toMillis ? `<div style="font-size:0.74rem; color:var(--success); font-weight:700; margin-top:2px;">✅ ${escapeHtml(t("approvedAtLabel"))}: ${escapeHtml(formatApprovedDateTime(req.approvedAt.toMillis()))}</div>` : ""}
+              ${status === "approved" && ((req.approvedAt && req.approvedAt.toMillis) || req.approvedMs) ? `<div style="font-size:0.74rem; color:var(--success); font-weight:700; margin-top:2px;">✅ ${escapeHtml(t("approvedAtLabel"))}: ${escapeHtml(formatApprovedDateTime((req.approvedAt && req.approvedAt.toMillis) ? req.approvedAt.toMillis() : req.approvedMs))}</div>` : ""}
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
               <span class="status-pill ${statusClass}">${statusLabel}</span>
@@ -5941,33 +6228,10 @@
           appBtn.addEventListener("click", async () => {
             appBtn.disabled = true;
             try {
-              const slug = req.slug || req.id;
-              const publicUrl = buildPublicUrl(slug);
-              const reqResolved = await resolveDocHtml("link_requests", req.id, req);
-              const reqHtml = reqResolved.htmlContent || "";
-              const reqRawHtml = reqResolved.rawHtmlContent || reqHtml;
-              await saveDocWithChunks("templates", slug, {
-                title: req.title || "EPOSTCARDMM",
-                category: req.category || "Other",
-                price: req.price || "",
-                desc: req.desc || "",
-                slug,
-                publicUrl,
-                ownerEmail: (req.ownerEmail || req.requesterEmail || OWNER_EMAIL).toLowerCase(),
-                sourceTemplateId: req.sourceTemplateId || "",
-                isPublishedLink: true,
-                approvedAt: serverTimestamp(),
-                createdAt: serverTimestamp()
-              }, reqHtml, reqRawHtml);
-              await updateDoc(doc(db, "link_requests", req.id), {
-                status: "approved",
-                publicUrl,
-                approvedAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
-              });
+              await approveLinkRequestFast(req);
               showToast("Approved! Link is now live.", "success");
-              await Promise.all([loadAllLinkRequests(), loadTemplates()]);
             } catch (err) {
+              appBtn.disabled = false;
               showToast("Approve Error: " + err.message, "error");
             }
           });
@@ -5978,26 +6242,10 @@
           rejBtn.addEventListener("click", async () => {
             rejBtn.disabled = true;
             try {
-              const slug = req.slug || req.id;
-              await updateDoc(doc(db, "link_requests", req.id), {
-                status: "rejected",
-                updatedAt: serverTimestamp()
-              });
-              await deleteDoc(doc(db, "templates", slug)).catch(() => {});
-              const rejectTargetEmail = (req.requesterEmail || req.ownerEmail || "").trim().toLowerCase();
-              if (rejectTargetEmail) {
-                await addDoc(collection(db, "notifications"), {
-                  targetEmail: rejectTargetEmail,
-                  title: "Link တောင်းဆိုမှု ပယ်ချခံရပါသည်",
-                  message: `"${req.title || slug}" အတွက် တင်ထားသော ငွေလွှဲပြေစာကို အတည်မပြုနိုင်ပါသဖြင့် Reject လုပ်လိုက်ပါသည်။ ငွေလွှဲပြေစာမှန်ကန်ကြောင်း စစ်ဆေးပြီး ပြန်လည်တင်ပေးပါ (သို့မဟုတ်) Admin ကို ဆက်သွယ်ပေးပါ။`,
-                  requireAccept: true,
-                  readBy: [],
-                  createdAt: serverTimestamp()
-                }).catch(() => {});
-              }
+              await rejectLinkRequestFast(req);
               showToast("Request rejected.", "info");
-              await Promise.all([loadAllLinkRequests(), loadTemplates()]);
             } catch (err) {
+              rejBtn.disabled = false;
               showToast("Reject Error: " + err.message, "error");
             }
           });
@@ -6006,12 +6254,21 @@
         el.querySelector(".btn-del-req").addEventListener("click", async () => {
           const ok = await askConfirm(`Delete request "${req.title || "Request"}"?`);
           if (!ok) return;
+          const slug = req.slug || req.id;
+          const prevList = [...allLinkRequests];
+          allLinkRequests = allLinkRequests.filter((r) => r.id !== req.id);
+          updateApprovalCountsAndList();
           try {
-            await deleteDoc(doc(db, "link_requests", req.id));
-            await deleteDoc(doc(db, "templates", req.slug || req.id)).catch(() => {});
+            await Promise.all([
+              deleteDoc(doc(db, "link_requests", req.id)),
+              deleteDoc(doc(db, "templates", slug)).catch(() => {})
+            ]);
+            generatedLinks = generatedLinks.filter((g) => g.id !== slug);
+            renderGeneratedLinksList();
             showToast("Deleted.", "success");
-            await Promise.all([loadAllLinkRequests(), loadTemplates()]);
           } catch (err) {
+            allLinkRequests = prevList;
+            updateApprovalCountsAndList();
             showToast("Delete Error: " + err.message, "error");
           }
         });
@@ -6419,7 +6676,7 @@
 
       const cardIframe = card.querySelector("iframe");
       const cardLoader = card.querySelector(".card-preview-loader");
-      const mountCardIframe = () => {
+      const mountCardIframe = async () => {
         if (cardIframe.dataset.mounted) return;
         cardIframe.dataset.mounted = "1";
         const hideLoader = () => {
@@ -6428,8 +6685,18 @@
             setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
           });
         };
+        let htmlToRender = tpl.htmlContent || "";
+        if (!htmlToRender && tpl.isChunked) {
+          try {
+            htmlToRender = await ensureTemplateHtmlLoaded(tpl, false);
+          } catch {
+            cardIframe.dataset.mounted = "";
+            return;
+          }
+        }
+        if (!htmlToRender) return;
         cardIframe.addEventListener("load", hideLoader, { once: true });
-        cardIframe.srcdoc = tpl.htmlContent;
+        cardIframe.srcdoc = htmlToRender;
       };
       if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver((entries, obs) => {
@@ -6667,16 +6934,29 @@
       }
     });
 
-    function openPreview(tpl) {
+    async function openPreview(tpl) {
       selectedTemplate = tpl;
       document.getElementById("preview-title").textContent = tpl.title;
       if (previewModalLoader) {
         previewModalLoader.classList.remove("hidden-loader");
       }
-      previewFrame.srcdoc = tpl.htmlContent;
+      previewFrame.srcdoc = "";
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
       previewOrderBtn.classList.remove("hidden");
       previewModal.classList.add("open");
+
+      let htmlToRender = tpl.htmlContent || "";
+      if (!htmlToRender) {
+        try {
+          htmlToRender = await ensureTemplateHtmlLoaded(tpl, false);
+        } catch (err) {
+          showToast("Preview Load Error: " + err.message, "error");
+          return;
+        }
+      }
+      if (selectedTemplate && selectedTemplate.id === tpl.id) {
+        previewFrame.srcdoc = htmlToRender;
+      }
     }
 
     previewEditLinkBtn.addEventListener("click", () => {
