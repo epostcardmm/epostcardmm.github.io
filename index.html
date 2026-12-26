@@ -1503,46 +1503,35 @@
     }
     .device-frame {
       position: relative;
+      width: fit-content;
+      max-width: 100%;
       background: linear-gradient(145deg, #232936, #11151d);
-      padding: 12px 10px;
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24), inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-radius 0.34s ease,
-                  padding 0.34s ease;
+      transition: border-radius 0.3s ease, padding 0.3s ease;
     }
     .device-frame.mode-phone {
-      width: 300px;
-      max-width: 100%;
-      height: 580px;
-      max-height: 68vh;
-      border-radius: 38px;
-      padding: 14px 10px 14px;
+      border-radius: 36px;
+      padding: 18px 10px 16px;
     }
     .device-frame.mode-tablet {
-      width: 100%;
-      max-width: 720px;
-      height: 510px;
-      max-height: 66vh;
-      border-radius: 24px;
+      border-radius: 22px;
       padding: 12px 18px;
     }
     .device-notch {
       position: absolute;
-      top: 19px;
+      top: 7px;
       left: 50%;
       transform: translateX(-50%);
-      width: 76px;
-      height: 16px;
+      width: 54px;
+      height: 5px;
       border-radius: 999px;
-      background: #0d1016;
+      background: #334155;
       z-index: 6;
       pointer-events: none;
-      box-shadow: 0 1px 2px rgba(255, 255, 255, 0.08);
       transition: all 0.28s ease;
     }
     .device-frame.mode-tablet .device-notch {
@@ -1552,43 +1541,43 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #334155;
+      background: #475569;
     }
     .device-home-bar {
       position: absolute;
-      bottom: 18px;
+      bottom: 6px;
       left: 50%;
       transform: translateX(-50%);
-      width: 88px;
+      width: 64px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.28);
+      background: rgba(255, 255, 255, 0.28);
       z-index: 6;
       pointer-events: none;
       transition: width 0.28s ease;
     }
     .device-frame.mode-tablet .device-home-bar {
-      width: 120px;
-      bottom: 15px;
+      width: 90px;
+      bottom: 4px;
     }
     .device-screen {
       position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 26px;
+      border-radius: 24px;
       overflow: hidden;
-      background: var(--bg);
-      transition: border-radius 0.34s ease;
+      background: #fff;
+      transition: border-radius 0.3s ease;
     }
     .device-frame.mode-tablet .device-screen {
-      border-radius: 14px;
+      border-radius: 12px;
     }
     .device-screen iframe {
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
       border: none;
       background: #fff;
       display: block;
+      transform-origin: top left;
     }
     .device-switcher {
       display: inline-flex;
@@ -1618,20 +1607,6 @@
       background: var(--accent-grad);
       color: #fff;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
-    }
-    @media (max-width: 640px) {
-      .device-frame.mode-phone {
-        width: 286px;
-        height: 540px;
-        max-height: 64vh;
-      }
-      .device-frame.mode-tablet {
-        width: 100%;
-        height: 300px;
-        max-height: 48vh;
-        border-radius: 20px;
-        padding: 10px 14px;
-      }
     }
     .detail-meta {
       display: flex;
@@ -7286,11 +7261,52 @@
     const detailDynamicBarEl = document.getElementById("detail-dynamic-bar");
     const detailPageWrapEl = document.getElementById("detail-page-wrap");
     const detailDeviceFrameEl = document.getElementById("detail-device-frame");
+    const detailDeviceScreenEl = detailDeviceFrameEl ? detailDeviceFrameEl.querySelector(".device-screen") : null;
     const btnDevicePhone = document.getElementById("btn-device-phone");
     const btnDeviceTablet = document.getElementById("btn-device-tablet");
+    let currentDetailDeviceMode = "phone";
+
+    function fitDetailDeviceIframe() {
+      if (!detailDeviceScreenEl || !detailPreviewFrame || templateDetailSection.classList.contains("hidden")) return;
+      const isTablet = currentDetailDeviceMode === "tablet";
+      // Virtual device viewport dimensions (real Phone 390x780 / real Tablet 960x640)
+      const vw = isTablet ? 960 : 390;
+      const vh = isTablet ? 640 : 780;
+      const bezelX = isTablet ? 36 : 20;
+      const bezelY = isTablet ? 24 : 34;
+
+      const stageEl = detailDeviceFrameEl ? detailDeviceFrameEl.parentElement : null;
+      const availW = Math.max(240, (stageEl && stageEl.clientWidth ? stageEl.clientWidth : window.innerWidth - 28) - bezelX);
+      const availH = Math.max(280, Math.floor(window.innerHeight * 0.65) - bezelY);
+
+      let scrW, scrH;
+      if (isTablet) {
+        scrW = Math.min(availW, 720);
+        scrH = Math.round(scrW * (vh / vw));
+        if (scrH > availH) {
+          scrH = availH;
+          scrW = Math.round(scrH * (vw / vh));
+        }
+      } else {
+        scrH = Math.min(availH, 580);
+        scrW = Math.round(scrH * (vw / vh));
+        if (scrW > availW) {
+          scrW = availW;
+          scrH = Math.round(scrW * (vh / vw));
+        }
+      }
+
+      const scale = scrW / vw;
+      detailDeviceScreenEl.style.width = `${scrW}px`;
+      detailDeviceScreenEl.style.height = `${scrH}px`;
+      detailPreviewFrame.style.width = `${vw}px`;
+      detailPreviewFrame.style.height = `${vh}px`;
+      detailPreviewFrame.style.transform = `scale(${scale})`;
+    }
 
     function setDetailDeviceMode(mode) {
-      const isTablet = mode === "tablet";
+      currentDetailDeviceMode = mode === "tablet" ? "tablet" : "phone";
+      const isTablet = currentDetailDeviceMode === "tablet";
       if (detailDeviceFrameEl) {
         detailDeviceFrameEl.classList.toggle("mode-tablet", isTablet);
         detailDeviceFrameEl.classList.toggle("mode-phone", !isTablet);
@@ -7300,10 +7316,17 @@
       }
       if (btnDevicePhone) btnDevicePhone.classList.toggle("active", !isTablet);
       if (btnDeviceTablet) btnDeviceTablet.classList.toggle("active", isTablet);
+      requestAnimationFrame(() => {
+        fitDetailDeviceIframe();
+        setTimeout(fitDetailDeviceIframe, 320);
+      });
     }
 
     if (btnDevicePhone) btnDevicePhone.addEventListener("click", () => setDetailDeviceMode("phone"));
     if (btnDeviceTablet) btnDeviceTablet.addEventListener("click", () => setDetailDeviceMode("tablet"));
+    window.addEventListener("resize", () => {
+      if (!templateDetailSection.classList.contains("hidden")) fitDetailDeviceIframe();
+    });
 
     async function openTemplateDetail(tpl, pushHistory = true) {
       if (!tpl) return;
