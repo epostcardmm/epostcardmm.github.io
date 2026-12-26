@@ -735,6 +735,53 @@
       pointer-events: none;
       background: #fff;
     }
+    .card-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #dbeafe;
+    }
+    .card-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 28px 12px 36px;
+      text-align: center;
+      background: linear-gradient(145deg, #e0f2fe 0%, #eff6ff 55%, #dbeafe 100%);
+      color: #0369a1;
+    }
+    .card-thumb-placeholder-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-thumb-placeholder-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #0284c7;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .thumb-upload-preview {
+      width: 72px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 6px;
+      border: 1px solid rgba(163, 189, 218, 0.55);
+      background: #fff;
+    }
     .preview-overlay {
       position: absolute;
       inset: 0;
@@ -1514,8 +1561,17 @@
                 <input type="number" id="tpl-discount" min="0" max="99" placeholder="e.g. 10 (optional)" />
               </div>
               <div class="field full-span">
-                <label for="tpl-file">HTML File (.html)</label>
-                <input type="file" id="tpl-file" accept=".html" required />
+                <label for="tpl-demo-url">Demo Link (Preview URL — Optional)</label>
+                <input type="url" id="tpl-demo-url" placeholder="https://epost.cards/demo-link/ (Preview နှိပ်ရင် ပွင့်မည့် Link)" />
+              </div>
+              <div class="field full-span">
+                <label for="tpl-thumb-file">Thumbnail Image (Cover Photo — Optional)</label>
+                <input type="file" id="tpl-thumb-file" accept="image/*" />
+                <img id="tpl-thumb-preview" class="thumb-upload-preview hidden" alt="Thumbnail Preview" />
+              </div>
+              <div class="field full-span">
+                <label for="tpl-file">HTML File (.html — Required for Editable templates)</label>
+                <input type="file" id="tpl-file" accept=".html" />
               </div>
               <div class="field full-span">
                 <label for="tpl-desc">Description</label>
@@ -2004,7 +2060,8 @@
     <div class="preview-box">
       <div class="preview-header">
         <strong id="preview-title">Live Preview</strong>
-        <div style="display:flex; gap:8px; flex-shrink:0;">
+        <div style="display:flex; gap:8px; flex-shrink:0; flex-wrap:wrap;">
+          <button type="button" id="preview-open-demo-btn" class="btn-neu hidden">Open Demo ↗</button>
           <button type="button" id="preview-edit-link-btn" class="btn-neu">Edit &amp; Get Link</button>
           <button type="button" id="preview-order-btn" class="btn-primary">Order Now</button>
           <button type="button" id="close-preview" class="btn-neu">Close</button>
@@ -2128,6 +2185,18 @@
         <div class="field">
           <label for="edit-tpl-desc">Description</label>
           <textarea id="edit-tpl-desc" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="edit-tpl-demo-url">Demo Link (Preview URL — Optional)</label>
+          <input type="url" id="edit-tpl-demo-url" placeholder="https://epost.cards/demo-link/" />
+        </div>
+        <div class="field">
+          <label for="edit-tpl-thumb-file">Thumbnail Image (Optional)</label>
+          <input type="file" id="edit-tpl-thumb-file" accept="image/*" />
+          <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+            <img id="edit-tpl-thumb-preview" class="thumb-upload-preview hidden" alt="Thumbnail Preview" style="margin-top:0;" />
+            <button type="button" id="btn-clear-edit-thumb" class="btn-neu hidden" style="padding:6px 10px; font-size:0.75rem;">Clear Photo</button>
+          </div>
         </div>
         <div class="field">
           <label for="edit-tpl-file">Replace HTML File (Optional)</label>
@@ -2469,6 +2538,9 @@
     // Upload & Inline Edit State
     let rawUploadedHtml = "";
     let editedUploadedHtml = "";
+    let uploadedThumbDataUrl = "";
+    let editThumbDataUrl = "";
+    let editThumbCleared = false;
     let editorModeContext = "upload";
     let editingSourceTemplate = null;
     let activeDraftId = null;
@@ -3466,6 +3538,58 @@
       btnOpenFileEditor.classList.remove("hidden");
       openUploadEditor(rawUploadedHtml, "upload");
     });
+
+    const tplThumbInput = document.getElementById("tpl-thumb-file");
+    const tplThumbPreview = document.getElementById("tpl-thumb-preview");
+    if (tplThumbInput) {
+      tplThumbInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+          uploadedThumbDataUrl = "";
+          if (tplThumbPreview) tplThumbPreview.classList.add("hidden");
+          return;
+        }
+        try {
+          uploadedThumbDataUrl = await compressImageFile(file, 480, 0.76);
+          if (tplThumbPreview) {
+            tplThumbPreview.src = uploadedThumbDataUrl;
+            tplThumbPreview.classList.remove("hidden");
+          }
+        } catch {
+          showToast("Thumbnail image ဖတ်မရပါ။", "error");
+        }
+      });
+    }
+
+    const editThumbInput = document.getElementById("edit-tpl-thumb-file");
+    const editThumbPreview = document.getElementById("edit-tpl-thumb-preview");
+    const btnClearEditThumb = document.getElementById("btn-clear-edit-thumb");
+    if (editThumbInput) {
+      editThumbInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          editThumbDataUrl = await compressImageFile(file, 480, 0.76);
+          editThumbCleared = false;
+          if (editThumbPreview) {
+            editThumbPreview.src = editThumbDataUrl;
+            editThumbPreview.classList.remove("hidden");
+          }
+          if (btnClearEditThumb) btnClearEditThumb.classList.remove("hidden");
+        } catch {
+          showToast("Thumbnail image ဖတ်မရပါ။", "error");
+        }
+      });
+    }
+    if (btnClearEditThumb) {
+      btnClearEditThumb.addEventListener("click", () => {
+        editThumbDataUrl = "";
+        editThumbCleared = true;
+        if (editThumbInput) editThumbInput.value = "";
+        if (editThumbPreview) editThumbPreview.classList.add("hidden");
+        btnClearEditThumb.classList.add("hidden");
+      });
+    }
 
     async function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
       if (mode === "card" && tpl && (!htmlStr || !tpl.rawLoaded)) {
@@ -5631,19 +5755,21 @@
       const discount = Math.max(0, Math.min(99, parseInt(document.getElementById("tpl-discount").value || "0", 10) || 0));
       const desc = document.getElementById("tpl-desc").value.trim();
       const allowEdit = document.getElementById("tpl-allow-edit").checked;
+      const demoUrl = (document.getElementById("tpl-demo-url").value || "").trim();
       const ownerEmail = getActiveOwnerEmail();
       const file = tplFileInput.files[0];
+      const hasHtmlFile = Boolean(file || editedUploadedHtml || rawUploadedHtml);
 
-      if (!file && !editedUploadedHtml && !rawUploadedHtml) return;
+      if (!hasHtmlFile && (allowEdit || !demoUrl)) {
+        showToast(allowEdit ? "Editable template အတွက် HTML file ထည့်ပေးပါ။" : "HTML file သို့မဟုတ် Demo Link တစ်ခုခု ထည့်ပေးပါ။", "error");
+        return;
+      }
 
       const btnUpload = document.getElementById("btn-upload");
       btnUpload.disabled = true;
       btnUpload.textContent = "Uploading...";
 
       try {
-        const sourceRaw = rawUploadedHtml || (await file.text());
-        const htmlContent = editedUploadedHtml || cleanUploadedHtml(sourceRaw);
-
         let slug = generateShortSlug(7);
         const existingSnap = await getDoc(doc(db, "templates", slug));
         if (existingSnap.exists()) slug = `${slug}-${generateShortSlug(3)}`;
@@ -5651,25 +5777,46 @@
         const publicUrl = buildPublicUrl(slug);
         const minOrder = allTemplates.reduce((min, t) => Math.min(min, typeof t.sortOrder === "number" ? t.sortOrder : 0), 0) - 1;
 
-        await saveDocWithChunks("templates", slug, {
+        const baseMeta = {
           title,
           category,
           price,
           discount,
           desc,
           allowEdit,
+          demoUrl,
+          thumbnail: uploadedThumbDataUrl || "",
           slug,
           publicUrl,
           ownerEmail,
           isPublishedLink: false,
           sortOrder: minOrder,
           createdAt: serverTimestamp()
-        }, htmlContent, sourceRaw);
+        };
+
+        if (hasHtmlFile) {
+          const sourceRaw = rawUploadedHtml || (await file.text());
+          const htmlContent = editedUploadedHtml || cleanUploadedHtml(sourceRaw);
+          await saveDocWithChunks("templates", slug, baseMeta, htmlContent, sourceRaw);
+        } else {
+          await retryAsync(() => setDoc(doc(db, "templates", slug), {
+            ...baseMeta,
+            htmlContent: "",
+            rawHtmlContent: "",
+            rawSameAsHtml: true,
+            isChunked: false,
+            chunkCount: 0,
+            chunksFrom: "",
+            chunksDocId: ""
+          }), 3, 800);
+        }
 
         e.target.reset();
         document.getElementById("tpl-allow-edit").checked = true;
         rawUploadedHtml = "";
         editedUploadedHtml = "";
+        uploadedThumbDataUrl = "";
+        if (tplThumbPreview) tplThumbPreview.classList.add("hidden");
         btnOpenFileEditor.classList.add("hidden");
         editedStatusPill.classList.add("hidden");
         document.getElementById("tpl-category-custom-wrap").classList.add("hidden");
@@ -5830,6 +5977,8 @@
             discount: Number(data.discount) || 0,
             desc: data.desc || "",
             allowEdit: data.allowEdit !== false,
+            demoUrl: data.demoUrl || "",
+            thumbnail: data.thumbnail || "",
             isChunked,
             chunkCount: Number(data.chunkCount) || 0,
             rawSameAsHtml: !!data.rawSameAsHtml,
@@ -6213,8 +6362,10 @@
           const reqHtml = req.isChunked
             ? (await resolveDocHtml("link_requests", req.id, req)).htmlContent
             : (req.htmlContent || "");
+          clearPreviewFrame();
           previewFrame.srcdoc = reqHtml;
           document.getElementById("preview-title").textContent = req.title || "Preview";
+          if (previewOpenDemoBtn) previewOpenDemoBtn.classList.add("hidden");
           previewEditLinkBtn.classList.add("hidden");
           previewOrderBtn.classList.add("hidden");
           previewModal.classList.add("open");
@@ -6607,13 +6758,13 @@
       card.className = "card " + (tpl.allowEdit !== false ? "card-editable" : "card-order-only");
       card.innerHTML = `
         <div class="card-preview-wrap" title="Click to preview">
-          <div class="card-preview-loader">
-            <div class="wave-brand" aria-label="EPOSTCARDMM">
-              <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
-            </div>
-            <p class="wave-sub">Loading Please Wait...</p>
-          </div>
-          <iframe sandbox="allow-scripts"></iframe>
+          ${tpl.thumbnail
+            ? `<img class="card-thumb-img" src="${escapeAttr(tpl.thumbnail)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" />`
+            : `<div class="card-thumb-placeholder">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                <div class="card-thumb-placeholder-title">${escapeHtml(tpl.title)}</div>
+                <span class="card-thumb-placeholder-sub">${escapeHtml(tpl.demoUrl ? (currentLang === "mm" ? "Demo ကြည့်ရန် နှိပ်ပါ" : "Tap to View Demo") : (currentLang === "mm" ? "Preview ကြည့်ရန် နှိပ်ပါ" : "Tap to Preview"))}</span>
+              </div>`}
           <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
           ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
           <div class="preview-overlay">
@@ -6674,41 +6825,7 @@
         </div>
       `;
 
-      const cardIframe = card.querySelector("iframe");
-      const cardLoader = card.querySelector(".card-preview-loader");
-      const mountCardIframe = async () => {
-        if (cardIframe.dataset.mounted) return;
-        cardIframe.dataset.mounted = "1";
-        const hideLoader = () => {
-          if (!cardLoader) return;
-          requestAnimationFrame(() => {
-            setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
-          });
-        };
-        let htmlToRender = tpl.htmlContent || "";
-        if (!htmlToRender && tpl.isChunked) {
-          try {
-            htmlToRender = await ensureTemplateHtmlLoaded(tpl, false);
-          } catch {
-            cardIframe.dataset.mounted = "";
-            return;
-          }
-        }
-        if (!htmlToRender) return;
-        cardIframe.addEventListener("load", hideLoader, { once: true });
-        cardIframe.srcdoc = htmlToRender;
-      };
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((entries, obs) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            obs.disconnect();
-            mountCardIframe();
-          }
-        }, { rootMargin: "220px" });
-        io.observe(card);
-      } else {
-        mountCardIframe();
-      }
+      // Home card uses lightweight thumbnail / cover only (zero iframes on Home page for instant slow-line loading)
 
       card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
       card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
@@ -6843,7 +6960,21 @@
       document.getElementById("edit-tpl-discount").value = tpl.discount || 0;
       document.getElementById("edit-tpl-desc").value = tpl.desc || "";
       document.getElementById("edit-tpl-allow-edit").checked = tpl.allowEdit !== false;
+      document.getElementById("edit-tpl-demo-url").value = tpl.demoUrl || "";
       document.getElementById("edit-tpl-file").value = "";
+      if (editThumbInput) editThumbInput.value = "";
+      editThumbDataUrl = tpl.thumbnail || "";
+      editThumbCleared = false;
+      if (editThumbPreview && btnClearEditThumb) {
+        if (editThumbDataUrl) {
+          editThumbPreview.src = editThumbDataUrl;
+          editThumbPreview.classList.remove("hidden");
+          btnClearEditThumb.classList.remove("hidden");
+        } else {
+          editThumbPreview.classList.add("hidden");
+          btnClearEditThumb.classList.add("hidden");
+        }
+      }
 
       const sel = document.getElementById("edit-tpl-category-select");
       const customWrap = document.getElementById("edit-tpl-category-custom-wrap");
@@ -6880,6 +7011,7 @@
       const discount = Math.max(0, Math.min(99, parseInt(document.getElementById("edit-tpl-discount").value || "0", 10) || 0));
       const desc = document.getElementById("edit-tpl-desc").value.trim();
       const allowEdit = document.getElementById("edit-tpl-allow-edit").checked;
+      const demoUrl = (document.getElementById("edit-tpl-demo-url").value || "").trim();
       const file = document.getElementById("edit-tpl-file").files[0];
 
       if (file && file.size > 15 * 1024 * 1024) {
@@ -6900,6 +7032,8 @@
           ownerEmail: getActiveOwnerEmail(),
           desc,
           allowEdit,
+          demoUrl,
+          thumbnail: editThumbCleared ? "" : (editThumbDataUrl || ""),
           updatedAt: serverTimestamp()
         };
         if (file) {
@@ -6924,15 +7058,29 @@
     // Full Screen Preview Modal
     const previewModal = document.getElementById("preview-modal");
     const previewFrame = document.getElementById("preview-frame");
+    const previewOpenDemoBtn = document.getElementById("preview-open-demo-btn");
     const previewEditLinkBtn = document.getElementById("preview-edit-link-btn");
     const previewOrderBtn = document.getElementById("preview-order-btn");
 
+    function clearPreviewFrame() {
+      previewFrame.removeAttribute("srcdoc");
+      previewFrame.removeAttribute("src");
+    }
+
     const previewModalLoader = document.getElementById("preview-modal-loader");
     previewFrame.addEventListener("load", () => {
-      if (previewModalLoader && previewFrame.srcdoc) {
+      if (previewModalLoader && (previewFrame.getAttribute("srcdoc") || previewFrame.getAttribute("src"))) {
         previewModalLoader.classList.add("hidden-loader");
       }
     });
+
+    if (previewOpenDemoBtn) {
+      previewOpenDemoBtn.addEventListener("click", () => {
+        if (selectedTemplate && selectedTemplate.demoUrl) {
+          window.open(selectedTemplate.demoUrl, "_blank");
+        }
+      });
+    }
 
     async function openPreview(tpl) {
       selectedTemplate = tpl;
@@ -6940,11 +7088,24 @@
       if (previewModalLoader) {
         previewModalLoader.classList.remove("hidden-loader");
       }
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
+      if (previewOpenDemoBtn) {
+        previewOpenDemoBtn.classList.toggle("hidden", !tpl.demoUrl);
+      }
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
       previewOrderBtn.classList.remove("hidden");
       previewModal.classList.add("open");
 
+      // If Admin set a Demo Link, load that Demo Link directly (zero Firestore HTML download!)
+      if (tpl.demoUrl) {
+        previewFrame.src = tpl.demoUrl;
+        setTimeout(() => {
+          if (previewModalLoader) previewModalLoader.classList.add("hidden-loader");
+        }, 2500);
+        return;
+      }
+
+      // Fallback for older templates without a Demo Link: fetch this single template's HTML on demand
       let htmlToRender = tpl.htmlContent || "";
       if (!htmlToRender) {
         try {
@@ -6954,6 +7115,11 @@
           return;
         }
       }
+      if (!htmlToRender) {
+        if (previewModalLoader) previewModalLoader.classList.add("hidden-loader");
+        showToast("Demo Link သို့မဟုတ် Preview HTML မရှိသေးပါ။", "info");
+        return;
+      }
       if (selectedTemplate && selectedTemplate.id === tpl.id) {
         previewFrame.srcdoc = htmlToRender;
       }
@@ -6962,18 +7128,18 @@
     previewEditLinkBtn.addEventListener("click", () => {
       if (!selectedTemplate) return;
       previewModal.classList.remove("open");
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
       openUploadEditor(selectedTemplate.rawHtmlContent, "card", selectedTemplate);
     });
 
     document.getElementById("close-preview").addEventListener("click", () => {
       previewModal.classList.remove("open");
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
     });
 
     previewOrderBtn.addEventListener("click", () => {
       previewModal.classList.remove("open");
-      previewFrame.srcdoc = "";
+      clearPreviewFrame();
       if (selectedTemplate) initiateOrder(selectedTemplate);
     });
 
