@@ -2060,8 +2060,7 @@
     <div class="preview-box">
       <div class="preview-header">
         <strong id="preview-title">Live Preview</strong>
-        <div style="display:flex; gap:8px; flex-shrink:0; flex-wrap:wrap;">
-          <button type="button" id="preview-open-demo-btn" class="btn-neu hidden">Open Demo ↗</button>
+        <div style="display:flex; gap:8px; flex-shrink:0;">
           <button type="button" id="preview-edit-link-btn" class="btn-neu">Edit &amp; Get Link</button>
           <button type="button" id="preview-order-btn" class="btn-primary">Order Now</button>
           <button type="button" id="close-preview" class="btn-neu">Close</button>
@@ -6365,7 +6364,7 @@
           clearPreviewFrame();
           previewFrame.srcdoc = reqHtml;
           document.getElementById("preview-title").textContent = req.title || "Preview";
-          if (previewOpenDemoBtn) previewOpenDemoBtn.classList.add("hidden");
+
           previewEditLinkBtn.classList.add("hidden");
           previewOrderBtn.classList.add("hidden");
           previewModal.classList.add("open");
@@ -6758,13 +6757,23 @@
       card.className = "card " + (tpl.allowEdit !== false ? "card-editable" : "card-order-only");
       card.innerHTML = `
         <div class="card-preview-wrap" title="Click to preview">
-          ${tpl.thumbnail
-            ? `<img class="card-thumb-img" src="${escapeAttr(tpl.thumbnail)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" />`
-            : `<div class="card-thumb-placeholder">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
-                <div class="card-thumb-placeholder-title">${escapeHtml(tpl.title)}</div>
-                <span class="card-thumb-placeholder-sub">${escapeHtml(tpl.demoUrl ? (currentLang === "mm" ? "Demo ကြည့်ရန် နှိပ်ပါ" : "Tap to View Demo") : (currentLang === "mm" ? "Preview ကြည့်ရန် နှိပ်ပါ" : "Tap to Preview"))}</span>
-              </div>`}
+          ${tpl.demoUrl
+            ? `<div class="card-preview-loader">
+                ${tpl.thumbnail
+                  ? `<img class="card-thumb-img" src="${escapeAttr(tpl.thumbnail)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" style="position:absolute; inset:0;" />`
+                  : `<div class="wave-brand" aria-label="EPOSTCARDMM">
+                      <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+                    </div>
+                    <p class="wave-sub">Loading Demo...</p>`}
+              </div>
+              <iframe class="card-demo-iframe" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>`
+            : (tpl.thumbnail
+                ? `<img class="card-thumb-img" src="${escapeAttr(tpl.thumbnail)}" loading="lazy" decoding="async" alt="${escapeAttr(tpl.title)}" />`
+                : `<div class="card-thumb-placeholder">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                    <div class="card-thumb-placeholder-title">${escapeHtml(tpl.title)}</div>
+                    <span class="card-thumb-placeholder-sub">${escapeHtml(currentLang === "mm" ? "Preview ကြည့်ရန် နှိပ်ပါ" : "Tap to Preview")}</span>
+                  </div>`)}
           <span class="card-cat-badge">${escapeHtml(tpl.category)}</span>
           ${popCount > 0 ? `<span class="card-pop-badge">🔥 ${popCount}</span>` : ""}
           <div class="preview-overlay">
@@ -6825,7 +6834,35 @@
         </div>
       `;
 
-      // Home card uses lightweight thumbnail / cover only (zero iframes on Home page for instant slow-line loading)
+      // Lazy-mount lightweight Demo Link iframe directly on the card when scrolled into view (never downloads Main HTML from Firestore)
+      const demoIframe = card.querySelector(".card-demo-iframe");
+      const cardLoader = card.querySelector(".card-preview-loader");
+      if (demoIframe && tpl.demoUrl) {
+        const mountDemoFrame = () => {
+          if (demoIframe.dataset.mounted) return;
+          demoIframe.dataset.mounted = "1";
+          const hideLoader = () => {
+            if (!cardLoader) return;
+            requestAnimationFrame(() => {
+              setTimeout(() => cardLoader.classList.add("hidden-loader"), 180);
+            });
+          };
+          demoIframe.addEventListener("load", hideLoader, { once: true });
+          setTimeout(hideLoader, 3500);
+          demoIframe.src = tpl.demoUrl;
+        };
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver((entries, obs) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              obs.disconnect();
+              mountDemoFrame();
+            }
+          }, { rootMargin: "180px" });
+          io.observe(card);
+        } else {
+          mountDemoFrame();
+        }
+      }
 
       card.querySelector(".card-preview-wrap").addEventListener("click", () => openPreview(tpl));
       card.querySelector(".btn-preview").addEventListener("click", () => openPreview(tpl));
@@ -7058,7 +7095,6 @@
     // Full Screen Preview Modal
     const previewModal = document.getElementById("preview-modal");
     const previewFrame = document.getElementById("preview-frame");
-    const previewOpenDemoBtn = document.getElementById("preview-open-demo-btn");
     const previewEditLinkBtn = document.getElementById("preview-edit-link-btn");
     const previewOrderBtn = document.getElementById("preview-order-btn");
 
@@ -7074,14 +7110,6 @@
       }
     });
 
-    if (previewOpenDemoBtn) {
-      previewOpenDemoBtn.addEventListener("click", () => {
-        if (selectedTemplate && selectedTemplate.demoUrl) {
-          window.open(selectedTemplate.demoUrl, "_blank");
-        }
-      });
-    }
-
     async function openPreview(tpl) {
       selectedTemplate = tpl;
       document.getElementById("preview-title").textContent = tpl.title;
@@ -7089,9 +7117,6 @@
         previewModalLoader.classList.remove("hidden-loader");
       }
       clearPreviewFrame();
-      if (previewOpenDemoBtn) {
-        previewOpenDemoBtn.classList.toggle("hidden", !tpl.demoUrl);
-      }
       previewEditLinkBtn.classList.toggle("hidden", tpl.allowEdit === false);
       previewOrderBtn.classList.remove("hidden");
       previewModal.classList.add("open");
