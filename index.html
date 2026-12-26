@@ -3168,12 +3168,22 @@
         searchPlaceholder: "Search templates...",
         loadingWait: "Loading Please Wait...",
         noTemplates: "No templates found.",
-        template: "Template",
+        template: "Templates",
         all: "All",
         orderOnly: "Order Only",
         editable: "Editable",
         popular: "Popular",
-        myProfile: "My Profile",
+        myProfile: "Profile",
+        backBtn: "Back",
+        buyNow: "Buy Now",
+        buyViaAdmin: "Order via Admin",
+        buySelfEdit: "Edit & Buy Link",
+        devPhone: "Phone",
+        devTablet: "Tablet",
+        devFull: "Full Screen",
+        setLinkName: "Set Link Name",
+        linkNameLabel: "Link Name",
+        linkNamePlaceholder: "e.g. Alex & Mia",
         notifications: "Notifications",
         myLink: "My Link",
         myDraft: "My Draft",
@@ -3204,8 +3214,8 @@
         paymentReceipt: "Payment & Receipt",
         uploadReceiptLabel: "Upload Payment Receipt / Screenshot",
         cancel: "Cancel",
-        submitApproval: "Submit ",
-        continueToEdit: "Upload Receipt & Continue to Edit",
+        submitApproval: "Request Link",
+        continueToEdit: "Upload Receipt & Edit",
         orderViaTg: "Order via Telegram",
         orderNoteLabel: "Names / Date / Custom Notes",
         msgOwnerTg: "Message Owner on Telegram",
@@ -3244,12 +3254,22 @@
         searchPlaceholder: "တမ်းပလိတ် ရှာရန်...",
         loadingWait: "ခဏစောင့်ပါ...",
         noTemplates: "တမ်းပလိတ် မတွေ့ပါ။",
-        template: "တမ်းပလိတ်",
+        template: "ကတ်များ",
         all: "အားလုံး",
         orderOnly: "အော်ဒါသီးသန့်",
         editable: "ပြင်ဆင်နိုင်သော",
         popular: "လူကြိုက်များ",
         myProfile: "ပရိုဖိုင်",
+        backBtn: "နောက်သို့",
+        buyNow: "ဝယ်မယ်",
+        buyViaAdmin: "Admin ဆီက တိုက်ရိုက်ဝယ်မယ်",
+        buySelfEdit: "ကိုယ်တိုင်ပြင်ပြီး Link ဝယ်မယ်",
+        devPhone: "ဖုန်း",
+        devTablet: "တက်ဘလက်",
+        devFull: "အပြည့်",
+        setLinkName: "Link အမည်ပေးပါ",
+        linkNameLabel: "Link အမည်",
+        linkNamePlaceholder: "ဥပမာ - Alex & Mia",
         notifications: "အသိပေးချက်များ",
         myLink: "ကျွန်ုပ်၏ လင့်ခ်များ",
         myDraft: "မူကြမ်းများ",
@@ -3267,21 +3287,21 @@
         seeLess: "လျှော့ကြည့်ရန်",
         cardTitlePlaceholder: "ကတ်ခေါင်းစဉ် (ဥပမာ - Alex & Mia)",
         answerGmailPlaceholder: "အဖြေဝင်မည့် Gmail (ဥပမာ - user@gmail.com)",
-        saveDraft: "မူကြမ်းသိမ်းရန်",
-        generateLink: "လင့်ခ်ထုတ်ရန်",
-        proceedPayment: "ငွေပေးချေရန်",
-        saveUpdateLink: "သိမ်းပြီး လင့်ခ်ပြင်ရန်",
-        saveEdits: "ပြင်ဆင်မှု သိမ်းရန်",
-        close: "ပိတ်ရန်",
-        linkReady: "လင့်ခ် အသင့်ဖြစ်ပါပြီ",
-        linkReadySub: "သင်ပြင်ဆင်ထားသော ကတ်လင့်ခ်ကို မျှဝေနိုင်ပါပြီ။",
-        copyLink: "လင့်ခ်ကူးရန်",
-        open: "ဖွင့်ရန်",
+        saveDraft: "မူကြမ်းသိမ်းမယ်",
+        generateLink: "Link ထုတ်မယ်",
+        proceedPayment: "ငွေရှင်းပြီး Link ထုတ်မယ်",
+        saveUpdateLink: "သိမ်းပြီး Link ပြင်မယ်",
+        saveEdits: "ပြင်ဆင်မှုသိမ်းမယ်",
+        close: "ပိတ်မယ်",
+        linkReady: "Link အသင့်ဖြစ်ပါပြီ",
+        linkReadySub: "သင်ပြင်ဆင်ထားသော ကတ် Link ကို မျှဝေနိုင်ပါပြီ။",
+        copyLink: "Link ကူးမယ်",
+        open: "ဖွင့်ကြည့်မယ်",
         paymentReceipt: "ငွေပေးချေမှုနှင့် ပြေစာ",
-        uploadReceiptLabel: "ငွေလွှဲပြေစာ / Screenshot တင်ရန်",
+        uploadReceiptLabel: "ငွေလွှဲပြေစာ / Screenshot တင်ပါ",
         cancel: "မလုပ်တော့ပါ",
-        submitApproval: "တင်သွင်းမည်",
-        continueToEdit: "ပြေစာတင်ပြီး ဆက်လက်ပြင်ဆင်မည်",
+        submitApproval: "Link တောင်းမယ်",
+        continueToEdit: "ပြေစာတင်ပြီး ဆက်ပြင်မယ်",
         orderViaTg: "Telegram မှ မှာယူရန်",
         orderNoteLabel: "အမည် / ရက်စွဲ / မှတ်ချက်",
         msgOwnerTg: "Telegram မှ ပိုင်ရှင်ထံ ပို့ရန်",
@@ -3382,7 +3402,18 @@
       setProfileBtnText("pf-btn-logout", t("logOut"));
 
       setTxt("#btn-save-draft", t("saveDraft"));
-      setTxt("#editor-back-label", "Back");
+      setTxt("#editor-back-label", t("backBtn"));
+      setTxt("#detail-back-label", t("backBtn"));
+      setTxt("#detail-bar-buy-label", t("buyNow"));
+      setTxt("#detail-opt-admin-label", t("buyViaAdmin"));
+      setTxt("#detail-opt-edit-label", t("buySelfEdit"));
+      setTxt("#btn-device-phone span", t("devPhone"));
+      setTxt("#btn-device-tablet span", t("devTablet"));
+      setTxt("#btn-device-fullscreen span", t("devFull"));
+      setTxt("#link-name-modal-title", t("setLinkName"));
+      setTxt('label[for="modal-link-name-input"]', t("linkNameLabel"));
+      setPh("#modal-link-name-input", t("linkNamePlaceholder"));
+      setTxt("#cancel-link-name-btn", t("cancel"));
       setTxt("#link-result-modal .modal-head h3", t("linkReady"));
       setTxt("#link-result-modal .modal-box > p", t("linkReadySub"));
       setTxt("#btn-modal-copy-link", t("copyLink"));
@@ -4507,7 +4538,7 @@
       const currentTitle = (document.getElementById("card-link-title").value || (editingSourceTemplate && editingSourceTemplate.title) || "").trim();
       modalLinkNameInput.value = currentTitle;
       const titleEl = document.getElementById("link-name-modal-title");
-      if (titleEl) titleEl.textContent = currentLang === "mm" ? "Link Name သတ်မှတ်ပါ" : "Set Link Name";
+      if (titleEl) titleEl.textContent = t("setLinkName");
       if (confirmLinkNameBtn) confirmLinkNameBtn.textContent = btnApplyEditedHtml.textContent || "Generate Link";
       if (modalLinkEmailField && modalLinkOwnerEmail) {
         modalLinkEmailField.classList.toggle("hidden", !isOwnerUser);
@@ -7763,7 +7794,7 @@
       }
 
       const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
-      document.getElementById("detail-back-label").textContent = "Back";
+      document.getElementById("detail-back-label").textContent = t("backBtn");
       document.getElementById("detail-title").textContent = tpl.title || "Untitled";
       document.getElementById("detail-price-main").textContent = pricing.finalPrice || "";
       const oldEl = document.getElementById("detail-price-old");
@@ -7783,9 +7814,7 @@
       document.getElementById("detail-desc").textContent = tpl.desc || "Interactive HTML Template";
 
       const buyBarLabel = document.getElementById("detail-bar-buy-label");
-      if (buyBarLabel) {
-        buyBarLabel.textContent = currentLang === "mm" ? "ဝယ်မယ်" : "Buy Now";
-      }
+      if (buyBarLabel) buyBarLabel.textContent = t("buyNow");
 
       syncDetailSocialUI(tpl);
 
@@ -7874,8 +7903,8 @@
       }
       const adminLbl = document.getElementById("detail-opt-admin-label");
       const editLbl = document.getElementById("detail-opt-edit-label");
-      if (adminLbl) adminLbl.textContent = currentLang === "mm" ? "Admin ဆီကတိုက်ရိုက်ဝယ်မယ်" : "Buy Directly from Admin";
-      if (editLbl) editLbl.textContent = currentLang === "mm" ? "ကိုယ်တိုင်ပြင်ပြီး Link ဝယ်မယ်" : "Self-Edit & Buy Link";
+      if (adminLbl) adminLbl.textContent = t("buyViaAdmin");
+      if (editLbl) editLbl.textContent = t("buySelfEdit");
       detailBuyPopover.classList.toggle("hidden");
     });
 
