@@ -1246,7 +1246,84 @@
       padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
+    /* True Full-Page Editor & Full-Screen Preview (Zero Dark Overlay, 100% Edge-to-Edge) */
+    body:has(#upload-editor-modal.open),
+    body:has(#preview-modal.open) {
+      overflow: hidden;
+    }
+    #upload-editor-modal,
+    #preview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #fff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      overflow: hidden;
+    }
     #upload-editor-modal { z-index: 75; }
+    #preview-modal { z-index: 70; }
+    #upload-editor-modal.open,
+    #preview-modal.open {
+      display: block !important;
+    }
+    #upload-editor-modal .preview-box,
+    #preview-modal .preview-box {
+      position: relative;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      overflow: hidden;
+    }
+    #upload-editor-modal iframe,
+    #preview-modal iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .fullpage-float-left {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fullpage-float-right {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fullpage-float-left button,
+    .fullpage-float-right button {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .fullpage-float-left .btn-neu,
+    .fullpage-float-right .btn-neu {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+    }
+    #link-name-modal { z-index: 82; }
     #payment-modal { z-index: 85; }
     #link-result-modal { z-index: 90; }
     #confirm-modal { z-index: 95; }
@@ -1478,10 +1555,42 @@
       max-width: 780px;
     }
     .detail-topbar {
+      position: sticky;
+      top: 74px;
+      z-index: 28;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: rgba(230, 240, 250, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      border: var(--border-soft);
+    }
+    .detail-top-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      min-width: 0;
+      flex: 1;
+      gap: 2px;
+    }
+    .detail-top-info .detail-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .detail-top-info .detail-price-row {
+      justify-content: flex-end;
+      gap: 6px;
     }
     .detail-card {
       background: transparent;
@@ -2001,15 +2110,17 @@
     <section id="template-detail-section" class="hidden">
       <div id="detail-page-wrap" class="detail-page-wrap">
         <div class="detail-topbar">
-          <button type="button" id="btn-detail-back" class="btn-neu">
+          <button type="button" id="btn-detail-back" class="btn-neu" style="flex-shrink:0;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
             <span id="detail-back-label">နောက်သို့</span>
           </button>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span id="detail-cat-badge" class="status-pill status-ok"></span>
-            <button type="button" id="btn-detail-share" class="btn-neu btn-icon" title="Copy Template Link">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            </button>
+          <div class="detail-top-info">
+            <h2 id="detail-title" class="detail-title"></h2>
+            <div class="detail-price-row">
+              <span id="detail-price-main" class="detail-price-main"></span>
+              <span id="detail-price-old" class="detail-price-old hidden"></span>
+              <span id="detail-discount-badge" class="preview-discount-pill hidden"></span>
+            </div>
           </div>
         </div>
 
@@ -2038,16 +2149,14 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></svg>
                 <span>Tablet</span>
               </button>
+              <button type="button" id="btn-device-fullscreen" class="device-switch-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span>Full Screen</span>
+              </button>
             </div>
           </div>
 
-          <div class="detail-meta">
-            <h2 id="detail-title" class="detail-title"></h2>
-            <div class="detail-price-row">
-              <span id="detail-price-main" class="detail-price-main"></span>
-              <span id="detail-price-old" class="detail-price-old hidden"></span>
-              <span id="detail-discount-badge" class="preview-discount-pill hidden"></span>
-            </div>
+          <div class="detail-meta" style="text-align:center; align-items:center;">
             <p id="detail-desc" class="detail-desc"></p>
           </div>
 
@@ -2205,22 +2314,51 @@
     </button>
   </div>
 
-  <!-- Full Screen Live HTML Editor Modal -->
-  <div id="upload-editor-modal" class="modal-backdrop">
+  <!-- True Full-Page Live HTML Editor (100% Full Screen, No Overlay) -->
+  <div id="upload-editor-modal">
     <div class="preview-box">
-      <div class="preview-header">
-        <strong id="upload-editor-title">Edit HTML</strong>
-        <div style="display:flex; gap:8px; flex-shrink:0;">
-          <button type="button" id="btn-save-draft" class="btn-neu hidden">Save Draft</button>
-          <button type="button" id="btn-apply-edited-html" class="btn-primary">Generate Link</button>
-          <button type="button" id="btn-close-upload-editor" class="btn-neu">Close</button>
-        </div>
+      <div class="fullpage-float-left">
+        <button type="button" id="btn-close-upload-editor" class="btn-neu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span id="editor-back-label">Back</span>
+        </button>
+        <strong id="upload-editor-title" class="hidden">Edit HTML</strong>
+      </div>
+      <div class="fullpage-float-right">
+        <button type="button" id="btn-save-draft" class="btn-neu hidden">Save Draft</button>
+        <button type="button" id="btn-apply-edited-html" class="btn-primary">Generate Link</button>
       </div>
       <div id="card-editor-meta-bar" class="editor-meta-bar hidden">
         <input type="text" id="card-link-title" placeholder="Card Title (e.g. Alex & Mia)" />
         <input type="email" id="card-owner-email" class="hidden" placeholder="Answer Gmail (e.g. user@gmail.com)" title="Gmail where answers will be sent" />
       </div>
       <iframe id="upload-editor-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals"></iframe>
+    </div>
+  </div>
+
+  <!-- Link Name Prompt Modal (Shown only when clicking Generate Link) -->
+  <div id="link-name-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 id="link-name-modal-title">Link Name သတ်မှတ်ပါ</h3>
+        <button type="button" id="close-link-name-x" class="btn-neu btn-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="link-name-form">
+        <div class="field">
+          <label for="modal-link-name-input">Link Name</label>
+          <input type="text" id="modal-link-name-input" placeholder="ဥပမာ - Alex & Mia" required />
+        </div>
+        <div class="field hidden" id="modal-link-email-field">
+          <label for="modal-link-owner-email">Answer Gmail (Optional)</label>
+          <input type="email" id="modal-link-owner-email" placeholder="user@gmail.com" />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+          <button type="button" id="cancel-link-name-btn" class="btn-neu">Cancel</button>
+          <button type="submit" id="confirm-link-name-btn" class="btn-primary">Generate Link</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2308,26 +2446,27 @@
     </div>
   </div>
 
-  <!-- Full Screen Live Preview Modal -->
-  <div id="preview-modal" class="modal-backdrop">
+  <!-- True Full-Screen Live Preview (100% Edge-to-Edge, No Overlay) -->
+  <div id="preview-modal">
     <div class="preview-box">
-      <div class="preview-header">
-        <strong id="preview-title">Live Preview</strong>
-        <div style="display:flex; gap:8px; flex-shrink:0;">
-          <button type="button" id="preview-edit-link-btn" class="btn-neu">Edit &amp; Get Link</button>
-          <button type="button" id="preview-order-btn" class="btn-primary">Order Now</button>
-          <button type="button" id="close-preview" class="btn-neu">Close</button>
-        </div>
+      <div class="fullpage-float-left">
+        <button type="button" id="close-preview" class="btn-neu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Back</span>
+        </button>
+        <strong id="preview-title" class="hidden">Live Preview</strong>
       </div>
-      <div style="position:relative; flex:1; width:100%; height:100%; overflow:hidden;">
-        <div id="preview-modal-loader" class="modal-preview-loader">
-          <div class="wave-brand" aria-label="EPOSTCARDMM">
-            <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
-          </div>
-          <p class="wave-sub">Loading Please Wait...</p>
-        </div>
-        <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+      <div class="fullpage-float-right">
+        <button type="button" id="preview-order-btn" class="btn-primary">Order</button>
+        <button type="button" id="preview-edit-link-btn" class="btn-neu">Edit</button>
       </div>
+      <div id="preview-modal-loader" class="modal-preview-loader">
+        <div class="wave-brand" aria-label="EPOSTCARDMM">
+          <span>E</span><span>P</span><span>O</span><span>S</span><span>T</span><span>C</span><span>A</span><span>R</span><span>D</span><span>M</span><span>M</span>
+        </div>
+        <p class="wave-sub">Loading Please Wait...</p>
+      </div>
+      <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
     </div>
   </div>
 
@@ -3841,7 +3980,7 @@
       const cardOwnerEmailInput = document.getElementById("card-owner-email");
       if (mode === "edit_published" && tpl) {
         uploadEditorTitle.textContent = `Edit Published Card "${tpl.title}"`;
-        cardEditorMetaBar.classList.remove("hidden");
+        cardEditorMetaBar.classList.add("hidden");
         btnSaveDraft.classList.add("hidden");
         document.getElementById("card-link-title").value = tpl.title;
         if (cardOwnerEmailInput) {
@@ -3857,7 +3996,7 @@
         uploadEditorTitle.textContent = isOwnerUser
           ? `Edit "${tpl.title}" & Generate Link`
           : `Edit "${tpl.title}" & Request Link`;
-        cardEditorMetaBar.classList.remove("hidden");
+        cardEditorMetaBar.classList.add("hidden");
         btnSaveDraft.classList.remove("hidden");
         document.getElementById("card-link-title").value = tpl.title;
         if (cardOwnerEmailInput) {
@@ -4123,8 +4262,66 @@
       }
     }
 
+    // Link Name Modal helpers (shown only when clicking Generate Link)
+    const linkNameModal = document.getElementById("link-name-modal");
+    const linkNameForm = document.getElementById("link-name-form");
+    const modalLinkNameInput = document.getElementById("modal-link-name-input");
+    const modalLinkEmailField = document.getElementById("modal-link-email-field");
+    const modalLinkOwnerEmail = document.getElementById("modal-link-owner-email");
+    const confirmLinkNameBtn = document.getElementById("confirm-link-name-btn");
+
+    function closeLinkNameModal() {
+      if (linkNameModal) linkNameModal.classList.remove("open");
+    }
+    document.getElementById("close-link-name-x").addEventListener("click", closeLinkNameModal);
+    document.getElementById("cancel-link-name-btn").addEventListener("click", closeLinkNameModal);
+    linkNameModal.addEventListener("click", (e) => {
+      if (e.target === linkNameModal) closeLinkNameModal();
+    });
+
+    function openLinkNameModal() {
+      const currentTitle = (document.getElementById("card-link-title").value || (editingSourceTemplate && editingSourceTemplate.title) || "").trim();
+      modalLinkNameInput.value = currentTitle;
+      const titleEl = document.getElementById("link-name-modal-title");
+      if (titleEl) titleEl.textContent = currentLang === "mm" ? "Link Name သတ်မှတ်ပါ" : "Set Link Name";
+      if (confirmLinkNameBtn) confirmLinkNameBtn.textContent = btnApplyEditedHtml.textContent || "Generate Link";
+      if (modalLinkEmailField && modalLinkOwnerEmail) {
+        modalLinkEmailField.classList.toggle("hidden", !isOwnerUser);
+        modalLinkOwnerEmail.value = document.getElementById("card-owner-email") ? document.getElementById("card-owner-email").value : "";
+      }
+      linkNameModal.classList.add("open");
+      setTimeout(() => { modalLinkNameInput.focus(); modalLinkNameInput.select(); }, 80);
+    }
+
+    linkNameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const enteredName = modalLinkNameInput.value.trim();
+      if (!enteredName) {
+        modalLinkNameInput.focus();
+        return;
+      }
+      document.getElementById("card-link-title").value = enteredName;
+      if (isOwnerUser && modalLinkOwnerEmail && document.getElementById("card-owner-email")) {
+        document.getElementById("card-owner-email").value = modalLinkOwnerEmail.value.trim().toLowerCase();
+      }
+      closeLinkNameModal();
+      await executeApplyEditedHtml();
+    });
+
     // Editor Primary Action
     btnApplyEditedHtml.addEventListener("click", async () => {
+      if (editorModeContext === "upload") {
+        await executeApplyEditedHtml();
+        return;
+      }
+      if (editorModeContext === "card" || editorModeContext === "edit_published") {
+        openLinkNameModal();
+        return;
+      }
+      await executeApplyEditedHtml();
+    });
+
+    async function executeApplyEditedHtml() {
       try {
         const { finalHtml, rawEditedHtml } = captureEditedHtmlPair();
 
@@ -4240,7 +4437,7 @@
           ? (isOwnerUser ? t("generateLink") : (verifiedSlipForCurrentEdit ? t("submitApproval") : t("proceedPayment")))
           : t("saveEdits");
       }
-    });
+    }
 
     // Payment Modal Logic
     function openPaymentModal(pricing, mode = "post_edit") {
@@ -7322,8 +7519,12 @@
       });
     }
 
+    const btnDeviceFullscreen = document.getElementById("btn-device-fullscreen");
     if (btnDevicePhone) btnDevicePhone.addEventListener("click", () => setDetailDeviceMode("phone"));
     if (btnDeviceTablet) btnDeviceTablet.addEventListener("click", () => setDetailDeviceMode("tablet"));
+    if (btnDeviceFullscreen) btnDeviceFullscreen.addEventListener("click", () => {
+      if (activeDetailTemplate) openPreview(activeDetailTemplate);
+    });
     window.addEventListener("resize", () => {
       if (!templateDetailSection.classList.contains("hidden")) fitDetailDeviceIframe();
     });
@@ -7350,7 +7551,6 @@
 
       const pricing = computeDiscountedPrice(tpl.price, tpl.discount);
       document.getElementById("detail-back-label").textContent = currentLang === "mm" ? "နောက်သို့" : "Back";
-      document.getElementById("detail-cat-badge").textContent = tpl.category || "Other";
       document.getElementById("detail-title").textContent = tpl.title || "Untitled";
       document.getElementById("detail-price-main").textContent = pricing.finalPrice || "";
       const oldEl = document.getElementById("detail-price-old");
@@ -7436,11 +7636,6 @@
     });
 
     document.getElementById("btn-detail-back").addEventListener("click", () => closeTemplateDetail(true));
-    document.getElementById("btn-detail-share").addEventListener("click", () => {
-      if (!activeDetailTemplate) return;
-      const shareUrl = `${window.location.origin}${window.location.pathname}?tpl=${encodeURIComponent(activeDetailTemplate.slug || activeDetailTemplate.id)}`;
-      copyText(shareUrl, currentLang === "mm" ? "Template Link ကူးယူပြီးပါပြီ!" : "Template link copied!");
-    });
     document.getElementById("detail-bar-preview").addEventListener("click", () => {
       if (activeDetailTemplate) openPreview(activeDetailTemplate);
     });
