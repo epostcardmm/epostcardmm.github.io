@@ -3237,6 +3237,65 @@
     };
 
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
+
+    // Active-Tab-First Priority Queue (pauses background downloads when user opens a Template or Tab)
+    let activePriorityCount = 0;
+    const priorityWaiters = [];
+    function beginPriorityLoad() {
+      activePriorityCount++;
+    }
+    function endPriorityLoad() {
+      activePriorityCount = Math.max(0, activePriorityCount - 1);
+      if (activePriorityCount === 0) {
+        while (priorityWaiters.length) {
+          const resolve = priorityWaiters.shift();
+          try { resolve(); } catch {}
+        }
+      }
+    }
+    function waitForPriorityIdle() {
+      if (activePriorityCount === 0) return Promise.resolve();
+      return new Promise((resolve) => priorityWaiters.push(resolve));
+    }
+    async function runPriorityTask(fn) {
+      beginPriorityLoad();
+      try {
+        return await fn();
+      } finally {
+        endPriorityLoad();
+      }
+    }
+
+    // Stop any playing <audio>/<video> inside an iframe so BG songs never overlap
+    function stopIframeAudio(frameEl) {
+      if (!frameEl) return;
+      try {
+        const doc = frameEl.contentDocument;
+        if (doc) {
+          doc.querySelectorAll("audio, video").forEach((m) => {
+            try { m.pause(); m.currentTime = 0; } catch {}
+          });
+        }
+      } catch {}
+    }
+
+    function ensureSingleAudioInFrame(frameEl) {
+      if (!frameEl) return;
+      try {
+        const doc = frameEl.contentDocument;
+        if (!doc) return;
+        let foundPlaying = false;
+        doc.querySelectorAll("audio, video").forEach((m) => {
+          if (!m.paused && !m.ended) {
+            if (foundPlaying) {
+              try { m.pause(); } catch {}
+            } else {
+              foundPlaying = true;
+            }
+          }
+        });
+      } catch {}
+    }
     const ALLOWED_LINK_DOMAINS = [
       "https://epost.cards",
       "https://epostcardmm.github.io"
@@ -4400,6 +4459,8 @@
     }
 
     async function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
+      stopIframeAudio(detailPreviewFrame);
+      stopIframeAudio(previewFrame);
       if (mode === "card" && tpl && (!htmlStr || !tpl.rawLoaded)) {
         if (!currentUser) {
           pendingActionAfterLogin = { type: "edit", tpl };
@@ -4408,7 +4469,7 @@
         }
         showToast(currentLang === "mm" ? "Editor ဖွင့်နေပါသည်..." : "Loading editor...", "info");
         try {
-          htmlStr = await ensureTemplateHtmlLoaded(tpl, true);
+          htmlStr = await runPriorityTask(() => ensureTemplateHtmlLoaded(tpl, true));
         } catch (err) {
           showToast("Load Error: " + err.message, "error");
           return;
@@ -4492,6 +4553,7 @@
     });
 
     document.getElementById("btn-close-upload-editor").addEventListener("click", () => {
+      stopIframeAudio(uploadEditorFrame);
       uploadEditorModal.classList.remove("open");
       uploadEditorFrame.srcdoc = "";
       isEditorFrameReady = false;
@@ -5396,13 +5458,31 @@
     });
     document.getElementById("btn-hide-owner").addEventListener("click", () => setOwnerPanelOpen(false));
     document.getElementById("dyn-upload-plus").addEventListener("click", () => setOwnerPanelOpen(true, "tab-upload"));
-    dynApprovalsBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-approvals"));
-    dynLinksBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-links"));
-    dynPaymentBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-payment"));
-    dynUsersBtn.addEventListener("click", () => { setOwnerPanelOpen(true, "tab-users"); loadRegisteredUsers(); });
+    dynApprovalsBtn.addEventListener("click", () => {
+      setOwnerPanelOpen(true, "tab-approvals");
+      runPriorityTask(() => loadAllLinkRequests());
+    });
+    dynLinksBtn.addEventListener("click", () => {
+      setOwnerPanelOpen(true, "tab-links");
+      runPriorityTask(() => loadGeneratedLinksForOwner());
+    });
+    dynPaymentBtn.addEventListener("click", () => {
+      setOwnerPanelOpen(true, "tab-payment");
+      runPriorityTask(() => loadPaymentSettings(true));
+    });
+    dynUsersBtn.addEventListener("click", () => {
+      setOwnerPanelOpen(true, "tab-users");
+      runPriorityTask(() => loadRegisteredUsers());
+    });
     dynNotifyBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-notify"));
-    dynBrandingBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-branding"));
-    dynTelegramBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-telegram"));
+    dynBrandingBtn.addEventListener("click", () => {
+      setOwnerPanelOpen(true, "tab-branding");
+      runPriorityTask(() => loadBranding(true));
+    });
+    dynTelegramBtn.addEventListener("click", () => {
+      setOwnerPanelOpen(true, "tab-telegram");
+      runPriorityTask(() => loadTelegramLink(true));
+    });
 
     // Approve Filter Sub-tabs
     document.querySelectorAll(".approve-filter-btn").forEach((btn) => {
@@ -5584,23 +5664,25 @@
         await handleTelegramUrlAction();
       }
 
-      await Promise.all([
-        hasImmediateTgAction ? Promise.resolve() : loadBranding(isOwnerUser),
-        loadTelegramLink(isOwnerUser),
-        loadPaymentSettings(isOwnerUser),
-        templatesLoadedOnce ? Promise.resolve() : loadTemplates(),
-        user ? loadCrushAnswers() : Promise.resolve(),
-        user ? loadMyLinkRequests() : Promise.resolve(),
-        user ? loadMyDrafts() : Promise.resolve(),
-        isOwnerUser ? loadAllLinkRequests() : Promise.resolve()
-      ]);
-      startNotificationsListener();
-      if (user) {
-        await syncUserInfoAndPrivacy(user);
+      // 1) Load Home templates first if not yet loaded
+      if (!templatesLoadedOnce) {
+        await loadTemplates();
       }
-      if (isOwnerUser) {
-        loadGeneratedLinksForOwner();
-        loadRegisteredUsers();
+      // 2) Run secondary background loads one-by-one, pausing immediately whenever the user opens a Template or clicks a Tab!
+      const bgSteps = [
+        () => (hasImmediateTgAction ? Promise.resolve() : loadBranding(isOwnerUser)),
+        () => loadPaymentSettings(isOwnerUser),
+        () => loadTelegramLink(isOwnerUser),
+        () => { startNotificationsListener(); return Promise.resolve(); },
+        () => (user ? syncUserInfoAndPrivacy(user) : Promise.resolve()),
+        () => (user ? loadMyLinkRequests() : Promise.resolve()),
+        () => (user ? loadMyDrafts() : Promise.resolve()),
+        () => (user ? loadCrushAnswers() : Promise.resolve()),
+        () => (isOwnerUser ? loadAllLinkRequests() : Promise.resolve())
+      ];
+      for (const step of bgSteps) {
+        await waitForPriorityIdle();
+        try { await step(); } catch {}
       }
     });
 
@@ -7938,6 +8020,7 @@
     // Single Template Detail Page Logic
     function clearDetailPreviewFrame() {
       if (!detailPreviewFrame) return;
+      stopIframeAudio(detailPreviewFrame);
       detailPreviewFrame.removeAttribute("srcdoc");
       detailPreviewFrame.removeAttribute("src");
     }
@@ -8024,9 +8107,14 @@
       }
       if (btnDevicePhone) btnDevicePhone.classList.toggle("active", !isTablet);
       if (btnDeviceTablet) btnDeviceTablet.classList.toggle("active", isTablet);
+      stopIframeAudio(previewFrame);
+      ensureSingleAudioInFrame(detailPreviewFrame);
       requestAnimationFrame(() => {
         fitDetailDeviceIframe();
-        setTimeout(fitDetailDeviceIframe, 320);
+        setTimeout(() => {
+          fitDetailDeviceIframe();
+          ensureSingleAudioInFrame(detailPreviewFrame);
+        }, 320);
       });
     }
 
@@ -8092,7 +8180,7 @@
       let htmlToRender = tpl.htmlContent || "";
       if (!htmlToRender) {
         try {
-          htmlToRender = await ensureTemplateHtmlLoaded(tpl, false);
+          htmlToRender = await runPriorityTask(() => ensureTemplateHtmlLoaded(tpl, false));
         } catch (err) {
           if (detailPreviewLoader) detailPreviewLoader.classList.add("hidden-loader");
           showToast("Preview Load Error: " + err.message, "error");
@@ -8210,6 +8298,7 @@
     const previewOrderBtn = document.getElementById("preview-order-btn");
 
     function clearPreviewFrame() {
+      stopIframeAudio(previewFrame);
       previewFrame.removeAttribute("srcdoc");
       previewFrame.removeAttribute("src");
     }
@@ -8222,6 +8311,7 @@
     });
 
     async function openPreview(tpl) {
+      stopIframeAudio(detailPreviewFrame);
       selectedTemplate = tpl;
       document.getElementById("preview-title").textContent = tpl.title;
       if (previewModalLoader) {
