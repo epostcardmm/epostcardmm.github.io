@@ -2352,51 +2352,106 @@
       transition: transform 0.14s ease;
     }
     .editor-bottom-bar .dock-btn-gen:active { transform: scale(0.96); }
-    .detail-buy-popover {
-      position: absolute;
-      bottom: calc(100% + 12px);
-      left: 50%;
-      transform: translateX(-50%);
-      min-width: 265px;
-      max-width: calc(100vw - 24px);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 22px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      animation: buyPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes buyPopIn {
-      from { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
-      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    }
-    .detail-buy-popover button {
-      width: 100%;
+    /* Centered Blurred Buy Options Sheet */
+    #detail-buy-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
+      padding: 20px;
+      animation: fadeOverlayIn 0.18s ease;
+    }
+    @keyframes fadeOverlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .detail-buy-sheet {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: buySheetPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes buySheetPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .buy-choice-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+      transition: transform 0.16s ease, box-shadow 0.18s ease;
+    }
+    .buy-choice-btn:active { transform: scale(0.97); }
+    .buy-choice-icon {
+      width: 44px;
+      height: 44px;
       border-radius: 15px;
-      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .buy-choice-admin .buy-choice-icon {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
+    }
+    .buy-choice-edit .buy-choice-icon {
+      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.32);
+    }
+    .buy-choice-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .buy-choice-title {
+      font-size: 0.93rem;
       font-weight: 800;
-      white-space: nowrap;
+      color: #0f172a;
+      line-height: 1.25;
     }
-    .detail-buy-opt-admin {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    .buy-choice-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.35;
     }
-    .detail-buy-opt-edit {
-      background: linear-gradient(135deg, #7c3aed, #ec4899);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+    .buy-choice-arrow {
+      color: #94a3b8;
+      flex-shrink: 0;
     }
+    .buy-cancel-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #334155;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+    .buy-cancel-btn:active { transform: scale(0.97); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2886,18 +2941,8 @@
     </button>
   </div>
 
-  <!-- Detail Page Bottom Floating Bar (Single Buy Button + 2-Option Popover) -->
+  <!-- Detail Page Bottom Floating Bar (Back + Buy) -->
   <div id="detail-dynamic-bar" class="floating-dynamic-bar hidden">
-    <div id="detail-buy-popover" class="detail-buy-popover hidden">
-      <button type="button" id="detail-opt-admin-order" class="detail-buy-opt-admin">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span id="detail-opt-admin-label">Admin ဆီကတိုက်ရိုက်ဝယ်မယ်</span>
-      </button>
-      <button type="button" id="detail-opt-self-edit" class="detail-buy-opt-edit">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span id="detail-opt-edit-label">ကိုယ်တိုင်ပြင်ပြီး Link ဝယ်မယ်</span>
-      </button>
-    </div>
     <button type="button" id="btn-detail-back" class="dock-btn-back">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       <span id="detail-back-label">Back</span>
@@ -2906,6 +2951,35 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
       <span id="detail-bar-buy-label">ဝယ်မယ်</span>
     </button>
+  </div>
+
+  <!-- Centered Blurred Buy Options Overlay -->
+  <div id="detail-buy-backdrop" class="hidden">
+    <div id="detail-buy-popover" class="detail-buy-sheet">
+      <button type="button" id="detail-opt-admin-order" class="buy-choice-btn buy-choice-admin">
+        <span class="buy-choice-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </span>
+        <span class="buy-choice-text">
+          <span id="detail-opt-admin-label" class="buy-choice-title">Admin ဆီက တိုက်ရိုက်ဝယ်မယ်</span>
+          <span id="detail-opt-admin-sub" class="buy-choice-sub">Admin ကိုယ်တိုင်ပြင်ဆင်ပေးမယ်</span>
+        </span>
+        <svg class="buy-choice-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <button type="button" id="detail-opt-self-edit" class="buy-choice-btn buy-choice-edit">
+        <span class="buy-choice-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+        <span class="buy-choice-text">
+          <span id="detail-opt-edit-label" class="buy-choice-title">ကိုယ်တိုင်ပြင်ပြီး Link ဝယ်မယ်</span>
+          <span id="detail-opt-edit-sub" class="buy-choice-sub">စာသားနဲ့ပုံ ကိုယ်တိုင်ပြင်ပြီး Link ထုတ်မယ်</span>
+        </span>
+        <svg class="buy-choice-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <button type="button" id="detail-buy-cancel" class="buy-cancel-btn">မလုပ်တော့ပါ</button>
+    </div>
   </div>
 
   <!-- Left Vertical Collapsible Owner Control Dock (+ and 3 icons visible, scrollable) -->
@@ -3897,6 +3971,7 @@
       setTxt("#detail-bar-buy-label", t("buyNow"));
       setTxt("#detail-opt-admin-label", t("buyViaAdmin"));
       setTxt("#detail-opt-edit-label", t("buySelfEdit"));
+      setTxt("#detail-buy-cancel", t("cancel"));
       setTxt("#btn-device-phone span", t("devPhone"));
       setTxt("#btn-device-tablet span", t("devTablet"));
       setTxt("#btn-device-fullscreen span", t("devFull"));
@@ -8681,26 +8756,41 @@
       }
       closeTemplateDetail(true);
     });
-    const detailBuyPopover = document.getElementById("detail-buy-popover");
+    const detailBuyBackdrop = document.getElementById("detail-buy-backdrop");
+    const detailBuyCancelBtn = document.getElementById("detail-buy-cancel");
     const detailOptAdminOrder = document.getElementById("detail-opt-admin-order");
     const detailOptSelfEdit = document.getElementById("detail-opt-self-edit");
 
     function closeDetailBuyPopover() {
-      if (detailBuyPopover) detailBuyPopover.classList.add("hidden");
+      if (detailBuyBackdrop) detailBuyBackdrop.classList.add("hidden");
     }
 
     document.getElementById("detail-bar-buy").addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!activeDetailTemplate || !detailBuyPopover) return;
+      if (!activeDetailTemplate || !detailBuyBackdrop) return;
       if (detailOptSelfEdit) {
         detailOptSelfEdit.classList.toggle("hidden", activeDetailTemplate.allowEdit === false);
       }
       const adminLbl = document.getElementById("detail-opt-admin-label");
       const editLbl = document.getElementById("detail-opt-edit-label");
+      const adminSub = document.getElementById("detail-opt-admin-sub");
+      const editSub = document.getElementById("detail-opt-edit-sub");
       if (adminLbl) adminLbl.textContent = t("buyViaAdmin");
       if (editLbl) editLbl.textContent = t("buySelfEdit");
-      detailBuyPopover.classList.toggle("hidden");
+      if (adminSub) adminSub.textContent = currentLang === "mm" ? "Admin ကိုယ်တိုင်ပြင်ဆင်ပေးမယ်" : "Admin customizes & sends your link";
+      if (editSub) editSub.textContent = currentLang === "mm" ? "စာသားနဲ့ပုံ ကိုယ်တိုင်ပြင်ပြီး Link ထုတ်မယ်" : "Customize text & photos yourself";
+      if (detailBuyCancelBtn) detailBuyCancelBtn.textContent = t("cancel");
+      detailBuyBackdrop.classList.remove("hidden");
     });
+
+    if (detailBuyCancelBtn) {
+      detailBuyCancelBtn.addEventListener("click", closeDetailBuyPopover);
+    }
+    if (detailBuyBackdrop) {
+      detailBuyBackdrop.addEventListener("click", (e) => {
+        if (e.target === detailBuyBackdrop) closeDetailBuyPopover();
+      });
+    }
 
     if (detailOptAdminOrder) {
       detailOptAdminOrder.addEventListener("click", (e) => {
@@ -8723,12 +8813,6 @@
         openUploadEditor(activeDetailTemplate.rawHtmlContent, "card", activeDetailTemplate);
       });
     }
-
-    document.addEventListener("click", (e) => {
-      if (detailBuyPopover && !detailBuyPopover.classList.contains("hidden") && !e.target.closest("#detail-dynamic-bar")) {
-        closeDetailBuyPopover();
-      }
-    });
 
     // Full Screen Preview Modal
     const previewModal = document.getElementById("preview-modal");
