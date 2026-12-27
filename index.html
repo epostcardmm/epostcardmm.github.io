@@ -3238,11 +3238,13 @@
 
     const OWNER_EMAIL = "kyikhantkyaw167298@gmail.com";
 
-    // Active-Tab-First Priority Queue (pauses background downloads when user opens a Template or Tab)
+    // Active-Tab-First Priority Queue (pauses ALL background downloads when user clicks ANY tab or template)
     let activePriorityCount = 0;
+    let activeFocusToken = 0;
     const priorityWaiters = [];
     function beginPriorityLoad() {
       activePriorityCount++;
+      return ++activeFocusToken;
     }
     function endPriorityLoad() {
       activePriorityCount = Math.max(0, activePriorityCount - 1);
@@ -3258,9 +3260,9 @@
       return new Promise((resolve) => priorityWaiters.push(resolve));
     }
     async function runPriorityTask(fn) {
-      beginPriorityLoad();
+      const myToken = beginPriorityLoad();
       try {
-        return await fn();
+        return await fn(myToken);
       } finally {
         endPriorityLoad();
       }
@@ -4363,19 +4365,19 @@
       if (!currentUser) return;
       document.getElementById("my-links-email").textContent = `Gmail: ${currentUser.email}`;
       document.getElementById("my-links-modal").classList.add("open");
-      await loadMyLinkRequests();
+      await runPriorityTask(() => loadMyLinkRequests());
     });
     document.getElementById("pf-btn-my-drafts").addEventListener("click", async () => {
       if (!currentUser) return;
       document.getElementById("my-drafts-email").textContent = `Gmail: ${currentUser.email}`;
       document.getElementById("my-drafts-modal").classList.add("open");
-      await loadMyDrafts();
+      await runPriorityTask(() => loadMyDrafts());
     });
     document.getElementById("pf-btn-my-messages").addEventListener("click", async () => {
       if (!currentUser) return;
       document.getElementById("answers-owner-email").textContent = `Gmail: ${currentUser.email}`;
       document.getElementById("answers-modal").classList.add("open");
-      await loadCrushAnswers();
+      await runPriorityTask(() => loadCrushAnswers());
       if (currentUser.email) {
         addSeenIds("epostcard_seen_msgs", currentUser.email, myMessageIds);
         updateProfileBadgeCount();
@@ -5460,11 +5462,11 @@
     document.getElementById("dyn-upload-plus").addEventListener("click", () => setOwnerPanelOpen(true, "tab-upload"));
     dynApprovalsBtn.addEventListener("click", () => {
       setOwnerPanelOpen(true, "tab-approvals");
-      runPriorityTask(() => loadAllLinkRequests());
+      runPriorityTask((tok) => loadAllLinkRequests(tok));
     });
     dynLinksBtn.addEventListener("click", () => {
       setOwnerPanelOpen(true, "tab-links");
-      runPriorityTask(() => loadGeneratedLinksForOwner());
+      runPriorityTask((tok) => loadGeneratedLinksForOwner(tok));
     });
     dynPaymentBtn.addEventListener("click", () => {
       setOwnerPanelOpen(true, "tab-payment");
@@ -5472,7 +5474,7 @@
     });
     dynUsersBtn.addEventListener("click", () => {
       setOwnerPanelOpen(true, "tab-users");
-      runPriorityTask(() => loadRegisteredUsers());
+      runPriorityTask((tok) => loadRegisteredUsers(tok));
     });
     dynNotifyBtn.addEventListener("click", () => setOwnerPanelOpen(true, "tab-notify"));
     dynBrandingBtn.addEventListener("click", () => {
@@ -5664,23 +5666,26 @@
         await handleTelegramUrlAction();
       }
 
-      // 1) Load Home templates first if not yet loaded
+      // 1) Load Home templates first if not yet loaded (pauses if user already clicked a priority tab!)
       if (!templatesLoadedOnce) {
+        await waitForPriorityIdle();
         await loadTemplates();
       }
-      // 2) Run secondary background loads one-by-one, pausing immediately whenever the user opens a Template or clicks a Tab!
+      // 2) Run secondary background tasks ONLY when no tab/template priority load is active
       const bgSteps = [
         () => (hasImmediateTgAction ? Promise.resolve() : loadBranding(isOwnerUser)),
         () => loadPaymentSettings(isOwnerUser),
         () => loadTelegramLink(isOwnerUser),
         () => { startNotificationsListener(); return Promise.resolve(); },
         () => (user ? syncUserInfoAndPrivacy(user) : Promise.resolve()),
+        () => (isOwnerUser && allLinkRequests.length === 0 ? loadAllLinkRequests() : Promise.resolve()),
         () => (user ? loadMyLinkRequests() : Promise.resolve()),
         () => (user ? loadMyDrafts() : Promise.resolve()),
-        () => (user ? loadCrushAnswers() : Promise.resolve()),
-        () => (isOwnerUser ? loadAllLinkRequests() : Promise.resolve())
+        () => (user ? loadCrushAnswers() : Promise.resolve())
       ];
       for (const step of bgSteps) {
+        await waitForPriorityIdle();
+        await new Promise((r) => setTimeout(r, 150));
         await waitForPriorityIdle();
         try { await step(); } catch {}
       }
@@ -5946,12 +5951,14 @@
       userDetailModal.classList.add("open");
     }
 
-    async function loadRegisteredUsers() {
+    async function loadRegisteredUsers(focusToken = null) {
       if (!isOwnerUser) return;
       const listEl = document.getElementById("users-list");
       const countPill = document.getElementById("users-count-pill");
+      if (listEl && !listEl.children.length) listEl.innerHTML = WAVE_LOADER_HTML;
       try {
-        const snap = await getDocs(collection(db, "registered_users"));
+        const snap = await retryAsync(() => withTimeout(getDocs(collection(db, "registered_users")), 18000), 3, 600);
+        if (focusToken && focusToken !== activeFocusToken) return;
         const users = [];
         snap.forEach((d) => users.push({ id: d.id, ...d.data() }));
         users.sort((a, b) => {
@@ -6815,11 +6822,15 @@
       ]);
     }
 
-    async function loadGeneratedLinksForOwner() {
+    async function loadGeneratedLinksForOwner(focusToken = null) {
       if (!isOwnerUser) return;
+      if (generatedLinks.length === 0 && generatedLinksListEl) {
+        generatedLinksListEl.innerHTML = WAVE_LOADER_HTML;
+      }
       try {
         const qLinks = query(collection(db, "templates"), where("isPublishedLink", "==", true));
-        const snap = await getDocs(qLinks);
+        const snap = await retryAsync(() => withTimeout(getDocs(qLinks), 18000), 3, 600);
+        if (focusToken && focusToken !== activeFocusToken) return;
         const links = [];
         snap.forEach((docSnap) => {
           const data = docSnap.data();
@@ -7192,10 +7203,14 @@
     }
 
     // Owner: Load & Manage User Link Requests (with Payment Receipt)
-    async function loadAllLinkRequests() {
+    async function loadAllLinkRequests(focusToken = null) {
       if (!isOwnerUser) return;
+      if (allLinkRequests.length === 0 && approvalsListEl) {
+        approvalsListEl.innerHTML = WAVE_LOADER_HTML;
+      }
       try {
-        const snap = await getDocs(collection(db, "link_requests"));
+        const snap = await retryAsync(() => withTimeout(getDocs(collection(db, "link_requests")), 18000), 3, 600);
+        if (focusToken && focusToken !== activeFocusToken) return;
         allLinkRequests = [];
         snap.forEach((d) => allLinkRequests.push({ id: d.id, ...d.data() }));
         allLinkRequests.sort((a, b) => {
@@ -7206,6 +7221,7 @@
 
         updateApprovalCountsAndList();
       } catch (err) {
+        if (focusToken && focusToken !== activeFocusToken) return;
         approvalsListEl.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Error: ${escapeHtml(err.message)}</p>`;
       }
     }
@@ -7214,7 +7230,7 @@
     if (btnRefreshApprovals) {
       btnRefreshApprovals.addEventListener("click", async () => {
         btnRefreshApprovals.disabled = true;
-        await loadAllLinkRequests();
+        await runPriorityTask((tok) => loadAllLinkRequests(tok));
         btnRefreshApprovals.disabled = false;
         showToast("Refreshed!", "success");
       });
