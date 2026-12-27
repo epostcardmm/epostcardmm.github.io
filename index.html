@@ -2215,6 +2215,32 @@
       transition: transform 0.14s ease;
     }
     .editor-bottom-bar .dock-btn-preview:active { transform: scale(0.96); }
+    @media (max-width: 640px) {
+      .editor-bottom-bar {
+        gap: 7px;
+        bottom: 12px;
+        max-width: calc(100vw - 16px);
+      }
+      .editor-bottom-bar .dock-btn-back,
+      .editor-bottom-bar .dock-btn-preview {
+        width: 42px;
+        min-width: 42px;
+        padding: 0;
+        gap: 0;
+      }
+      .editor-bottom-bar .dock-btn-back span,
+      .editor-bottom-bar .dock-btn-preview span {
+        display: none;
+      }
+      .editor-bottom-bar .dock-btn-draft {
+        padding: 0 11px;
+        font-size: 0.74rem;
+      }
+      .editor-bottom-bar .dock-btn-gen {
+        padding: 0 13px;
+        font-size: 0.76rem;
+      }
+    }
     #editor-live-preview-modal {
       display: none;
       position: fixed;
@@ -2931,13 +2957,13 @@
     <div class="preview-box">
       <strong id="upload-editor-title" class="hidden">Edit HTML</strong>
       <div class="editor-bottom-bar">
-        <button type="button" id="btn-close-upload-editor" class="dock-btn-back">
+        <button type="button" id="btn-close-upload-editor" class="dock-btn-back" title="Back">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           <span id="editor-back-label">Back</span>
         </button>
         <button type="button" id="btn-save-draft" class="dock-btn-draft hidden">Save Draft</button>
         <button type="button" id="btn-apply-edited-html" class="dock-btn-gen">Generate Link</button>
-        <button type="button" id="btn-preview-edited-html" class="dock-btn-preview">
+        <button type="button" id="btn-preview-edited-html" class="dock-btn-preview" title="Preview">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           <span id="editor-preview-label">Preview</span>
         </button>
