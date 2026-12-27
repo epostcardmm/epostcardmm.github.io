@@ -201,15 +201,31 @@
       height: 100%;
       object-fit: cover;
     }
+    .header-user-avatar {
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.18s ease;
+    }
+    .header-user-avatar:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32);
+    }
     .user-email {
       font-size: 0.8rem;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
       display: none;
       max-width: 170px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .user-email:hover {
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--primary-dark);
     }
     @media (min-width: 760px) {
       .user-email { display: inline-block; }
@@ -1341,8 +1357,190 @@
       align-items: center;
       gap: 10px;
     }
+    .profile-menu-item {
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .profile-menu-item:hover {
+      transform: translateY(-1px);
+    }
+    .profile-menu-item .profile-menu-left svg {
+      padding: 6px;
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+    #pf-btn-notifications {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-left: 4px solid #f59e0b;
+      color: #92400e;
+    }
+    #pf-btn-notifications .profile-menu-left svg {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+    }
+    #pf-btn-notifications .answers-badge {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+    #pf-btn-my-links {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid rgba(2, 132, 199, 0.28);
+      border-left: 4px solid #0284c7;
+      color: #075985;
+    }
+    #pf-btn-my-links .profile-menu-left svg {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    }
+    #pf-btn-my-links .answers-badge {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    #pf-btn-my-drafts {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      border-left: 4px solid #7c3aed;
+      color: #5b21b6;
+    }
+    #pf-btn-my-drafts .profile-menu-left svg {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.28);
+    }
+    #pf-btn-my-drafts .answers-badge {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    #pf-btn-my-messages {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1px solid rgba(5, 150, 105, 0.28);
+      border-left: 4px solid #059669;
+      color: #065f46;
+    }
+    #pf-btn-my-messages .profile-menu-left svg {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.28);
+    }
+    #pf-btn-my-messages .answers-badge {
+      background: #059669;
+      color: #ffffff;
+    }
+    #pf-btn-owner-info {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+      border: 1px solid rgba(219, 39, 119, 0.32);
+      border-left: 4px solid #db2777;
+      color: #9d174d;
+    }
+    #pf-btn-owner-info .profile-menu-left svg {
+      background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(219, 39, 119, 0.3);
+    }
+    #pf-btn-privacy {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      border: 1px solid rgba(13, 148, 136, 0.28);
+      border-left: 4px solid #0d9488;
+      color: #115e59;
+    }
+    #pf-btn-privacy .profile-menu-left svg {
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28);
+    }
+    #pf-btn-lang {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      border: 1px solid rgba(79, 70, 229, 0.28);
+      border-left: 4px solid #4f46e5;
+      color: #3730a3;
+    }
+    #pf-btn-lang .profile-menu-left svg {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+    }
+    #pf-btn-lang .answers-badge {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    #pf-btn-toggle-owner-mode {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      border-left: 4px solid #2563eb;
+      color: #1e40af;
+    }
+    #pf-btn-toggle-owner-mode .profile-menu-left svg {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+    }
     .profile-menu-item.danger {
-      color: var(--danger);
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      border-left: 4px solid #dc2626;
+      color: #b91c1c;
+    }
+    .profile-menu-item.danger .profile-menu-left svg {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.26);
+    }
+
+    /* Highlighted Notifications inside theme modal boxes */
+    #notifications-modal .answer-item {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+      border: 1.5px solid rgba(99, 102, 241, 0.28);
+      border-left: 5px solid #6366f1;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.12);
+    }
+    #notifications-modal .answer-item strong,
+    #notifications-modal .answer-head strong {
+      color: #1e1b4b;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+    #notifications-modal .answer-body {
+      color: #1e293b;
+      font-size: 0.89rem;
+      line-height: 1.62;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    #noti-popup-modal .modal-box {
+      border: 1.5px solid rgba(99, 102, 241, 0.32);
+      box-shadow: 0 22px 48px rgba(79, 70, 229, 0.22);
+    }
+    #noti-popup-title {
+      color: #312e81;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #noti-popup-title::before {
+      content: "🔔";
+      font-size: 1.05rem;
+    }
+    #noti-popup-body {
+      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+      border: 1.5px solid rgba(99, 102, 241, 0.28);
+      border-left: 5px solid #6366f1;
+      border-radius: 16px;
+      padding: 15px 16px;
+      color: #0f172a;
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.68;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     /* Modals */
@@ -2411,9 +2609,31 @@
       background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
       box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
     }
+    .buy-choice-btn.buy-choice-edit {
+      background: linear-gradient(135deg, #7c3aed 0%, #c026d3 52%, #ec4899 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 38px rgba(192, 38, 211, 0.38), 0 0 0 3px rgba(236, 72, 153, 0.22);
+      color: #ffffff;
+    }
+    .buy-choice-btn.buy-choice-edit:hover {
+      box-shadow: 0 20px 42px rgba(192, 38, 211, 0.48), 0 0 0 3px rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
+    }
     .buy-choice-edit .buy-choice-icon {
-      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
-      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.32);
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+      color: #ffffff;
+    }
+    .buy-choice-edit .buy-choice-title {
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+    }
+    .buy-choice-edit .buy-choice-sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .buy-choice-edit .buy-choice-arrow {
+      color: rgba(255, 255, 255, 0.92);
     }
     .buy-choice-text {
       flex: 1;
@@ -2665,10 +2885,23 @@
                 </label>
               </div>
             </div>
-            <div class="upload-actions-row" style="margin-bottom:22px;">
+            <div class="upload-actions-row" style="margin-bottom:20px;">
               <button type="submit" id="btn-send-noti" class="btn-primary">Send Notification</button>
             </div>
           </form>
+
+          <div id="owner-noti-history-wrap" style="padding:16px 0 20px; border-top:1px solid rgba(163,189,218,0.4);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong style="font-size:0.92rem;">Sent Notifications History</strong>
+                <span id="owner-noti-count" class="status-pill status-ok">0</span>
+              </div>
+              <button type="button" id="btn-clear-all-notis" class="btn-danger hidden" style="padding:6px 12px; font-size:0.76rem; border-radius:999px;">Clear All</button>
+            </div>
+            <div id="owner-noti-history-list" class="answers-list">
+              <p style="color:var(--text-muted); font-size:0.84rem;">No notifications sent yet.</p>
+            </div>
+          </div>
 
           <form id="privacy-edit-form" style="padding-top:16px; border-top:1px solid rgba(163,189,218,0.4);">
             <div class="field">
@@ -3419,7 +3652,7 @@
   <div id="owner-info-modal" class="modal-backdrop" style="z-index:86;">
     <div class="modal-box" style="max-width: 420px;">
       <div class="modal-head">
-        <h3>Owner Info</h3>
+        <h3 id="owner-info-modal-title">ပိုင်ရှင်တိုက်ရိုက်ဆက်သွယ်မယ်</h3>
         <button type="button" id="close-owner-info-x" class="btn-neu btn-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -3750,7 +3983,7 @@
         myLink: "My Link",
         myDraft: "My Draft",
         myMessage: "My Message",
-        ownerInfo: "Owner Info",
+        ownerInfo: "Contact Owner Directly",
         privacyPolicy: "Privacy & Policy",
         languageLabel: "Language",
         logOut: "Log Out",
@@ -3836,7 +4069,7 @@
         myLink: "ကျွန်ုပ်၏ လင့်ခ်များ",
         myDraft: "မူကြမ်းများ",
         myMessage: "ဝင်လာသော စာများ",
-        ownerInfo: "ပိုင်ရှင် အချက်အလက်",
+        ownerInfo: "ပိုင်ရှင်တိုက်ရိုက်ဆက်သွယ်မယ်",
         privacyPolicy: "ကိုယ်ရေးလုံခြုံမှု မူဝါဒ",
         languageLabel: "ဘာသာစကား",
         logOut: "ထွက်ရန်",
@@ -3960,6 +4193,7 @@
       setProfileBtnText("pf-btn-my-drafts", t("myDraft"));
       setProfileBtnText("pf-btn-my-messages", t("myMessage"));
       setProfileBtnText("pf-btn-owner-info", t("ownerInfo"));
+      setTxt("#owner-info-modal-title", t("ownerInfo"));
       setProfileBtnText("pf-btn-privacy", t("privacyPolicy"));
       setProfileBtnText("pf-btn-logout", t("logOut"));
 
@@ -4547,6 +4781,34 @@
         ? '<path d="m9 18 6-6-6-6"/>'
         : '<path d="m15 18-6-6 6-6"/>';
     });
+
+    // Clicking top header Gmail or Avatar opens My Profile
+    function openProfileFromHeader() {
+      if (!currentUser) {
+        pendingActionAfterLogin = { type: "profile" };
+        handleLogin();
+        return;
+      }
+      if (typeof previewModal !== "undefined" && previewModal && previewModal.classList.contains("open")) {
+        if (typeof closePreviewModal === "function") closePreviewModal();
+        else previewModal.classList.remove("open");
+      }
+      if (typeof uploadEditorModal !== "undefined" && uploadEditorModal && uploadEditorModal.classList.contains("open")) {
+        uploadEditorModal.classList.remove("open");
+      }
+      setUserViewMode("profile");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    const _hdrEmailEl = document.getElementById("user-email");
+    const _hdrAvatarEl = document.getElementById("header-user-avatar");
+    if (_hdrEmailEl) {
+      _hdrEmailEl.title = "My Profile";
+      _hdrEmailEl.addEventListener("click", openProfileFromHeader);
+    }
+    if (_hdrAvatarEl) {
+      _hdrAvatarEl.title = "My Profile";
+      _hdrAvatarEl.addEventListener("click", openProfileFromHeader);
+    }
 
     // Bottom Dynamic Bar Switching
     function setUserViewMode(mode) {
@@ -6633,18 +6895,25 @@
         collection(db, "notifications"),
         (snap) => {
           const list = [];
+          const allOwnerList = [];
           snap.forEach((d) => {
             const data = d.data();
+            const item = { id: d.id, ...data };
+            allOwnerList.push(item);
             const target = (data.targetEmail || "all").toLowerCase();
             if (target === "all" || (myEmail && target === myEmail)) {
-              list.push({ id: d.id, ...data });
+              list.push(item);
             }
           });
-          list.sort((a, b) => {
+          const sortByTimeDesc = (a, b) => {
             const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : Date.now();
             const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : Date.now();
             return tb - ta;
-          });
+          };
+          list.sort(sortByTimeDesc);
+          allOwnerList.sort(sortByTimeDesc);
+          allOwnerNotifications = allOwnerList;
+          renderOwnerNotiHistory();
 
           if (!initialized) {
             list.forEach((n) => knownNotiIds.add(n.id));
@@ -6728,6 +6997,88 @@
       }
     }
 
+    let allOwnerNotifications = [];
+
+    async function deleteSingleNotification(notiItem) {
+      if (!isOwnerUser || !notiItem || !notiItem.id) return;
+      const ok = await askConfirm(
+        currentLang === "mm"
+          ? `Notification "${notiItem.title || "Notification"}" ကို ဖျက်မှာ သေချာလား?`
+          : `Delete notification "${notiItem.title || "Notification"}"?`
+      );
+      if (!ok) return;
+      try {
+        await retryAsync(() => deleteDoc(doc(db, "notifications", notiItem.id)), 3, 500);
+        showToast(currentLang === "mm" ? "Notification ဖျက်ပြီးပါပြီ!" : "Notification deleted!", "success");
+      } catch (err) {
+        showToast("Delete Error: " + err.message, "error");
+      }
+    }
+
+    function renderOwnerNotiHistory() {
+      const listEl = document.getElementById("owner-noti-history-list");
+      const countEl = document.getElementById("owner-noti-count");
+      const clearBtn = document.getElementById("btn-clear-all-notis");
+      if (!listEl) return;
+      if (countEl) countEl.textContent = String(allOwnerNotifications.length);
+      if (clearBtn) clearBtn.classList.toggle("hidden", allOwnerNotifications.length === 0);
+
+      if (allOwnerNotifications.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.84rem;">${currentLang === "mm" ? "ပို့ထားသော Notification မရှိသေးပါ။" : "No notifications sent yet."}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      allOwnerNotifications.forEach((n) => {
+        const timeStr = n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().toLocaleString() : "Just now";
+        const targetStr = !n.targetEmail || n.targetEmail.toLowerCase() === "all" ? "All Users" : n.targetEmail;
+        const readCount = Array.isArray(n.readBy) ? n.readBy.length : 0;
+
+        const el = document.createElement("div");
+        el.className = "answer-item";
+        el.innerHTML = `
+          <div class="answer-top">
+            <span class="answer-title">${escapeHtml(n.title || "Notification")}</span>
+            <span class="answer-time">${escapeHtml(timeStr)}</span>
+          </div>
+          <div class="answer-body">${escapeHtml(n.message || "")}</div>
+          <div class="answer-foot">
+            <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">To: ${escapeHtml(targetStr)} • 👁 ${readCount}</span>
+            <button type="button" class="btn-danger btn-icon btn-del-noti" title="Delete Notification">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+        `;
+        el.querySelector(".btn-del-noti").addEventListener("click", () => deleteSingleNotification(n));
+        listEl.appendChild(el);
+      });
+    }
+
+    const btnClearAllNotis = document.getElementById("btn-clear-all-notis");
+    if (btnClearAllNotis) {
+      btnClearAllNotis.addEventListener("click", async () => {
+        if (!isOwnerUser || allOwnerNotifications.length === 0) return;
+        const ok = await askConfirm(
+          currentLang === "mm"
+            ? `ပို့ထားတဲ့ Notification အားလုံး (${allOwnerNotifications.length} ခု) ကို ဖျက်မှာ သေချာလား?`
+            : `Delete ALL ${allOwnerNotifications.length} sent notifications?`
+        );
+        if (!ok) return;
+        btnClearAllNotis.disabled = true;
+        btnClearAllNotis.textContent = "Deleting...";
+        try {
+          const targets = [...allOwnerNotifications];
+          await Promise.all(targets.map((n) => retryAsync(() => deleteDoc(doc(db, "notifications", n.id)), 3, 500)));
+          showToast(currentLang === "mm" ? "Notification History အားလုံး ဖျက်ပြီးပါပြီ!" : "All notifications cleared!", "success");
+        } catch (err) {
+          showToast("Clear Error: " + err.message, "error");
+        } finally {
+          btnClearAllNotis.disabled = false;
+          btnClearAllNotis.textContent = "Clear All";
+        }
+      });
+    }
+
     function renderNotificationsList() {
       if (myNotifications.length === 0) {
         notificationsListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No notifications yet.</p>`;
@@ -6744,7 +7095,17 @@
             <span class="answer-time">${escapeHtml(timeStr)}</span>
           </div>
           <div class="answer-body">${escapeHtml(n.message || "")}</div>
+          ${isOwnerUser ? `
+            <div class="answer-foot">
+              <span></span>
+              <button type="button" class="btn-danger btn-icon btn-del-noti-modal" title="Delete Notification">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          ` : ""}
         `;
+        const delBtn = el.querySelector(".btn-del-noti-modal");
+        if (delBtn) delBtn.addEventListener("click", () => deleteSingleNotification(n));
         notificationsListEl.appendChild(el);
       });
     }
