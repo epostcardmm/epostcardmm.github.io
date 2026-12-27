@@ -1795,6 +1795,135 @@
       font-weight: 700;
       color: #64748b;
     }
+    /* Clean Plain-Page Reading Layout for Notifications & Admin Order (No Tiny Inner Boxes!) */
+    .clean-page-modal {
+      background: rgba(15, 23, 42, 0.36) !important;
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+      padding: 16px !important;
+    }
+    .clean-page-modal .modal-box {
+      width: 100% !important;
+      max-width: 680px !important;
+      max-height: 90vh !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 20px !important;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16) !important;
+      padding: 24px 26px !important;
+      overflow-y: auto;
+    }
+    @media (max-width: 640px) {
+      .clean-page-modal {
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .clean-page-modal .modal-box {
+        max-width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 20px 18px 28px !important;
+      }
+    }
+    .clean-page-modal .modal-head {
+      padding-bottom: 14px;
+      margin-bottom: 18px !important;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .clean-page-modal .modal-head h3 {
+      color: #0f172a !important;
+      font-size: 1.22rem !important;
+      font-weight: 800 !important;
+    }
+    .clean-page-modal .btn-neu {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    .clean-page-modal .answer-item {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 16px 0 !important;
+      margin: 0 !important;
+    }
+    .clean-page-modal .answer-item:first-child {
+      padding-top: 4px !important;
+    }
+    .clean-page-modal .answer-item:last-child {
+      border-bottom: none !important;
+    }
+    .clean-page-modal .answer-title {
+      color: #0f172a !important;
+      font-size: 1.04rem !important;
+      font-weight: 800 !important;
+    }
+    .clean-page-modal .answer-time {
+      color: #64748b !important;
+      font-size: 0.78rem !important;
+    }
+    .clean-page-modal .answer-body,
+    .clean-page-modal #noti-popup-body {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 6px 0 0 !important;
+      color: #1e293b !important;
+      font-size: 1rem !important;
+      line-height: 1.8 !important;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .clean-page-modal .order-summary-card {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 4px 0 16px !important;
+      margin-bottom: 18px !important;
+    }
+    .clean-page-modal .order-summary-title {
+      font-size: 1.08rem !important;
+      color: #0f172a !important;
+      white-space: normal !important;
+    }
+    .clean-page-modal .order-summary-meta {
+      font-size: 0.84rem !important;
+      color: #475569 !important;
+    }
+    .clean-page-modal .field label {
+      color: #334155 !important;
+      font-size: 0.86rem !important;
+      font-weight: 700 !important;
+      text-transform: none !important;
+      margin-bottom: 8px !important;
+    }
+    .clean-page-modal textarea {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #cbd5e1 !important;
+      box-shadow: none !important;
+      border-radius: 12px !important;
+      padding: 14px !important;
+      font-size: 0.98rem !important;
+      line-height: 1.7 !important;
+      min-height: 140px !important;
+    }
+    .clean-page-modal textarea:focus {
+      border-color: #2563eb !important;
+      outline: none !important;
+    }
+
     /* Modern Redesigned Admin Order Modal */
     #order-modal .modal-box {
       max-width: 440px;
@@ -2915,7 +3044,7 @@
   </div>
 
   <!-- Notifications Modal -->
-  <div id="notifications-modal" class="modal-backdrop">
+  <div id="notifications-modal" class="modal-backdrop clean-page-modal">
     <div class="modal-box" style="max-width: 540px;">
       <div class="modal-head">
         <h3>Notifications</h3>
@@ -2930,7 +3059,7 @@
   </div>
 
   <!-- Modern Order Confirmation Modal -->
-  <div id="order-modal" class="modal-backdrop">
+  <div id="order-modal" class="modal-backdrop clean-page-modal">
     <div class="modal-box">
       <div class="modal-head" style="margin-bottom:14px;">
         <div class="order-head-left">
@@ -3156,7 +3285,7 @@
   </div>
 
   <!-- Notification Popup Modal (User Screen) -->
-  <div id="noti-popup-modal" class="modal-backdrop" style="z-index:89;">
+  <div id="noti-popup-modal" class="modal-backdrop clean-page-modal" style="z-index:89;">
     <div class="modal-box" style="max-width: 460px;">
       <div class="modal-head">
         <h3 id="noti-popup-title">Notification</h3>
