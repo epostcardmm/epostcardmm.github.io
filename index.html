@@ -5612,7 +5612,9 @@
       applyOwnerModeUI();
       showToast(ownerViewAsUser ? "Switched to User Mode" : "Switched to Owner Mode", "info");
       if (isOwnerUser) {
-        await Promise.all([loadAllLinkRequests(), loadRegisteredUsers()]);
+        startOwnerApprovalsListener();
+      } else {
+        stopOwnerApprovalsListener();
       }
     }
 
@@ -5666,6 +5668,19 @@
         await handleTelegramUrlAction();
       }
 
+      // Start lightweight real-time listeners immediately (no reload needed for Noti & Approvals!)
+      startNotificationsListener();
+      if (isOwnerUser) {
+        startOwnerApprovalsListener();
+      } else {
+        stopOwnerApprovalsListener();
+      }
+      if (user) {
+        startUserLinkRequestsListener();
+      } else {
+        stopUserLinkRequestsListener();
+      }
+
       // 1) Load Home templates first if not yet loaded (pauses if user already clicked a priority tab!)
       if (!templatesLoadedOnce) {
         await waitForPriorityIdle();
@@ -5676,9 +5691,7 @@
         () => (hasImmediateTgAction ? Promise.resolve() : loadBranding(isOwnerUser)),
         () => loadPaymentSettings(isOwnerUser),
         () => loadTelegramLink(isOwnerUser),
-        () => { startNotificationsListener(); return Promise.resolve(); },
         () => (user ? syncUserInfoAndPrivacy(user) : Promise.resolve()),
-        () => (isOwnerUser && allLinkRequests.length === 0 ? loadAllLinkRequests() : Promise.resolve()),
         () => (user ? loadMyLinkRequests() : Promise.resolve()),
         () => (user ? loadMyDrafts() : Promise.resolve()),
         () => (user ? loadCrushAnswers() : Promise.resolve())
@@ -6141,9 +6154,146 @@
       }
     }
 
+    function playNotiBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+      } catch {}
+    }
+
+    let unsubscribeOwnerApprovals = null;
+    let unsubscribeUserLinkReqs = null;
+
+    function stopOwnerApprovalsListener() {
+      if (typeof unsubscribeOwnerApprovals === "function") {
+        unsubscribeOwnerApprovals();
+        unsubscribeOwnerApprovals = null;
+      }
+    }
+
+    function stopUserLinkRequestsListener() {
+      if (typeof unsubscribeUserLinkReqs === "function") {
+        unsubscribeUserLinkReqs();
+        unsubscribeUserLinkReqs = null;
+      }
+    }
+
+    function startOwnerApprovalsListener() {
+      stopOwnerApprovalsListener();
+      if (!isOwnerUser) return;
+      let initialized = false;
+      const seenPendingIds = new Set();
+      unsubscribeOwnerApprovals = onSnapshot(
+        collection(db, "link_requests"),
+        (snap) => {
+          const nextList = [];
+          snap.forEach((d) => nextList.push({ id: d.id, ...d.data() }));
+          nextList.sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+            const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          });
+
+          if (!initialized) {
+            nextList.forEach((r) => {
+              if ((r.status || "pending") === "pending") seenPendingIds.add(r.id);
+            });
+            initialized = true;
+          } else {
+            snap.docChanges().forEach((chg) => {
+              if (chg.type === "added") {
+                const d = chg.doc.data();
+                if ((d.status || "pending") === "pending" && !seenPendingIds.has(chg.doc.id)) {
+                  seenPendingIds.add(chg.doc.id);
+                  playNotiBeep();
+                  const reqTitle = d.title || chg.doc.id;
+                  showToast(
+                    currentLang === "mm"
+                      ? `🔔 Approval အသစ်ဝင်လာပါပြီ — "${reqTitle}"`
+                      : `🔔 New Approval Request — "${reqTitle}"`,
+                    "info"
+                  );
+                }
+              }
+            });
+          }
+
+          allLinkRequests = nextList;
+          updateApprovalCountsAndList();
+        },
+        (err) => {
+          console.warn("Owner approvals realtime error:", err);
+        }
+      );
+    }
+
+    function startUserLinkRequestsListener() {
+      stopUserLinkRequestsListener();
+      const myEmail = currentUser && currentUser.email ? currentUser.email.trim().toLowerCase() : "";
+      if (!myEmail) return;
+      let initialized = false;
+      const statusCache = new Map();
+      const q = query(collection(db, "link_requests"), where("requesterEmail", "==", myEmail));
+      unsubscribeUserLinkReqs = onSnapshot(
+        q,
+        (snap) => {
+          let changedStatus = null;
+          snap.forEach((d) => {
+            const data = d.data();
+            const st = data.status || "pending";
+            const prevSt = statusCache.get(d.id);
+            if (initialized && prevSt && prevSt !== st && (st === "approved" || st === "rejected")) {
+              changedStatus = { status: st, title: data.title || d.id };
+            }
+            statusCache.set(d.id, st);
+          });
+          if (!initialized) {
+            initialized = true;
+            return;
+          }
+          if (changedStatus) {
+            playNotiBeep();
+            if (changedStatus.status === "approved") {
+              showToast(
+                currentLang === "mm"
+                  ? `✅ သင့် Link "${changedStatus.title}" ကို Approve လုပ်ပြီးပါပြီ!`
+                  : `✅ Your link "${changedStatus.title}" has been approved!`,
+                "success"
+              );
+            } else {
+              showToast(
+                currentLang === "mm"
+                  ? `❌ သင့် Link "${changedStatus.title}" ကို Reject လုပ်လိုက်ပါပြီ`
+                  : `❌ Your link "${changedStatus.title}" was rejected.`,
+                "error"
+              );
+            }
+            loadMyLinkRequests();
+          }
+        },
+        (err) => {
+          console.warn("User link requests realtime error:", err);
+        }
+      );
+    }
+
     function startNotificationsListener() {
       stopNotificationsListener();
       const myEmail = currentUser && currentUser.email ? currentUser.email.trim().toLowerCase() : "";
+      let initialized = false;
+      const knownNotiIds = new Set();
       unsubscribeNotifications = onSnapshot(
         collection(db, "notifications"),
         (snap) => {
@@ -6160,6 +6310,19 @@
             const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : Date.now();
             return tb - ta;
           });
+
+          if (!initialized) {
+            list.forEach((n) => knownNotiIds.add(n.id));
+            initialized = true;
+          } else {
+            const brandNew = list.filter((n) => !knownNotiIds.has(n.id));
+            brandNew.forEach((n) => {
+              knownNotiIds.add(n.id);
+              playNotiBeep();
+              const titleStr = n.title ? `${n.title}: ` : "";
+              showToast(`🔔 ${titleStr}${n.message || ""}`, "info");
+            });
+          }
 
           myNotifications = list;
           renderNotificationsList();
