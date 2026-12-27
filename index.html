@@ -2168,25 +2168,83 @@
       line-height: 1.55;
       white-space: pre-wrap;
     }
-    /* Unified Modern Bottom Floating Dock (Detail Page, Full Screen Preview & Edit Page) */
+    /* Separated Floating Bottom Buttons (Detail Page, Full Screen Preview & Edit Page) */
     #detail-dynamic-bar,
     .editor-bottom-bar {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 999px;
-      padding: 6px;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      border: none;
+      border-radius: 0;
+      padding: 0;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 10px;
       flex-wrap: nowrap;
-      max-width: calc(100vw - 20px);
+      max-width: calc(100vw - 16px);
+    }
+    .editor-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .editor-bottom-bar .dock-btn-preview {
+      height: 42px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.34);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+    .editor-bottom-bar .dock-btn-preview:active { transform: scale(0.96); }
+    #editor-live-preview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 81;
+      background: #fff;
+      overflow: hidden;
+    }
+    #editor-live-preview-modal.open { display: block; }
+    #editor-live-preview-modal iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .editor-live-preview-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 82;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     #detail-dynamic-bar { z-index: 72; }
     .editor-bottom-bar { z-index: 80; }
@@ -2202,10 +2260,12 @@
       font-size: 0.83rem;
       font-weight: 800;
       line-height: 1;
-      background: #e2e8f0;
-      color: #1e293b;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      box-shadow: none;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       white-space: nowrap;
       flex-shrink: 0;
       transition: background 0.18s ease, transform 0.14s ease;
@@ -2248,7 +2308,7 @@
       background: #fef3c7;
       color: #b45309;
       border: 1px solid #fcd34d;
-      box-shadow: none;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.24);
       white-space: nowrap;
       transition: transform 0.14s ease;
     }
@@ -2877,12 +2937,27 @@
         </button>
         <button type="button" id="btn-save-draft" class="dock-btn-draft hidden">Save Draft</button>
         <button type="button" id="btn-apply-edited-html" class="dock-btn-gen">Generate Link</button>
+        <button type="button" id="btn-preview-edited-html" class="dock-btn-preview">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="editor-preview-label">Preview</span>
+        </button>
       </div>
       <div id="card-editor-meta-bar" class="editor-meta-bar hidden">
         <input type="text" id="card-link-title" placeholder="Card Title (e.g. Alex & Mia)" />
         <input type="email" id="card-owner-email" class="hidden" placeholder="Answer Gmail (e.g. user@gmail.com)" title="Gmail where answers will be sent" />
       </div>
       <iframe id="upload-editor-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals"></iframe>
+    </div>
+  </div>
+
+  <!-- Live Preview of Edited Card (Opened from Edit Page Preview Button) -->
+  <div id="editor-live-preview-modal">
+    <iframe id="editor-live-preview-frame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+    <div class="editor-live-preview-bar">
+      <button type="button" id="btn-close-editor-live-preview" class="dock-btn-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span id="editor-live-preview-back-label">Back</span>
+      </button>
     </div>
   </div>
 
@@ -3797,6 +3872,8 @@
 
       setTxt("#btn-save-draft", t("saveDraft"));
       setTxt("#editor-back-label", t("backBtn"));
+      setTxt("#editor-live-preview-back-label", t("backBtn"));
+      setTxt("#editor-preview-label", currentLang === "mm" ? "အစမ်းကြည့်" : "Preview");
       setTxt("#detail-back-label", t("backBtn"));
       setTxt("#detail-bar-buy-label", t("buyNow"));
       setTxt("#detail-opt-admin-label", t("buyViaAdmin"));
@@ -4912,6 +4989,41 @@
       } catch (err) {
         console.error("Stats update skipped:", err);
       }
+    }
+
+    // Live Preview of Current Edited Card (without closing Editor or losing edits)
+    const editorLivePreviewModal = document.getElementById("editor-live-preview-modal");
+    const editorLivePreviewFrame = document.getElementById("editor-live-preview-frame");
+    const btnPreviewEditedHtml = document.getElementById("btn-preview-edited-html");
+    const btnCloseEditorLivePreview = document.getElementById("btn-close-editor-live-preview");
+
+    if (btnPreviewEditedHtml) {
+      btnPreviewEditedHtml.addEventListener("click", () => {
+        try {
+          const { finalHtml } = captureEditedHtmlPair();
+          if (!finalHtml) {
+            showToast(currentLang === "mm" ? "Editor ဖွင့်နေဆဲပါ၊ ခဏစောင့်ပါ။" : "Editor is still loading...", "info");
+            return;
+          }
+          stopIframeAudio(uploadEditorFrame);
+          stopIframeAudio(editorLivePreviewFrame);
+          editorLivePreviewFrame.removeAttribute("srcdoc");
+          editorLivePreviewModal.classList.add("open");
+          requestAnimationFrame(() => {
+            editorLivePreviewFrame.srcdoc = finalHtml;
+          });
+        } catch (err) {
+          showToast(err.message || "Preview error", "error");
+        }
+      });
+    }
+
+    if (btnCloseEditorLivePreview) {
+      btnCloseEditorLivePreview.addEventListener("click", () => {
+        stopIframeAudio(editorLivePreviewFrame);
+        editorLivePreviewFrame.removeAttribute("srcdoc");
+        editorLivePreviewModal.classList.remove("open");
+      });
     }
 
     // Link Name Modal helpers (shown only when clicking Generate Link)
