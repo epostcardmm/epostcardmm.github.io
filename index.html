@@ -4614,7 +4614,9 @@
             parsedDoc.body.classList.add("edit-mode");
           }
           parsedDoc.querySelectorAll(".editable-text").forEach((el) => {
-            el.setAttribute("contenteditable", "true");
+            if (!el.querySelector("input, textarea, select") && !el.hasAttribute("data-edit-key")) {
+              el.setAttribute("contenteditable", "true");
+            }
           });
           // Ensure all pages (page1, page2, etc.) are restored when continuing from a saved draft
           parsedDoc.querySelectorAll('[id^="page"], .page').forEach((p) => {
@@ -5025,7 +5027,7 @@
     async function openUploadEditor(htmlStr, mode = "upload", tpl = null, draftId = null) {
       stopIframeAudio(detailPreviewFrame);
       stopIframeAudio(previewFrame);
-      if (mode === "card" && tpl && (!htmlStr || !tpl.rawLoaded)) {
+      if (mode === "card" && tpl && !draftId && (!htmlStr || !tpl.rawLoaded)) {
         if (!currentUser) {
           pendingActionAfterLogin = { type: "edit", tpl };
           handleLogin();
@@ -5225,7 +5227,18 @@
           if (liveDoc && liveDoc.documentElement) {
             const clonedRoot = liveDoc.documentElement.cloneNode(true);
 
-            // Sync live input, textarea, and select values into HTML attributes on the clone
+            // Sync live contenteditable / .editable-text elements first (skip any that wrap form inputs)
+            const liveEditable = liveDoc.querySelectorAll("[contenteditable], .editable-text");
+            const clonedEditable = clonedRoot.querySelectorAll("[contenteditable], .editable-text");
+            liveEditable.forEach((liveEl, idx) => {
+              const cloneEl = clonedEditable[idx];
+              if (!cloneEl) return;
+              if (!liveEl.querySelector("input, textarea, select")) {
+                cloneEl.innerHTML = liveEl.innerHTML;
+              }
+            });
+
+            // Sync live input, textarea, and select values into HTML attributes on the clone (after editable sync so values are never overwritten)
             const liveFields = liveDoc.querySelectorAll("input, textarea, select");
             const clonedFields = clonedRoot.querySelectorAll("input, textarea, select");
             liveFields.forEach((liveEl, idx) => {
@@ -5249,15 +5262,6 @@
                   cloneEl.setAttribute("value", liveEl.value);
                 }
               }
-            });
-
-            // Sync live contenteditable / .editable-text elements explicitly
-            const liveEditable = liveDoc.querySelectorAll("[contenteditable], .editable-text");
-            const clonedEditable = clonedRoot.querySelectorAll("[contenteditable], .editable-text");
-            liveEditable.forEach((liveEl, idx) => {
-              const cloneEl = clonedEditable[idx];
-              if (!cloneEl) return;
-              cloneEl.innerHTML = liveEl.innerHTML;
             });
 
             // Sync non-blob <img> and <audio>/<source> src attributes
@@ -8490,7 +8494,9 @@
             discount: draft.discount || 0,
             desc: draft.desc || "",
             rawHtmlContent: draftHtml,
-            htmlContent: resolvedDraft.htmlContent || draftHtml
+            htmlContent: resolvedDraft.htmlContent || draftHtml,
+            rawLoaded: true,
+            htmlLoaded: true
           }, draft.id);
         });
         el.querySelector(".btn-del-draft").addEventListener("click", async () => {
